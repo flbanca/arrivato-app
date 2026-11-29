@@ -580,8 +580,19 @@
         "orari 2026 confermati"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18117520010151918",
+          "url": "https://www.instagram.com/p/DgUyBwUjdFK/"
+        },
+        "fb": {
+          "id": "1441718615691796_122107737237556033",
+          "url": "https://www.facebook.com/1441718615691796_122107737237556033"
+        }
+      },
+      "published_at": "2026-11-29T12:01:32.863Z"
     },
     {
       "id": "2026-11-30-fermata",
