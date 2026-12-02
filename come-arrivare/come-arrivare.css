@@ -45,3 +45,47 @@ footer .unofficial { font-weight: 600; }
 figure.social { margin: 16px 0 0; }
 figure.social img { display: block; width: 100%; max-width: 360px; height: auto; border-radius: 16px; }
 figure.social figcaption { font-size: 14px; color: var(--ink-mute); margin-top: 8px; }
+
+/* Same header bar and width as the home page. */
+.sitebar {
+  position: sticky; top: 0; z-index: 50;
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+  background: rgba(237, 242, 251, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+}
+.sitebar-in { width: min(100% - 32px, 1120px); margin: 0 auto; display: flex; align-items: center; gap: 16px; height: 64px; }
+.sitebar .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.sitebar .logo img { width: 34px; height: 34px; border-radius: 9px; }
+.sitebar .logo span { font-family: "Sora", "Manrope", sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.04em; }
+.sitebar nav { margin: 0 0 0 auto; display: flex; flex-wrap: nowrap; gap: 22px; align-items: center; justify-content: flex-end; }
+.sitebar nav a { text-decoration: none; font-weight: 700; font-size: 0.95rem; color: var(--ink-soft); }
+.sitebar nav a:hover, .sitebar nav a[aria-current="page"] { color: var(--ink); }
+.sitebar .cta-sm {
+  padding: 9px 16px; border-radius: 999px; color: #fff;
+  background: linear-gradient(180deg, #2b78ff, var(--accent-deep));
+  box-shadow: 0 6px 16px rgba(26, 108, 255, 0.3);
+}
+.sitebar .cta-sm:hover { color: #fff; }
+@media (max-width: 720px) { .sitebar nav a:not(.cta-sm):not([href="./"]) { display: none; } }
+@media (max-width: 400px) { .sitebar nav { gap: 14px; } .sitebar .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+
+.wrap.guide { max-width: 1152px; padding-top: 32px; }
+.guide-main .card { padding: 32px; }
+.guide-main .card > p, .guide-main .card > ol, .guide-main details, .guide-main .answer { max-width: 75ch; }
+.guide-main h1 { font-size: clamp(34px, 4vw, 48px); }
+
+/* Wide screens: sections side by side, long ones across the full width. */
+@media (min-width: 960px) {
+  .guide-main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-bottom: 20px; }
+  .guide-main .card { margin: 0; }
+  .guide-main .card:first-child,
+  .guide-main .card:last-child,
+  .guide-main .card:has(.table-scroll),
+  .guide-main .card:has(details) { grid-column: 1 / -1; }
+}
+
+/* Index: places as tiles. */
+ul.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+ul.places li, ul.places li:last-child { padding: 18px; border: 1px solid var(--rule); border-radius: 16px; background: rgba(255, 255, 255, 0.5); }
+@media (max-width: 720px) { .guide-main .card { padding: 24px 20px; } }
