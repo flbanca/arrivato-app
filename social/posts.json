@@ -646,8 +646,19 @@
         "ok al nuovo stile (Primo piano)"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18046419689841678",
+          "url": "https://www.instagram.com/p/DgdEaNom6j9/"
+        },
+        "fb": {
+          "id": "1441718615691796_122109741423556033",
+          "url": "https://www.facebook.com/1441718615691796_122109741423556033"
+        }
+      },
+      "published_at": "2026-12-02T17:16:02.726Z"
     },
     {
       "id": "2026-12-04-villaggio-natale",
