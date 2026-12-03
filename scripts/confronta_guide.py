@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Confronta le guide scritte a mano con quelle generate dal motore.
+
+Uso: python3.12 scripts/confronta_guide.py /tmp/guide-vecchie _site/come-arrivare
+"""
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+class Estrai(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.dati = {"meta": {}, "jsonld": [], "h1": "", "answer": "", "codici": set(), "faq": [], "places": set(), "title": ""}
+        self._dove = None
+        self._buf = []
+        self._colonna = -1
+        self._in_stops = False
+        self._in_places = False
+        self._domanda = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = a.get("class", "")
+        if tag == "meta" and (a.get("name") or a.get("property")):
+            self.dati["meta"][a.get("name") or a.get("property")] = a.get("content")
+        if tag == "link" and a.get("rel") == "canonical":
+            self.dati["meta"]["canonical"] = a.get("href")
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self._inizia("jsonld")
+        if tag in ("title", "h1", "summary"):
+            self._inizia(tag)
+        if tag == "p" and cls == "answer":
+            self._inizia("answer")
+        if tag == "p" and self._domanda is not None:
+            self._inizia("risposta")
+        if tag == "table" and "stops" in cls:
+            self._in_stops = True
+        if tag == "tr":
+            self._colonna = -1
+        if tag == "td" and self._in_stops:
+            self._colonna += 1
+            if self._colonna == 1:
+                self._inizia("codice")
+        if tag == "a" and self._dove is None and a.get("href", "").endswith(".html") and self._in_places:
+            self.dati["places"].add(a["href"])
+        if tag == "ul" and cls == "places":
+            self._in_places = True
+
+    def _inizia(self, dove):
+        self._dove, self._buf = dove, []
+
+    def handle_data(self, data):
+        if self._dove:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        testo = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+        if tag == "script" and self._dove == "jsonld":
+            self.dati["jsonld"].append(json.loads("".join(self._buf)))
+        elif tag in ("title", "h1") and self._dove == tag:
+            self.dati[tag] = testo
+        elif tag == "p" and self._dove == "answer":
+            self.dati["answer"] = testo
+        elif tag == "summary" and self._dove == "summary":
+            self._domanda = testo
+        elif tag == "p" and self._dove == "risposta":
+            self.dati["faq"].append((self._domanda, testo))
+            self._domanda = None
+        elif tag == "td" and self._dove == "codice":
+            self.dati["codici"].add(testo)
+        elif tag == "table":
+            self._in_stops = False
+        elif tag == "ul":
+            self._in_places = False
+        else:
+            return
+        self._dove = None
+
+def estrai(path: Path) -> dict:
+    p = Estrai()
+    p.feed(path.read_text(encoding="utf-8"))
+    d = p.dati
+    d["jsonld"] = sorted(d["jsonld"], key=lambda x: x["@type"])
+    return d
+
+def main(vecchie: str, nuove: str) -> int:
+    differenze = 0
+    for vecchia in sorted(Path(vecchie).glob("*.html")):
+        nuova = Path(nuove) / vecchia.name
+        if not nuova.exists():
+            print(f"MANCA {vecchia.name}")
+            differenze += 1
+            continue
+        a, b = estrai(vecchia), estrai(nuova)
+        for chiave in a:
+            if a[chiave] != b[chiave]:
+                differenze += 1
+                print(f"DIVERSO {vecchia.name} [{chiave}]\n  prima: {a[chiave]}\n  dopo:  {b[chiave]}")
+    print("uguali" if not differenze else f"{differenze} differenze")
+    return 1 if differenze else 0
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:3]))
