@@ -48,10 +48,10 @@ nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 .route .time { color:var(--accent-deep); font-size:16px; }
 .route .alt { margin:4px 0 0; font-size:15px; color:var(--ink-soft); }
 ol.timeline { list-style:none; margin:0 0 0 6px; padding:0 0 0 22px; border-left:3px solid rgba(26,108,255,.3); }
-ol.timeline li { position:relative; margin:0 0 12px; padding-left:calc(1.25em + 12px); }
+ol.timeline li { position:relative; margin:0 0 12px; padding-left:calc(1.25em + 6px); }
 ol.timeline li:last-child { margin-bottom:0; }
 ol.timeline li::before { content:""; position:absolute; left:-31px; top:.35em; width:13px; height:13px; border-radius:50%; background:#fff; border:3px solid var(--accent); }
-ol.timeline li .ic { position:absolute; left:8px; top:.2em; color:var(--accent-deep); }
+ol.timeline li .ic { position:absolute; left:2px; top:.2em; color:var(--accent-deep); }
 
 ul.stops-list { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
 ul.stops-list li { background:var(--glass); border:1px solid var(--glass-line); border-radius:16px; padding:12px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; align-items:center; }
