@@ -91,6 +91,10 @@ Bus {72} dalla fermata {fermata:2444}, direzione Porta Susa: circa 35 minuti fin
 > La sera le corse si diradano: sabato 6 dicembre 2026, dopo le 23, il 72 parte da Druento alle 23:26 e poi alle 00:13. Controlla il prossimo passaggio prima di uscire dallo stadio.
 """
 
+# Linea nell'invito in fondo alla pagina (facoltativo). Se manca, l'invito dice «Quando passa il prossimo <prima linea dei riquadri>?».
+# Scrivi una delle linee di [riquadri] per sceglierla tu, oppure "" per un invito senza linea (utile se la prima non è quella giusta).
+# cta_linea = ""
+
 # Avvertenze per giorni di evento o lavori (facoltativo: cancella la riga e il blocco se non servono).
 in_questi_giorni = """
 Nei giorni di partita o di concerto GTT può deviare le linee vicino allo stadio o aggiungere corse. Gli avvisi aggiornati sono su [gtt.to.it](https://www.gtt.to.it) e, per le linee che segui, anche in arrivaTO.

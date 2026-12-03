@@ -121,6 +121,17 @@ class PaginaLuogo(unittest.TestCase):
     def test_cta_con_linea(self):
         self.assertIn("Quando passa il prossimo 72?", pagina_luogo(L, G))
 
+    def test_cta_linea_vuota_senza_linea(self):
+        from dataclasses import replace
+        html = pagina_luogo(replace(L, cta_linea=""), G)
+        self.assertNotIn("Quando passa il prossimo", html)
+        self.assertIn("Con arrivaTO", html)
+
+    def test_cta_linea_scelta(self):
+        from dataclasses import replace
+        l = replace(L, riquadri=Riquadri(["72", "72/"], "2442", "a", "b"), cta_linea="72/")
+        self.assertIn("Quando passa il prossimo 72/?", pagina_luogo(l, G))
+
     def test_titoli_in_ordine(self):
         livelli = [int(x) for x in re.findall(r"<h([1-6])", pagina_luogo(L, G))]
         self.assertEqual(livelli[0], 1)

@@ -18,7 +18,7 @@ VIETATI_IN_ETICHETTA = re.compile(r"[{}\[\]]|\*\*")
 # Campi-etichetta: testo non vuoto, ma niente segnaposto.
 ETICHETTE = ("categoria", "zona", "og_image")
 TESTI = TESTI_LIBERI + ETICHETTE_SEMPLICI + ETICHETTE
-FACOLTATIVI = ("in_questi_giorni", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo")
+FACOLTATIVI = ("in_questi_giorni", "cta_linea", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo")
 NOTI = set(TESTI) | set(FACOLTATIVI) | {"tipo", "coordinate", "ultimo_controllo"}
 CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo"}
 CHIAVI_FERMATA = {"codice", "nome", "linee"}
@@ -74,6 +74,14 @@ class Luogo:
     og_alt: str
     riquadri: Riquadri
     corpo: str
+    cta_linea: str | None = None  # None = prima linea dei riquadri; "" = invito senza linea
+
+    @property
+    def linea_invito(self) -> str | None:
+        """La linea nel titolo dell'invito a scaricare l'app (None = titolo senza linea)."""
+        if self.cta_linea is None:
+            return self.riquadri.linee[0]
+        return self.cta_linea or None
 
 def _stringa(valore, file: str, campo: str) -> str:
     if valore is None or (isinstance(valore, str) and not valore.strip()):
@@ -228,6 +236,12 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
                                _testo(d.get("r"), gtfs, file, f"{campo}.r")))
 
     riquadri = _riquadri(c, gtfs, file)
+    cta_linea = c.get("cta_linea")
+    if cta_linea is not None:
+        if not isinstance(cta_linea, str):
+            raise SchedaError('deve essere un testo: una linea di riquadri.linee oppure "" per nessuna linea', file, "cta_linea")
+        if cta_linea and cta_linea not in riquadri.linee:
+            raise SchedaError(f"la linea {cta_linea!r} non è tra riquadri.linee ({', '.join(riquadri.linee)})", file, "cta_linea")
 
     return Luogo(
         slug=slug, nome=c["nome"], titolo=c["titolo"], h1=c["h1"], descrizione=c["descrizione"],
@@ -235,4 +249,5 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         risposta=c["risposta"], ultimo_controllo=ultimo, partenze=partenze, ritorno=c["ritorno"],
         fermate=fermate, titolo_fermate=c["titolo_fermate"], in_questi_giorni=c.get("in_questi_giorni"),
         domande=domande, consiglio=consiglio, og_image=c["og_image"], og_alt=c["og_alt"], riquadri=riquadri, corpo=corpo,
+        cta_linea=cta_linea,
     )

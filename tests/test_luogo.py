@@ -50,6 +50,30 @@ class CaricaLuogo(unittest.TestCase):
         self.assertEqual(l.riquadri.linee, ["72"])
         self.assertEqual(l.riquadri.fermata, "2441")
 
+    def test_cta_linea_assente_usa_la_prima(self):
+        l = carica_luogo(scheda(), "a.md", G)
+        self.assertIsNone(l.cta_linea)
+        self.assertEqual(l.linea_invito, "72")
+
+    def test_cta_linea_valida(self):
+        l = carica_luogo(scheda(cta_linea='"72"'), "a.md", G)
+        self.assertEqual(l.linea_invito, "72")
+
+    def test_cta_linea_vuota_niente_linea(self):
+        l = carica_luogo(scheda(cta_linea='""'), "a.md", G)
+        self.assertEqual(l.cta_linea, "")
+        self.assertIsNone(l.linea_invito)
+
+    def test_cta_linea_non_tra_le_linee(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(cta_linea='"99"'), "a.md", G)
+        self.assertEqual(e.exception.campo, "cta_linea")
+
+    def test_cta_linea_non_testo(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(cta_linea="72"), "a.md", G)
+        self.assertEqual(e.exception.campo, "cta_linea")
+
     def test_riquadri_mancanti(self):
         testo = scheda().split("[riquadri]")[0] + "+++\n"
         with self.assertRaises(SchedaError) as e:

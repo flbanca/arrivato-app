@@ -156,7 +156,7 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
 {html_fermate(l, gtfs)}
 {giorni}      </div>
       </div>
-{faq}{con_arrivato(r.linee[0])}
+{faq}{con_arrivato(l.linea_invito)}
     </main>
 {piede()}
   </div>

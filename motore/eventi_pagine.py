@@ -95,7 +95,7 @@ def pagina_evento(ev: Evento, gtfs: Gtfs, adesso: datetime, eventi_per_slug: dic
       </div>
       </div>
       </section>
-{con_arrivato(l.riquadri.linee[0])}
+{con_arrivato(l.linea_invito)}
     </main>
 {piede()}
   </div>
