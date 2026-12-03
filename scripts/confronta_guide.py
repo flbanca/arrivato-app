@@ -2,6 +2,9 @@
 """Confronta le guide scritte a mano con quelle generate dal motore.
 
 Uso: python3.12 scripts/confronta_guide.py /tmp/guide-vecchie _site/come-arrivare
+
+I codici fermata si leggono dalla seconda colonna di table.stops (guide vecchie)
+o da li[data-codice] (guida a racconto). JSON-LD di tipi nuovi sono ammessi in più.
 """
 import json
 import re
@@ -43,8 +46,10 @@ class Estrai(HTMLParser):
             self._colonna += 1
             if self._colonna == 1:
                 self._inizia("codice")
+        if tag == "li" and "data-codice" in a:
+            self.dati["codici"].add(a["data-codice"])
         if tag == "a" and self._dove is None and a.get("href", "").endswith(".html") and self._in_places:
-            self.dati["places"].add(a["href"])
+            self.dati["places"].add(a["href"].rsplit("/", 1)[-1])  # relativi (vecchie) o dalla radice (motore)
         if tag == "ul" and cls == "places":
             self._in_places = True
 
@@ -69,7 +74,8 @@ class Estrai(HTMLParser):
             self.dati["faq"].append((self._domanda, testo))
             self._domanda = None
         elif tag == "td" and self._dove == "codice":
-            self.dati["codici"].add(testo)
+            # le guide vecchie mettevano più codici in una cella: «471, 472»
+            self.dati["codici"].update(x.strip() for x in testo.split(",") if x.strip())
         elif tag == "table":
             self._in_stops = False
         elif tag == "ul":
@@ -94,6 +100,10 @@ def main(vecchie: str, nuove: str) -> int:
             differenze += 1
             continue
         a, b = estrai(vecchia), estrai(nuova)
+        # Oggetti JSON-LD nuovi (per esempio TouristAttraction) sono ammessi in più:
+        # si confrontano solo i tipi che c'erano già.
+        tipi = {x["@type"] for x in a["jsonld"]}
+        b["jsonld"] = [x for x in b["jsonld"] if x["@type"] in tipi]
         for chiave in a:
             if a[chiave] != b[chiave]:
                 differenze += 1

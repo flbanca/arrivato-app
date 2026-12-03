@@ -57,6 +57,55 @@ class PaginaLuogo(unittest.TestCase):
         self.assertEqual(fermate_righe(L, G), [("Stadio", "2442",
             '<span class="line">72</span> <span class="line">72/</span> verso Porta Susa, <span class="line">VE1</span> verso Pozzo Strada')])
 
+    def test_riquadri_e_copertina(self):
+        h = pagina_luogo(L, G)
+        self.assertIn('<header class="cover cat-stadi-e-arene">', h)
+        self.assertIn('<section class="facts" aria-label="In breve">', h)
+        self.assertIn('<span class="k">Da Porta Susa</span>', h)
+        self.assertIn("circa 40 minuti", h)
+
+    def test_etichetta_categoria_e_zona(self):
+        h = pagina_luogo(L, G)
+        self.assertIn('<a href="/come-arrivare/stadi-e-arene/">Stadi e arene</a>', h)
+        self.assertIn('<a href="/come-arrivare/zona/nord-ovest/">Vallette, Madonna di Campagna e Borgo Vittoria</a>', h)
+
+    def test_linea_del_tempo_con_icone(self):
+        h = pagina_luogo(L, G)
+        self.assertIn('<ol class="timeline">', h)
+        self.assertIn('class="ic"', h)
+
+    def test_icona_del_modo_dalla_prima_parola(self):
+        from motore.pagine import modo_passo
+        self.assertEqual(modo_passo("A piedi fino allo stadio"), "piedi")
+        self.assertEqual(modo_passo("Bus {72} direzione Venaria"), "bus")
+        self.assertEqual(modo_passo("Tram {10} direzione Mirafiori"), "tram")
+        self.assertEqual(modo_passo("Metro {M1} da Porta Susa"), "metro")
+        self.assertEqual(modo_passo("Treno della linea SFM A"), "treno")
+        self.assertEqual(modo_passo("Il treno parte ogni 30 minuti"), "treno")
+        self.assertIsNone(modo_passo("Scendi a Stadio"))
+        self.assertIsNone(modo_passo("Busto Arsizio"))
+
+    def test_fermate_come_righe(self):
+        h = pagina_luogo(L, G)
+        self.assertIn('<li data-codice="2442">', h)
+        self.assertNotIn('<table', h)
+
+    def test_tourist_attraction(self):
+        j = jsonld(pagina_luogo(L, G), "TouristAttraction")
+        self.assertEqual(j["name"], "Allianz Stadium")
+        self.assertEqual(j["geo"]["latitude"], 45.1)
+        self.assertEqual(j["address"], "Corso Scirea 50")
+        self.assertEqual(j["url"], "https://arrivato.flbanca.it/come-arrivare/allianz-stadium.html")
+
+    def test_cta_con_linea(self):
+        self.assertIn("Quando passa il prossimo 72?", pagina_luogo(L, G))
+
+    def test_titoli_in_ordine(self):
+        livelli = [int(x) for x in re.findall(r"<h([1-6])", pagina_luogo(L, G))]
+        self.assertEqual(livelli[0], 1)
+        for a, b in zip(livelli, livelli[1:]):
+            self.assertLessEqual(b, a + 1)
+
 
 class JsonLdSicuro(unittest.TestCase):
     def test_chiusura_script_nelle_risposte(self):
