@@ -32,6 +32,9 @@ class Build(unittest.TestCase):
             feed = json.loads((out / "consigli/feed.json").read_text())
             self.assertEqual([t["id"] for t in feed["tips"]], ["villaggio-natale-2026"])
             self.assertEqual(feed["updatedAt"], "2026-12-03T05:00:00+01:00")
+            for pagina in out.rglob("*.html"):
+                testo = pagina.read_text(encoding="utf-8")
+                self.assertNotRegex(testo, r'href="[^"]*index\.html', f"{pagina.relative_to(out)} linka un index.html: la canonica è la cartella")
 
 
 ADESSO = datetime(2026, 12, 3, 5, 0, tzinfo=ZoneInfo("Europe/Rome"))
@@ -123,7 +126,7 @@ class ConEventi(unittest.TestCase):
             ponte = (out / "come-arrivare/vecchia.html").read_text()
             self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
             self.assertIn('<meta http-equiv="refresh" content="0; url=/eventi/villaggio-di-natale-2026.html">', ponte)
-            self.assertIn('<meta name="robots" content="noindex, follow">', ponte)
+            self.assertNotIn("noindex", ponte)
             self.assertIn("Questa pagina si è spostata", ponte)
             self.assertIn('<a href="/eventi/villaggio-di-natale-2026.html">', ponte)
             self.assertIn("sitebar", ponte)
@@ -187,7 +190,7 @@ class ConEventi(unittest.TestCase):
             ponte = (out / "vecchie" / "guida.html").read_text()
             self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
             self.assertIn('content="0; url=/eventi/villaggio-di-natale-2026.html"', ponte)
-            self.assertIn('content="noindex, follow"', ponte)
+            self.assertNotIn("noindex", ponte)
             self.assertNotIn("vecchie/guida.html", (out / "sitemap.xml").read_text())
 
     def test_rimando_non_html(self):

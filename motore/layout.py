@@ -43,7 +43,7 @@ def testata(attiva):
       <nav aria-label="Sezioni">
         <a class="keep" href="/come-arrivare/"{corrente}>Come arrivare</a>
         <a href="/supporto.html">Assistenza</a>
-        <a class="cta-sm" href="/index.html#scarica">Provala gratis</a>
+        <a class="cta-sm" href="/#scarica">Provala gratis</a>
       </nav>
     </div>
   </header>'''
