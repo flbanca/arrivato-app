@@ -24,6 +24,8 @@ def main() -> int:
                 adesso = datetime.fromisoformat(args.adesso)
                 if adesso.tzinfo is None:
                     adesso = adesso.replace(tzinfo=ZoneInfo("Europe/Rome"))
+                else:
+                    adesso = adesso.astimezone(ZoneInfo("Europe/Rome"))
             else:
                 adesso = datetime.now(ZoneInfo("Europe/Rome"))
         except ValueError:

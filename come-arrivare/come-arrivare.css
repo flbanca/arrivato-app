@@ -200,6 +200,7 @@ ul.cards-settimana .card-body h3 { font-size:clamp(20px,2vw,24px); }
 .eventi .vuoto { margin:20px 0; max-width:60ch; }
 details.conclusi { margin:8px 0 20px; }
 details.conclusi summary { padding:10px 0; font-weight:700; font-size:18px; cursor:pointer; }
+details.conclusi summary h2 { display:inline; margin:0; padding:0; font:inherit; }
 details.conclusi ul.cards { margin-top:8px; }
 
 /* «Prossimi eventi qui» nella guida del luogo. */

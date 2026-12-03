@@ -167,8 +167,7 @@ def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str
     passati = conclusi(eventi, adesso)
     fondo = ""
     if passati:
-        fondo = (f'      <details class="conclusi">\n        <summary>Eventi conclusi</summary>\n'
-                 f'        <h2 class="sr">Eventi conclusi</h2>\n'
+        fondo = (f'      <details class="conclusi">\n        <summary><h2>Eventi conclusi</h2></summary>\n'
                  f'{_lista(passati, adesso)}\n      </details>\n')
     corpo = f'''<body>
 {testata("guide")}

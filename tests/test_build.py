@@ -207,3 +207,12 @@ class LineaDiComando(unittest.TestCase):
                                cwd=RADICE, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(json.loads((out / "consigli/feed.json").read_text())["updatedAt"], "2026-12-10T05:00:00+01:00")
+
+    def test_adesso_con_offset_non_romano_e_convertito(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "out"
+            r = subprocess.run([sys.executable, "-m", "motore", "build", "--out", str(out), "--adesso", "2026-12-10T04:00:00+00:00"],
+                               cwd=RADICE, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads((out / "consigli/feed.json").read_text())["updatedAt"], "2026-12-10T05:00:00+01:00")
