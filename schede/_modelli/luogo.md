@@ -130,6 +130,8 @@ passi = [
 # FERMATE VICINE: una tabella [[fermata]] per ogni fermata da mostrare in tabella. Almeno una.
 # codice: il codice della fermata sul cartello, tra virgolette (per esempio "2441"). Deve esistere nel GTFS.
 # nome:   (facoltativo) il nome da mostrare al posto di quello del GTFS, se è più chiaro.
+# linee:  (facoltativo) mostra in tabella solo queste linee, tra virgolette e separate da virgole. Ognuna deve passare da quel codice.
+#         Serve quando una fermata ha tante linee che la guida non nomina: tieni quelle citate nel testo. Senza «linee» le mostra tutte.
 [[fermata]]
 codice = "2441"
 [[fermata]]
@@ -138,11 +140,24 @@ codice = "2442"
 codice = "2703"
 [[fermata]]
 codice = "2443"
+linee = ["72", "72/"]
 [[fermata]]
 codice = "2444"
+linee = ["72", "72/", "VE1"]
 [[fermata]]
 codice = "3376"
 nome = "Scirea (corso Grosseto)"
+
+# RIQUADRI: i numeri in evidenza in cima alla guida. Tutti obbligatori; i valori vengono dal testo della scheda, mai inventati.
+# linee:          le linee principali, tra virgolette (per esempio ["72", "72/"]). Devono esistere nel GTFS.
+# fermata:        il codice della fermata più comoda, tra virgolette. Deve esistere nel GTFS.
+# da_porta_susa:  quanto ci vuole da Porta Susa, testo semplice (niente {72} né **grassetto**).
+# da_porta_nuova: quanto ci vuole da Porta Nuova, testo semplice.
+[riquadri]
+linee = ["72", "72/"]
+fermata = "2441"
+da_porta_susa = "circa 40 minuti"
+da_porta_nuova = "45–50 minuti"
 
 # DOMANDE FREQUENTI: una tabella [[domanda]] per domanda. Sono anche i dati strutturati per Google e per gli assistenti AI.
 # d: la domanda, come la scriverebbe una persona.

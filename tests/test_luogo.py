@@ -20,7 +20,8 @@ def scheda(**sostituzioni):
     campi.update(sostituzioni)
     righe = ['tipo = "luogo"'] + [f"{k} = {v}" for k, v in campi.items() if v is not None]
     righe += ['[[partenza]]', 'da = "Da Porta Susa"', 'tempo = "circa 40 minuti"', 'passi = ["Bus {72} fino a {fermata:2441}."]',
-              '[[fermata]]', 'codice = "2441"', '[[domanda]]', 'd = "Quanto ci vuole?"', 'r = "Circa 40 minuti."']
+              '[[fermata]]', 'codice = "2441"', '[[domanda]]', 'd = "Quanto ci vuole?"', 'r = "Circa 40 minuti."',
+              '[riquadri]', 'linee = ["72"]', 'fermata = "2441"', 'da_porta_susa = "circa 40 minuti"', 'da_porta_nuova = "45 minuti"']
     return "+++\n" + "\n".join(righe) + "\n+++\n"
 
 class CaricaLuogo(unittest.TestCase):
@@ -43,6 +44,33 @@ class CaricaLuogo(unittest.TestCase):
         with self.assertRaises(SchedaError) as e:
             carica_luogo(testo, "a.md", G)
         self.assertEqual(e.exception.campo, "partenza[1].tempo")
+
+    def test_riquadri(self):
+        l = carica_luogo(scheda(), "a.md", G)
+        self.assertEqual(l.riquadri.linee, ["72"])
+        self.assertEqual(l.riquadri.fermata, "2441")
+
+    def test_riquadri_mancanti(self):
+        testo = scheda().split("[riquadri]")[0] + "+++\n"
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "riquadri")
+
+    def test_riquadri_linea_inesistente(self):
+        testo = scheda().replace('linee = ["72"]', 'linee = ["73"]')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "riquadri.linee")
+
+    def test_filtro_linee_fermata(self):
+        testo = scheda().replace('[[fermata]]\ncodice = "2441"', '[[fermata]]\ncodice = "2441"\nlinee = ["72"]')
+        self.assertEqual(carica_luogo(testo, "a.md", G).fermate[0].linee, ("72",))
+
+    def test_filtro_linea_che_non_passa_li(self):
+        testo = scheda().replace('[[fermata]]\ncodice = "2441"', '[[fermata]]\ncodice = "2441"\nlinee = ["VE1"]')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "fermata[1].linee")
 
     def test_campo_mancante(self):
         with self.assertRaises(SchedaError) as e:

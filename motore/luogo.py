@@ -18,10 +18,11 @@ VIETATI_IN_ETICHETTA = re.compile(r"[{}\[\]]|\*\*")
 # Campi-etichetta: testo non vuoto, ma niente segnaposto.
 ETICHETTE = ("categoria", "zona", "og_image")
 TESTI = TESTI_LIBERI + ETICHETTE_SEMPLICI + ETICHETTE
-FACOLTATIVI = ("in_questi_giorni", "consiglio", "partenza", "fermata", "domanda", "corpo")
+FACOLTATIVI = ("in_questi_giorni", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo")
 NOTI = set(TESTI) | set(FACOLTATIVI) | {"tipo", "coordinate", "ultimo_controllo"}
 CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo"}
-CHIAVI_FERMATA = {"codice", "nome"}
+CHIAVI_FERMATA = {"codice", "nome", "linee"}
+CHIAVI_RIQUADRI = {"linee", "fermata", "da_porta_susa", "da_porta_nuova"}
 CHIAVI_DOMANDA = {"d", "r"}
 
 @dataclass
@@ -35,6 +36,14 @@ class Partenza:
 class FermataVicina:
     codice: str
     nome_mostrato: str | None
+    linee: tuple[str, ...] | None = None  # None = tutte le linee del GTFS
+
+@dataclass
+class Riquadri:
+    linee: list[str]
+    fermata: str
+    da_porta_susa: str
+    da_porta_nuova: str
 
 @dataclass
 class Domanda:
@@ -63,6 +72,7 @@ class Luogo:
     consiglio: dict | None
     og_image: str
     og_alt: str
+    riquadri: Riquadri
     corpo: str
 
 def _stringa(valore, file: str, campo: str) -> str:
@@ -109,6 +119,24 @@ def _controlla_consiglio(consiglio: dict, gtfs: Gtfs, file: str) -> None:
         for v in valori:
             if not isinstance(v, str) or not esiste(v):
                 raise SchedaError(f"{cosa} {v!r} non esiste nel GTFS", file, f"consiglio.{chiave}")
+
+def _riquadri(c: dict, gtfs: Gtfs, file: str) -> Riquadri:
+    r = c.get("riquadri")
+    if not isinstance(r, dict):
+        raise SchedaError("serve la tabella [riquadri] con linee, fermata, da_porta_susa, da_porta_nuova", file, "riquadri")
+    _chiavi(r, CHIAVI_RIQUADRI, file, "riquadri")
+    linee = r.get("linee")
+    if not isinstance(linee, list) or not linee or not all(isinstance(x, str) for x in linee):
+        raise SchedaError("serve una lista di linee, per esempio [\"72\", \"72/\"]", file, "riquadri.linee")
+    for x in linee:
+        if not gtfs.linea_esiste(x):
+            raise SchedaError(f"la linea {x} non esiste nel GTFS", file, "riquadri.linee")
+    fermata = str(r.get("fermata", ""))
+    if gtfs.fermata(fermata) is None:
+        raise SchedaError(f"la fermata {fermata!r} non esiste nel GTFS", file, "riquadri.fermata")
+    return Riquadri(list(linee), fermata,
+                    _etichetta(r.get("da_porta_susa"), file, "riquadri.da_porta_susa"),
+                    _etichetta(r.get("da_porta_nuova"), file, "riquadri.da_porta_nuova"))
 
 def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
@@ -179,7 +207,16 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         if gtfs.fermata(codice) is None:
             raise SchedaError(f"la fermata {codice!r} non esiste nel GTFS", file, campo)
         nome = _testo(f["nome"], gtfs, file, f"{campo}.nome") if "nome" in f else None
-        fermate.append(FermataVicina(codice, nome))
+        linee = None
+        if "linee" in f:
+            valore = f["linee"]
+            if not isinstance(valore, list) or not valore or not all(isinstance(x, str) for x in valore):
+                raise SchedaError("serve una lista di linee", file, f"{campo}.linee")
+            estranee = [x for x in valore if x not in gtfs.fermata(codice).linee]
+            if estranee:
+                raise SchedaError(f"queste linee non passano dalla fermata {codice}: {', '.join(estranee)}", file, f"{campo}.linee")
+            linee = tuple(valore)
+        fermate.append(FermataVicina(codice, nome, linee))
     if not fermate:
         raise SchedaError("serve almeno una [[fermata]]", file, "fermata")
 
@@ -190,10 +227,12 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         domande.append(Domanda(_testo(d.get("d"), gtfs, file, f"{campo}.d"),
                                _testo(d.get("r"), gtfs, file, f"{campo}.r")))
 
+    riquadri = _riquadri(c, gtfs, file)
+
     return Luogo(
         slug=slug, nome=c["nome"], titolo=c["titolo"], h1=c["h1"], descrizione=c["descrizione"],
         categoria=c["categoria"], zona=c["zona"], indirizzo=c["indirizzo"], coordinate=(coord[0], coord[1]),
         risposta=c["risposta"], ultimo_controllo=ultimo, partenze=partenze, ritorno=c["ritorno"],
         fermate=fermate, titolo_fermate=c["titolo_fermate"], in_questi_giorni=c.get("in_questi_giorni"),
-        domande=domande, consiglio=consiglio, og_image=c["og_image"], og_alt=c["og_alt"], corpo=corpo,
+        domande=domande, consiglio=consiglio, og_image=c["og_image"], og_alt=c["og_alt"], riquadri=riquadri, corpo=corpo,
     )

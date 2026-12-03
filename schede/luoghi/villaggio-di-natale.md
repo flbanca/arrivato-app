@@ -49,6 +49,7 @@ passi = [
 
 [[fermata]]
 codice = "1294"
+linee = ["11", "14", "29", "59", "63", "67"]
 [[fermata]]
 codice = "2069"
 [[fermata]]
@@ -57,6 +58,7 @@ codice = "3418"
 codice = "2529"
 [[fermata]]
 codice = "2531"
+linee = ["59"]
 
 [[domanda]]
 d = "Come si arriva al Villaggio di Natale di piazza Solferino?"
@@ -77,4 +79,11 @@ r = "Le anticipazioni della stampa indicano dal 5 dicembre 2026 al 6 gennaio 202
 [[domanda]]
 d = "Dove compro il biglietto del bus?"
 r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende biglietti."
+
+# Riquadri in cima alla guida: sintesi di quello che dice la scheda, niente di nuovo.
+[riquadri]
+linee = ["11", "14", "29", "59", "63", "67"]
+fermata = "1294"
+da_porta_susa = "circa 12 minuti"
+da_porta_nuova = "circa 10 minuti"
 +++

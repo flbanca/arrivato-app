@@ -25,6 +25,8 @@ def fermate_righe(l: Luogo, gtfs: Gtfs) -> list[tuple[str, str, str]]:
         f = gtfs.fermata(fv.codice)
         gruppi: dict[str, list[str]] = {}
         for linea in f.linee:
+            if fv.linee is not None and linea not in fv.linee:
+                continue
             gruppi.setdefault(f.direzioni.get(linea, ""), []).append(linea)
         parti = []
         for direzione, linee in gruppi.items():

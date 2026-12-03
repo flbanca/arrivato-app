@@ -78,7 +78,7 @@ class Valid(unittest.TestCase):
         b.validate_feed(json.loads(b.dumps(feed)))
 
     def test_id_fissato_e_fermate_di_default(self):
-        l = replace(L, slug="villaggio-di-natale", fermate=[FermataVicina("1294", None)],
+        l = replace(L, slug="villaggio-di-natale", fermate=[FermataVicina("1294", None, None)],
                     consiglio={"id": "villaggio-natale-2026", "priorita": 50, "titolo": "Come arrivare al Villaggio di Natale",
                                "testo": "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67.",
                                "inizio": date(2026, 12, 5), "fine": date(2027, 1, 6),
@@ -175,7 +175,7 @@ class Errors(unittest.TestCase):
         self.err(titolo="Natale ✨")
 
     def test_default_stop_codes_are_validated(self):
-        l = replace(luogo(c=consiglio(fermate=None)), fermate=[FermataVicina("12a", None)])
+        l = replace(luogo(c=consiglio(fermate=None)), fermate=[FermataVicina("12a", None, None)])
         self.assertFeedError([l])
 
     def test_long_text_is_only_a_warning(self):
