@@ -1,4 +1,8 @@
 # motore/pagine.py
+from collections.abc import Iterable
+from datetime import datetime
+from .calendario import prossimi, quando
+from .evento import Evento
 from .gtfs import Gtfs
 from .elenchi import CATEGORIE, ZONE
 from .icone import ICONA_CATEGORIA, ICONA_MODO, icona
@@ -90,7 +94,19 @@ def html_fermate(l: Luogo, gtfs: Gtfs) -> str:
         <p class="meta">Il codice è scritto sul cartello della fermata: in arrivaTO lo cerchi per vedere i passaggi in tempo reale.</p>
       </section>'''
 
-def pagina_luogo(l: Luogo, gtfs: Gtfs) -> str:
+def html_eventi_qui(l: Luogo, eventi: Iterable[Evento], adesso: datetime | None) -> str:
+    """«Prossimi eventi qui»: gli eventi non conclusi del luogo; vuoto senza eventi o senza adesso."""
+    qui = prossimi([x for x in eventi if x.luogo.slug == l.slug], adesso) if adesso is not None else []
+    if not qui:
+        return ""
+    righe = "\n".join(
+        f'          <li><a href="/eventi/{e(x.slug)}.html">{icona("event")}<span><span class="nome">{e(x.nome)}</span>'
+        f'<span class="quando">{e(quando(x))}</span></span></a></li>' for x in qui)
+    return (f'      <section class="card prossimi-eventi" aria-labelledby="prossimi-eventi-h">\n'
+            f'        <h2 id="prossimi-eventi-h">Prossimi eventi qui</h2>\n'
+            f'        <ul class="eventi-qui">\n{righe}\n        </ul>\n      </section>\n')
+
+def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None) -> str:
     url = f"{BASE}come-arrivare/{l.slug}.html"
     briciole_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "arrivaTO", "item": BASE},
@@ -131,7 +147,7 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs) -> str:
         <p class="meta">Ultimo controllo: <time datetime="{l.ultimo_controllo.isoformat()}">{data_lunga(l.ultimo_controllo)}</time>, su orari GTT e Muoversi a Torino. Prima di partire guarda gli avvisi GTT: deviazioni e scioperi cambiano i percorsi.</p>
       </header>
 {html_riquadri(l, gtfs)}
-      <div class="story">
+{html_eventi_qui(l, eventi, adesso)}      <div class="story">
       <div class="col">
 {html_partenze(l, gtfs)}
 {html_ritorno(l, gtfs)}

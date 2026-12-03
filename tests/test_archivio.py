@@ -5,7 +5,10 @@ from dataclasses import replace
 from motore.archivio import (TITOLI_CATEGORIA, TITOLI_ZONA, categorie_usate, indice_ricerca, pagina_archivio,
                              pagina_categoria, pagina_zona, zone_usate)
 from motore.elenchi import CATEGORIE, ZONE
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from tests.test_pagine import L, G, jsonld
+from tests.test_eventi_pagine import CONCERTO, CORTEO, GENNAIO, PRIMA, TUTTI, VILLAGGIO
 
 M = replace(L, slug="museo-egizio", nome="Museo Egizio", h1="Come arrivare al Museo Egizio con i mezzi",
             categoria="musei", zona="centro")
@@ -38,6 +41,39 @@ class Archivio(unittest.TestCase):
         linee = re.search(r'data-linee="([^"]*)"', h).group(1)
         self.assertIn("72", linee.split())
         self.assertEqual(linee, linee.lower())
+
+    def test_questa_settimana(self):
+        h = pagina_archivio([L, M], G, TUTTI, PRIMA)
+        sezione = re.search(r'<section class="settimana" aria-labelledby="settimana-h">(.*?)</section>', h, re.S).group(1)
+        self.assertIn('<h2 id="settimana-h">Questa settimana</h2>', sezione)
+        self.assertLess(sezione.index("Villaggio di prova"), sezione.index("Concerto di prova"))
+        self.assertIn('href="/eventi/concerto-di-prova-2026.html"', sezione)
+        self.assertNotIn("Corteo di prova", sezione)
+        self.assertNotIn("Concerto di gennaio", sezione)
+        self.assertIn('<span class="line">72</span>', sezione)
+        self.assertIn('href="/eventi/">Tutti gli eventi', sezione)
+        # Subito dopo la lede, prima della ricerca.
+        self.assertLess(h.index('class="lede"'), h.index('class="settimana"'))
+        self.assertLess(h.index('class="settimana"'), h.index('<form class="search"'))
+
+    def test_settimana_vuota(self):
+        tardi = datetime(2027, 2, 1, 9, 0, tzinfo=ZoneInfo("Europe/Rome"))
+        h = pagina_archivio([L, M], G, TUTTI, tardi)
+        self.assertNotIn("Questa settimana", h)
+        self.assertNotIn('href="/eventi/"', h)
+
+    def test_settimana_vuota_con_prossimi(self):
+        presto = datetime(2026, 11, 1, 9, 0, tzinfo=ZoneInfo("Europe/Rome"))
+        h = pagina_archivio([L, M], G, [CONCERTO, GENNAIO], presto)
+        self.assertNotIn("Questa settimana", h)
+        self.assertIn('href="/eventi/">Eventi in arrivo', h)
+        self.assertLess(h.index('href="/eventi/"'), h.index('<form class="search"'))
+
+    def test_archivio_senza_eventi_invariato(self):
+        self.assertEqual(pagina_archivio([L, M], G, (), None), pagina_archivio([L, M], G))
+        h = pagina_archivio([L, M], G, TUTTI, PRIMA)
+        self.assertIn(jsonld(pagina_archivio([L, M], G), "BreadcrumbList"), [jsonld(h, "BreadcrumbList")])
+        self.assertIn("<title>Come arrivare con i mezzi GTT a Torino", h)
 
     def test_categoria(self):
         h = pagina_categoria("musei", [L, M], G)

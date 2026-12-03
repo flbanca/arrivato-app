@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from motore.evento import carica_evento
-from motore.eventi_pagine import pagina_evento
+from motore.eventi_pagine import pagina_calendario, pagina_evento
 from tests.test_evento import scheda, LUOGHI
 from tests.test_pagine import G, jsonld
 
@@ -19,6 +19,11 @@ def evento(slug="concerto-di-prova-2026", **campi):
 CONCERTO = evento()
 VILLAGGIO = evento("villaggio-di-prova-2026", nome='"Villaggio di prova"', categoria='"mercatini-e-feste"',
                    inizio="2026-12-05", fine="2027-01-06", orari='"tutti i giorni 10–20"')
+CORTEO = evento("corteo-di-prova-2026", nome='"Corteo di prova"', categoria='"manifestazioni-e-cortei"',
+                inizio="2026-11-29T15:00:00", fine="2026-11-29T18:00:00")
+GENNAIO = evento("concerto-di-gennaio-2027", nome='"Concerto di gennaio"', inizio="2027-01-24T21:00:00",
+                 fine="2027-01-24T23:00:00")
+TUTTI = [CONCERTO, VILLAGGIO, CORTEO, GENNAIO]
 
 
 class PaginaEvento(unittest.TestCase):
@@ -100,6 +105,49 @@ class PaginaEvento(unittest.TestCase):
         self.assertIn("Quando passa il prossimo 72?", self.html)
         self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", self.html)
         self.assertNotIn("{72}", self.html)
+
+
+class Calendario(unittest.TestCase):
+    def setUp(self):
+        self.html = pagina_calendario(TUTTI, G, PRIMA)
+
+    def test_head(self):
+        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/">', self.html)
+        self.assertIn("<title>Eventi a Torino e come arrivarci con i mezzi – arrivaTO</title>", self.html)
+        self.assertIn('content="Concerti, mercatini, sport e manifestazioni a Torino: date e linee GTT per arrivarci."', self.html)
+        self.assertIn("<h1>Eventi a Torino</h1>", self.html)
+        self.assertIn("Le date dei prossimi eventi e come arrivarci con bus, tram e metro.", self.html)
+        voci = jsonld(self.html, "BreadcrumbList")["itemListElement"]
+        self.assertEqual([v["name"] for v in voci], ["arrivaTO", "Eventi"])
+
+    def test_raggruppato_per_mese(self):
+        prossimi, _, passati = self.html.partition("<details")
+        mesi = re.findall(r"<h2 id=\"[^\"]+\">([^<]+)</h2>", prossimi)
+        self.assertEqual(mesi, ["Dicembre 2026", "Gennaio 2027"])
+        dicembre, gennaio = prossimi.split("Gennaio 2027</h2>")
+        self.assertLess(dicembre.index("/eventi/villaggio-di-prova-2026.html"), dicembre.index("/eventi/concerto-di-prova-2026.html"))
+        self.assertIn("/eventi/concerto-di-gennaio-2027.html", gennaio)
+        self.assertNotIn("corteo-di-prova-2026", prossimi)
+        self.assertIn("martedì 15 dicembre 2026, 21:00–23:30", dicembre)
+        self.assertIn('<span class="line">72</span>', dicembre)
+        self.assertIn('class="data-badge"', dicembre)
+
+    def test_conclusi_nel_details(self):
+        dettagli = re.search(r"<details class=\"conclusi\">(.*?)</details>", self.html, re.S).group(1)
+        self.assertIn("<summary>Eventi conclusi</summary>", dettagli)
+        self.assertIn("/eventi/corteo-di-prova-2026.html", dettagli)
+        self.assertNotIn("concerto-di-prova-2026", dettagli)
+
+    def test_in_corso(self):
+        self.assertIn("In corso", self.html)
+
+    def test_senza_conclusi_niente_details(self):
+        self.assertNotIn("<details", pagina_calendario([CONCERTO], G, PRIMA))
+
+    def test_senza_eventi(self):
+        h = pagina_calendario([], G, PRIMA)
+        self.assertIn("<h1>Eventi a Torino</h1>", h)
+        self.assertNotIn("data-badge", h)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,12 @@
-# Le pagine degli eventi: la pagina di ogni evento (eventi/<slug>.html).
+# Le pagine degli eventi: la pagina di ogni evento (eventi/<slug>.html), il calendario (eventi/index.html)
+# e le card degli eventi usate anche dall'archivio «Come arrivare».
 from datetime import datetime
-from .calendario import quando, stato_temporale
+from .calendario import conclusi, per_mese, prossimi, quando, stato_temporale
 from .elenchi import CATEGORIE_EVENTO
 from .evento import Evento
 from .gtfs import Gtfs
 from .icone import icona
-from .layout import BASE, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
+from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
 from .luogo import Luogo
 from .pagine import html_fermate, html_partenze, html_riquadri, html_ritorno
 from .tempo import iso
@@ -103,3 +104,84 @@ def pagina_evento(ev: Evento, gtfs: Gtfs, adesso: datetime, eventi_per_slug: dic
 '''
     og = f"{BASE}come-arrivare/{l.og_image}"
     return head(ev.titolo, ev.descrizione, f"eventi/{ev.slug}.html", og, l.og_alt, extra) + "\n" + corpo
+
+
+# Il calendario: testi della pagina eventi/.
+CALENDARIO_TITOLO = "Eventi a Torino e come arrivarci con i mezzi – arrivaTO"
+CALENDARIO_DESCRIZIONE = "Concerti, mercatini, sport e manifestazioni a Torino: date e linee GTT per arrivarci."
+CALENDARIO_H1 = "Eventi a Torino"
+CALENDARIO_LEDE = "Le date dei prossimi eventi e come arrivarci con bus, tram e metro."
+CALENDARIO_OG_ALT = "Eventi a Torino: date e linee GTT per arrivarci, da arrivaTO."
+STATI_CARD = {"in_corso": "In corso"}
+
+
+def badge_data(ev: Evento) -> str:
+    """Il giorno d'inizio come un foglio di calendario. Decorativo: la data intera è scritta nella card."""
+    return (f'<span class="data-badge" aria-hidden="true"><span class="g">{ev.inizio.day}</span>'
+            f'<span class="m">{MESI[ev.inizio.month - 1][:3]}</span></span>')
+
+
+def card_evento(ev: Evento, adesso: datetime, rientro: str = "        ") -> str:
+    """Una card evento (li). L'h3 vive dentro una sezione con il suo h2."""
+    i = rientro
+    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in ev.luogo.riquadri.linee)
+    orari = f" · {e(ev.orari)}" if ev.orari else ""
+    note = []
+    if (stato := STATI_CARD.get(stato_temporale(ev, adesso))):
+        note.append(stato)
+    if ev.stato != "confermato" and stato_temporale(ev, adesso) != "concluso":
+        note.append("Date da confermare")
+    stato_html = f'{i}    <p class="card-stato">{e(" · ".join(note))}</p>\n' if note else ""
+    return (f'{i}<li class="card-luogo card-evento">\n'
+            f'{i}  {badge_data(ev)}\n'
+            f'{i}  <div class="card-body">\n'
+            f'{i}    <h3><a href="{url_evento(ev)}">{e(ev.nome)}</a></h3>\n'
+            f'{i}    <p class="card-tag">{e(CATEGORIE_EVENTO[ev.categoria])} · {e(ev.luogo.nome)}</p>\n'
+            f'{i}    <p class="card-when"><time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time>{orari}</p>\n'
+            f'{stato_html}'
+            f'{i}    <p class="card-lines"><span class="sr">Linee: </span>{chip}</p>\n'
+            f'{i}  </div>\n'
+            f'{i}</li>')
+
+
+def _lista(eventi: list[Evento], adesso: datetime, classe: str = "cards", rientro: str = "        ") -> str:
+    voci = "\n".join(card_evento(x, adesso, rientro + "  ") for x in eventi)
+    return f'{rientro}<ul class="{classe}">\n{voci}\n{rientro}</ul>'
+
+
+def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str:
+    ld = briciole_jsonld([("Eventi", "/eventi/")])
+    testa = head(CALENDARIO_TITOLO, CALENDARIO_DESCRIZIONE, "eventi/", f"{BASE}come-arrivare/og-index.jpg",
+                 CALENDARIO_OG_ALT, [jsonld(ld)], og_type="website")
+    mesi = []
+    for nome, lista in per_mese(prossimi(eventi, adesso)):
+        primo = lista[0].inizio
+        ident = f"mese-{primo.year}-{primo.month:02d}"
+        mesi.append(f'      <section class="mese" aria-labelledby="{ident}">\n'
+                    f'        <h2 id="{ident}">{e(nome[:1].upper() + nome[1:])}</h2>\n'
+                    f'{_lista(lista, adesso)}\n      </section>')
+    if not mesi:
+        mesi.append('      <p class="vuoto">Per ora non ci sono eventi in calendario. '
+                    'Le guide dei luoghi sono sempre qui: <a href="/come-arrivare/">Come arrivare</a>.</p>')
+    passati = conclusi(eventi, adesso)
+    fondo = ""
+    if passati:
+        fondo = (f'      <details class="conclusi">\n        <summary>Eventi conclusi</summary>\n'
+                 f'{_lista(passati, adesso)}\n      </details>\n')
+    corpo = f'''<body>
+{testata("guide")}
+  <div class="wrap wide guide archivio eventi">
+    <main class="guide-main">
+      <div class="hero-archivio">
+        <h1>{e(CALENDARIO_H1)}</h1>
+        <p class="lede">{e(CALENDARIO_LEDE)}</p>
+      </div>
+{chr(10).join(mesi)}
+{fondo}{con_arrivato(None)}
+    </main>
+{piede()}
+  </div>
+</body>
+</html>
+'''
+    return testa + "\n" + corpo

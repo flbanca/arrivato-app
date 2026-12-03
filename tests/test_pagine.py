@@ -74,6 +74,27 @@ class PaginaLuogo(unittest.TestCase):
         self.assertIn('<ol class="timeline">', h)
         self.assertIn('class="ic"', h)
 
+    def test_prossimi_eventi_qui(self):
+        from tests.test_eventi_pagine import CONCERTO, DOPO, PRIMA
+        h = pagina_luogo(L, G, [CONCERTO], PRIMA)
+        sezione = re.search(r'<section class="card prossimi-eventi"[^>]*>(.*?)</section>', h, re.S).group(1)
+        self.assertIn("<h2", sezione)
+        self.assertIn("Prossimi eventi qui</h2>", sezione)
+        self.assertIn('href="/eventi/concerto-di-prova-2026.html"', sezione)
+        self.assertIn("martedì 15 dicembre 2026, 21:00–23:30", sezione)
+        self.assertLess(h.index('class="facts"'), h.index('class="card prossimi-eventi"'))
+        self.assertLess(h.index('class="card prossimi-eventi"'), h.index('class="story"'))
+        self.assertNotIn("prossimi-eventi", pagina_luogo(L, G, [CONCERTO], DOPO))
+
+    def test_eventi_di_altri_luoghi_non_compaiono(self):
+        from dataclasses import replace
+        from tests.test_eventi_pagine import CONCERTO, PRIMA
+        altrove = replace(CONCERTO, luogo=replace(L, slug="museo-egizio"))
+        self.assertNotIn("prossimi-eventi", pagina_luogo(L, G, [altrove], PRIMA))
+
+    def test_senza_eventi_guida_invariata(self):
+        self.assertEqual(pagina_luogo(L, G, (), None), pagina_luogo(L, G))
+
     def test_icona_del_modo_dalla_prima_parola(self):
         from motore.pagine import modo_passo
         self.assertEqual(modo_passo("A piedi fino allo stadio"), "piedi")
