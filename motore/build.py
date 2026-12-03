@@ -78,9 +78,10 @@ def carica_rimandi(radice: Path) -> list[dict]:
 
 def pagina_ponte(a: str) -> str:
     url = BASE + a
+    # Niente noindex: insieme al canonical verso la nuova pagina, Google rischia di applicarlo anche a quella.
     testa = head("Questa pagina si è spostata – arrivaTO", "Questa pagina si è spostata.", a, f"{BASE}come-arrivare/og-index.jpg",
                  "arrivaTO: guide per arrivare con i mezzi a Torino.",
-                 ['  <meta http-equiv="refresh" content="0; url=/' + e(a) + '">', '  <meta name="robots" content="noindex, follow">'],
+                 ['  <meta http-equiv="refresh" content="0; url=/' + e(a) + '">'],
                  og_type="website")
     return f"""{testa}
 <body>

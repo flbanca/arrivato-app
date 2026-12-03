@@ -75,7 +75,7 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --include-fragments --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
+          args: --offline --include-fragments --index-files index.html --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
           fail: true
 
       - name: Link esterni (solo rapporto)
