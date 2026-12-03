@@ -21,6 +21,11 @@ class Build(unittest.TestCase):
                       "come-arrivare/index.html", "come-arrivare/allianz-stadium.html", "come-arrivare/come-arrivare.css",
                       "come-arrivare/og-allianz-stadium.jpg", "sitemap.xml", "llms.txt", "consigli/feed.json"]:
                 self.assertTrue((out / p).exists(), p)
+            for p in ["come-arrivare/musei/index.html", "come-arrivare/stadi-e-arene/index.html",
+                      "come-arrivare/zona/centro/index.html", "come-arrivare/indice.json", "come-arrivare/cerca.js",
+                      "icone/tram.svg"]:
+                self.assertTrue((out / p).exists(), p)
+            self.assertIn("https://arrivato.flbanca.it/come-arrivare/musei/", (out / "sitemap.xml").read_text())
             for p in ["motore", "tests", "schede", "dati", ".github"]:
                 self.assertFalse((out / p).exists(), p)
             feed = json.loads((out / "consigli/feed.json").read_text())
