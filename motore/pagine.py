@@ -156,3 +156,36 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs) -> str:
 '''
     og = f"{BASE}come-arrivare/{l.og_image}"
     return head(l.titolo, l.descrizione, url, og, l.og_alt, extra) + "\n" + corpo
+
+ARCHIVIO_TITOLO = "Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto – arrivaTO"
+ARCHIVIO_DESCRIZIONE = "Guide pratiche per arrivare con bus, tram e metro GTT nei luoghi più cercati di Torino: Allianz Stadium, Inalpi Arena, Museo Egizio, Villaggio di Natale, aeroporto di Caselle."
+ARCHIVIO_OG_ALT = "Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto: guida di arrivaTO con linee e tempi."
+
+def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs) -> str:
+    url = f"{BASE}come-arrivare/"
+    briciole = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "arrivaTO", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": "Come arrivare", "item": url}]}
+    voci = "\n".join(
+        f'          <li><a href="{l.slug}.html">{e(l.h1)}</a><br><span class="meta">{in_linea(l.risposta, gtfs)}</span></li>'
+        for l in sorted(luoghi, key=lambda x: x.slug))
+    corpo = f'''<body>
+{testata("../", True)}
+  <div class="wrap wide guide">
+    <main class="guide-main">
+      <section class="card">
+        <h1>Come arrivare con i mezzi a Torino</h1>
+        <p class="lede">Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino.</p>
+        <ul class="places">
+{voci}
+        </ul>
+      </section>
+{CON_ARRIVATO}
+    </main>
+{PIEDE}
+  </div>
+</body>
+</html>
+'''
+    return head(ARCHIVIO_TITOLO, ARCHIVIO_DESCRIZIONE, url, f"{BASE}come-arrivare/og-index.jpg",
+                ARCHIVIO_OG_ALT, [jsonld(briciole)]) + "\n" + corpo
