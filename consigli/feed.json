@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-03T10:17:40+01:00",
+  "tips": [
+    {
+      "id": "villaggio-natale-2026",
+      "enabled": true,
+      "priority": 50,
+      "title": "Come arrivare al Villaggio di Natale",
+      "body": "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67.",
+      "ctaLabel": "Apri la guida",
+      "url": "https://arrivato.flbanca.it/come-arrivare/villaggio-di-natale.html",
+      "startAt": "2026-12-05T00:00:00+01:00",
+      "endAt": "2027-01-06T23:59:59+01:00",
+      "placements": [
+        "home",
+        "stop",
+        "nearby"
+      ],
+      "match": {
+        "stopCodes": [
+          "1294",
+          "2069",
+          "3418",
+          "2529",
+          "2531"
+        ],
+        "lineIds": [
+          "11",
+          "14",
+          "29",
+          "59",
+          "59/",
+          "63",
+          "67"
+        ]
+      },
+      "icon": null
+    }
+  ]
+}

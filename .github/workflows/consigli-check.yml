@@ -1,0 +1,42 @@
+name: Consigli
+
+# Keeps consigli/feed.json (in-app «Consigli dalla città») valid and in step with the guides.
+# Runs only when the guides, the feed or its script change. The social queue is not checked here.
+on:
+  pull_request:
+    paths:
+      - "come-arrivare/**"
+      - "consigli/**"
+      - "scripts/build_consigli_feed.py"
+      - "scripts/test_build_consigli_feed.py"
+      - ".github/workflows/consigli-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "come-arrivare/**"
+      - "consigli/**"
+      - "scripts/build_consigli_feed.py"
+      - "scripts/test_build_consigli_feed.py"
+      - ".github/workflows/consigli-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: consigli-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  feed:
+    name: Feed consigli
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # Runners are on UTC: the tests must pass whatever the machine zone.
+      - name: Script tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: feed.json is valid and matches the guides
+        run: python3 scripts/build_consigli_feed.py --check
