@@ -91,7 +91,7 @@ def indice_ricerca(luoghi: list[Luogo], gtfs: Gtfs) -> list[dict]:
 
 def _card(l: Luogo, gtfs: Gtfs) -> str:
     chip = " ".join(f'<span class="line">{e(x)}</span>' for x in l.riquadri.linee)
-    return (f'        <li class="card-luogo" data-categoria="{e(l.categoria)}" data-zona="{e(l.zona)}" data-cerca="{e(_testo_cerca(l, gtfs))}">\n'
+    return (f'        <li class="card-luogo" data-categoria="{e(l.categoria)}" data-zona="{e(l.zona)}" data-linee="{e(" ".join(_senza_accenti(x) for x in linee_luogo(l, gtfs)))}" data-cerca="{e(_testo_cerca(l, gtfs))}">\n'
             f'          <span class="card-ic">{icona(ICONA_CATEGORIA[l.categoria])}</span>\n'
             f'          <div class="card-body">\n'
             f'            <h2><a href="/come-arrivare/{e(l.slug)}.html">{e(l.h1)}</a></h2>\n'

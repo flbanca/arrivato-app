@@ -33,6 +33,12 @@ class Archivio(unittest.TestCase):
         self.assertIn("72", cerca)
         self.assertEqual(cerca, cerca.lower())
 
+    def test_card_data_linee_per_cifre_intere(self):
+        h = pagina_archivio([L], G)
+        linee = re.search(r'data-linee="([^"]*)"', h).group(1)
+        self.assertIn("72", linee.split())
+        self.assertEqual(linee, linee.lower())
+
     def test_categoria(self):
         h = pagina_categoria("musei", [L, M], G)
         self.assertIn('href="https://arrivato.flbanca.it/come-arrivare/musei/"', h)

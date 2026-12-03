@@ -26,6 +26,8 @@
 .cover .tag { display:inline-flex; flex-wrap:wrap; gap:0 8px; align-items:center; margin:0; font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
 .cover .tag .ic { width:22px; height:22px; }
 .cover .tag a, .cover .crumbs a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
+.cover .tag a { white-space:nowrap; }
+.cover .tag a.sep::before { content:"·\a0"; text-decoration:none; }
 .cover .tag a:hover, .cover .crumbs a:hover { text-decoration:underline; }
 nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 
@@ -46,10 +48,10 @@ nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 .route .time { color:var(--accent-deep); font-size:16px; }
 .route .alt { margin:4px 0 0; font-size:15px; color:var(--ink-soft); }
 ol.timeline { list-style:none; margin:0 0 0 6px; padding:0 0 0 22px; border-left:3px solid rgba(26,108,255,.3); }
-ol.timeline li { position:relative; margin:0 0 12px; padding-left:8px; }
+ol.timeline li { position:relative; margin:0 0 12px; padding-left:calc(1.25em + 12px); }
 ol.timeline li:last-child { margin-bottom:0; }
 ol.timeline li::before { content:""; position:absolute; left:-31px; top:.35em; width:13px; height:13px; border-radius:50%; background:#fff; border:3px solid var(--accent); }
-ol.timeline li .ic { color:var(--accent-deep); margin-right:4px; }
+ol.timeline li .ic { position:absolute; left:8px; top:.2em; color:var(--accent-deep); }
 
 ul.stops-list { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
 ul.stops-list li { background:var(--glass); border:1px solid var(--glass-line); border-radius:16px; padding:12px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; align-items:center; }
@@ -136,6 +138,10 @@ figure.social img { display:block; width:100%; max-width:360px; height:auto; bor
 figure.social figcaption { font-size:14px; color:var(--ink-mute); margin-top:8px; }
 
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:6px; }
+.pill:focus-visible { border-radius:999px; }
+.search input:focus-visible { border-radius:16px; }
+.search button:focus-visible { border-radius:12px; }
+ul.zone-links a:focus-visible { border-radius:14px; }
 .cover a:focus-visible { outline-color:#fff; }
 @media (max-width: 900px) { .facts { grid-template-columns:repeat(2,1fr); } }
 @media (max-width: 720px) { .wrap.wide .card { padding:22px 18px; } }
@@ -144,3 +150,4 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .facts { grid-template-columns:1fr; }
   .route { padding:16px; }
 }
+.sitebar nav a.keep { white-space:nowrap; }

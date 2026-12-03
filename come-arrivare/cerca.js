@@ -1,4 +1,5 @@
 // Archivio «Come arrivare»: ricerca e filtri sulle card già nella pagina.
+// Filtra solo le card già presenti nella pagina: non scarica mai indice.json.
 // Niente librerie, niente richieste di rete. Senza JavaScript il form resta nascosto
 // e le pillole restano link alle pagine di categoria.
 (function () {
@@ -22,8 +23,12 @@
     var visibili = 0;
     cards.forEach(function (card) {
       var testo = card.getAttribute("data-cerca") || "";
+      var linee = (card.getAttribute("data-linee") || "").split(" ");
+      // Solo cifre (es. «4», «72»): deve essere proprio una linea della card, non un pezzo di testo.
       var ok = (!categoria || card.getAttribute("data-categoria") === categoria) &&
-        parole.every(function (p) { return testo.indexOf(p) !== -1; });
+        parole.every(function (p) {
+          return /^\d+$/.test(p) ? linee.indexOf(p) !== -1 : testo.indexOf(p) !== -1;
+        });
       card.hidden = !ok;
       if (ok) visibili++;
     });

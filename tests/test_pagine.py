@@ -67,7 +67,7 @@ class PaginaLuogo(unittest.TestCase):
     def test_etichetta_categoria_e_zona(self):
         h = pagina_luogo(L, G)
         self.assertIn('<a href="/come-arrivare/stadi-e-arene/">Stadi e arene</a>', h)
-        self.assertIn('<a href="/come-arrivare/zona/nord-ovest/">Vallette, Madonna di Campagna e Borgo Vittoria</a>', h)
+        self.assertIn('<a class="sep" href="/come-arrivare/zona/nord-ovest/">Vallette, Madonna di Campagna e Borgo Vittoria</a>', h)
 
     def test_linea_del_tempo_con_icone(self):
         h = pagina_luogo(L, G)
