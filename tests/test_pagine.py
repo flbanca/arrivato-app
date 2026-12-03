@@ -1,0 +1,63 @@
+import json
+import re
+import unittest
+from datetime import date
+from motore.gtfs import Gtfs
+from motore.luogo import Luogo, Partenza, FermataVicina, Domanda
+from motore.pagine import pagina_luogo, fermate_righe
+
+G = Gtfs.da_righe([
+    {"c": "1197", "n": "Porta Susa Cap", "l": ["72"], "d": {"72": "Venaria Reale"}},
+    {"c": "2442", "n": "Stadio", "l": ["72", "72/", "VE1"], "d": {"72": "Porta Susa", "72/": "Porta Susa", "VE1": "Pozzo Strada"}},
+])
+
+L = Luogo(slug="allianz-stadium", nome="Allianz Stadium", titolo="Come arrivare all'Allianz Stadium – arrivaTO",
+          h1="Come arrivare all'Allianz Stadium con i mezzi", descrizione="Descrizione.", categoria="stadi-e-arene",
+          zona="nord-ovest", indirizzo="Corso Scirea 50", coordinate=(45.1, 7.6), risposta="Bus {72} da {fermata:1197}.",
+          ultimo_controllo=date(2026, 11, 27), partenze=[Partenza("Da Porta Susa", "circa 40 minuti", ["Bus {72}."], None)],
+          ritorno="Bus {72}.", fermate=[FermataVicina("2442", None)], titolo_fermate="Le fermate vicino allo stadio",
+          in_questi_giorni=None, domande=[Domanda("Quanto ci vuole?", "Circa 40 minuti con il {72}.")], consiglio=None,
+          og_image="og-allianz-stadium.jpg", og_alt="Alt.", corpo="")
+
+def jsonld(html, tipo):
+    for blocco in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+        d = json.loads(blocco)
+        if d["@type"] == tipo:
+            return d
+
+class PaginaLuogo(unittest.TestCase):
+    def setUp(self):
+        self.html = pagina_luogo(L, G)
+
+    def test_head(self):
+        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/allianz-stadium.html">', self.html)
+        self.assertIn("<title>Come arrivare all'Allianz Stadium – arrivaTO</title>", self.html)
+        self.assertIn('content="https://arrivato.flbanca.it/come-arrivare/og-allianz-stadium.jpg"', self.html)
+
+    def test_jsonld(self):
+        self.assertEqual(jsonld(self.html, "BreadcrumbList")["itemListElement"][2]["name"], "Allianz Stadium")
+        faq = jsonld(self.html, "FAQPage")
+        self.assertEqual(faq["mainEntity"][0]["acceptedAnswer"]["text"], "Circa 40 minuti con il 72.")
+
+    def test_corpo(self):
+        self.assertIn('<p class="answer">Bus <span class="line">72</span> da <strong>Porta Susa Cap</strong> (1197).</p>', self.html)
+        self.assertIn('<time datetime="2026-11-27">27 novembre 2026</time>', self.html)
+        self.assertIn("arrivaTO è un'app non ufficiale", self.html)
+        self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", self.html)
+        self.assertNotIn("{72}", self.html)
+
+    def test_righe_fermate_raggruppa_per_direzione(self):
+        self.assertEqual(fermate_righe(L, G), [("Stadio", "2442",
+            '<span class="line">72</span> <span class="line">72/</span> verso Porta Susa, <span class="line">VE1</span> verso Pozzo Strada')])
+
+
+class JsonLdSicuro(unittest.TestCase):
+    def test_chiusura_script_nelle_risposte(self):
+        from dataclasses import replace
+        l = replace(L, domande=[Domanda("Domanda?", "Risposta </script><b>x</b>")])
+        html = pagina_luogo(l, G)
+        blocchi = re.findall(r'<script type="application/ld\+json">(.*?)\n  </script>', html, re.S)
+        for b in blocchi:
+            self.assertNotIn("</", b)
+        faq = [json.loads(b) for b in blocchi if "FAQPage" in b][0]
+        self.assertIn("</script>", faq["mainEntity"][0]["acceptedAnswer"]["text"])

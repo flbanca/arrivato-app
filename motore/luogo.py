@@ -1,0 +1,189 @@
+# motore/luogo.py
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
+from .elenchi import CATEGORIE, ZONE
+from .errori import SchedaError
+from .gtfs import Gtfs
+from .scheda import leggi_scheda
+from .testo import blocchi, in_linea
+
+OG_IMAGE = re.compile(r"^[a-z0-9-]+\.(jpg|png)$")
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# Campi di testo libero: passano anche da in_linea (segnaposto, link, grassetto).
+TESTI_LIBERI = ("nome", "titolo", "h1", "descrizione", "indirizzo", "risposta", "ritorno",
+                "titolo_fermate", "og_alt")
+# Campi-etichetta: testo non vuoto, ma niente segnaposto.
+ETICHETTE = ("categoria", "zona", "og_image")
+TESTI = TESTI_LIBERI + ETICHETTE
+FACOLTATIVI = ("in_questi_giorni", "consiglio", "partenza", "fermata", "domanda", "corpo")
+NOTI = set(TESTI) | set(FACOLTATIVI) | {"tipo", "coordinate", "ultimo_controllo"}
+CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo"}
+CHIAVI_FERMATA = {"codice", "nome"}
+CHIAVI_DOMANDA = {"d", "r"}
+
+@dataclass
+class Partenza:
+    da: str
+    tempo: str
+    passi: list[str]
+    dopo: str | None
+
+@dataclass
+class FermataVicina:
+    codice: str
+    nome_mostrato: str | None
+
+@dataclass
+class Domanda:
+    d: str
+    r: str
+
+@dataclass
+class Luogo:
+    slug: str
+    nome: str
+    titolo: str
+    h1: str
+    descrizione: str
+    categoria: str
+    zona: str
+    indirizzo: str
+    coordinate: tuple[float, float]
+    risposta: str
+    ultimo_controllo: date
+    partenze: list[Partenza]
+    ritorno: str
+    fermate: list[FermataVicina]
+    titolo_fermate: str
+    in_questi_giorni: str | None
+    domande: list[Domanda]
+    consiglio: dict | None
+    og_image: str
+    og_alt: str
+    corpo: str
+
+def _stringa(valore, file: str, campo: str) -> str:
+    if valore is None or (isinstance(valore, str) and not valore.strip()):
+        raise SchedaError("manca o è vuoto", file, campo)
+    if not isinstance(valore, str):
+        raise SchedaError("deve essere un testo", file, campo)
+    return valore
+
+def _verifica_testo(valore: str, gtfs: Gtfs, file: str, campo: str) -> None:
+    try:
+        in_linea(valore, gtfs)
+    except SchedaError as e:
+        raise SchedaError(e.messaggio, file, campo) from None
+
+def _testo(valore, gtfs: Gtfs, file: str, campo: str) -> str:
+    _stringa(valore, file, campo)
+    _verifica_testo(valore, gtfs, file, campo)
+    return valore
+
+def _chiavi(tabella: dict, ammesse: set[str], file: str, campo: str) -> None:
+    sconosciute = set(tabella) - ammesse
+    if sconosciute:
+        raise SchedaError(f"chiavi non previste: {', '.join(sorted(sconosciute))}", file, campo)
+
+def _tabelle(c: dict, chiave: str, file: str) -> list[dict]:
+    valore = c.get(chiave, [])
+    if not isinstance(valore, list) or not all(isinstance(x, dict) for x in valore):
+        raise SchedaError(f"usa [[{chiave}]] per ogni voce", file, chiave)
+    return valore
+
+def _controlla_consiglio(consiglio: dict, gtfs: Gtfs, file: str) -> None:
+    for chiave, esiste, cosa in (("fermate", lambda x: gtfs.fermata(x) is not None, "la fermata"),
+                                 ("linee", gtfs.linea_esiste, "la linea")):
+        valori = consiglio.get(chiave, [])
+        if not isinstance(valori, list):
+            raise SchedaError("deve essere una lista", file, f"consiglio.{chiave}")
+        for v in valori:
+            if not isinstance(v, str) or not esiste(v):
+                raise SchedaError(f"{cosa} {v!r} non esiste nel GTFS", file, f"consiglio.{chiave}")
+
+def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
+    slug = file.rsplit("/", 1)[-1].removesuffix(".md")
+    if not SLUG.match(slug):
+        raise SchedaError("il nome del file deve essere minuscolo con trattini, per esempio allianz-stadium.md", file)
+    c, corpo = leggi_scheda(testo, file)
+    if c.get("tipo") != "luogo":
+        raise SchedaError('in schede/luoghi/ serve tipo = "luogo"', file, "tipo")
+    sconosciuti = set(c) - NOTI
+    if sconosciuti:
+        raise SchedaError(f"campi non previsti: {', '.join(sorted(sconosciuti))}", file)
+
+    for k in ETICHETTE:
+        _stringa(c.get(k), file, k)
+    for k in TESTI_LIBERI:
+        _testo(c.get(k), gtfs, file, k)
+    if not OG_IMAGE.match(c["og_image"]):
+        raise SchedaError("deve essere un nome di file minuscolo che finisce in .jpg o .png, per esempio og-x.jpg", file, "og_image")
+    if c["categoria"] not in CATEGORIE:
+        raise SchedaError(f"categoria non ammessa; scegli tra: {', '.join(CATEGORIE)}", file, "categoria")
+    if c["zona"] not in ZONE:
+        raise SchedaError(f"zona non ammessa; scegli tra: {', '.join(ZONE)}", file, "zona")
+    coord = c.get("coordinate")
+    if not (isinstance(coord, list) and len(coord) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in coord)):
+        raise SchedaError("servono [latitudine, longitudine]", file, "coordinate")
+    ultimo = c.get("ultimo_controllo")
+    if not isinstance(ultimo, date) or isinstance(ultimo, datetime):
+        raise SchedaError("serve una data, per esempio 2026-11-27", file, "ultimo_controllo")
+    if "in_questi_giorni" in c:
+        _testo(c["in_questi_giorni"], gtfs, file, "in_questi_giorni")
+    consiglio = c.get("consiglio")
+    if consiglio is not None and not isinstance(consiglio, dict):
+        raise SchedaError("deve essere una tabella [consiglio]", file, "consiglio")
+    if consiglio:
+        _controlla_consiglio(consiglio, gtfs, file)
+    if corpo.strip():
+        try:
+            blocchi(corpo, gtfs)
+        except SchedaError as e:
+            raise SchedaError(e.messaggio, file, "corpo") from None
+
+    partenze = []
+    for i, p in enumerate(_tabelle(c, "partenza", file), start=1):
+        campo = f"partenza[{i}]"
+        _chiavi(p, CHIAVI_PARTENZA, file, campo)
+        da = _testo(p.get("da"), gtfs, file, f"{campo}.da")
+        tempo = _testo(p.get("tempo"), gtfs, file, f"{campo}.tempo")
+        passi = p.get("passi")
+        if not isinstance(passi, list) or not passi:
+            raise SchedaError("serve una lista con almeno un passo", file, f"{campo}.passi")
+        for passo in passi:
+            _testo(passo, gtfs, file, f"{campo}.passi")
+        dopo = _testo(p["dopo"], gtfs, file, f"{campo}.dopo") if "dopo" in p else None
+        partenze.append(Partenza(da, tempo, list(passi), dopo))
+    if not partenze:
+        raise SchedaError("serve almeno una [[partenza]]", file, "partenza")
+
+    fermate = []
+    for i, f in enumerate(_tabelle(c, "fermata", file), start=1):
+        campo = f"fermata[{i}]"
+        _chiavi(f, CHIAVI_FERMATA, file, campo)
+        codice = f.get("codice")
+        if isinstance(codice, bool) or not isinstance(codice, (str, int)):
+            raise SchedaError("serve il codice della fermata", file, f"{campo}.codice")
+        codice = str(codice)
+        if gtfs.fermata(codice) is None:
+            raise SchedaError(f"la fermata {codice!r} non esiste nel GTFS", file, campo)
+        nome = _testo(f["nome"], gtfs, file, f"{campo}.nome") if "nome" in f else None
+        fermate.append(FermataVicina(codice, nome))
+    if not fermate:
+        raise SchedaError("serve almeno una [[fermata]]", file, "fermata")
+
+    domande = []
+    for i, d in enumerate(_tabelle(c, "domanda", file), start=1):
+        campo = f"domanda[{i}]"
+        _chiavi(d, CHIAVI_DOMANDA, file, campo)
+        domande.append(Domanda(_testo(d.get("d"), gtfs, file, f"{campo}.d"),
+                               _testo(d.get("r"), gtfs, file, f"{campo}.r")))
+
+    return Luogo(
+        slug=slug, nome=c["nome"], titolo=c["titolo"], h1=c["h1"], descrizione=c["descrizione"],
+        categoria=c["categoria"], zona=c["zona"], indirizzo=c["indirizzo"], coordinate=(coord[0], coord[1]),
+        risposta=c["risposta"], ultimo_controllo=ultimo, partenze=partenze, ritorno=c["ritorno"],
+        fermate=fermate, titolo_fermate=c["titolo_fermate"], in_questi_giorni=c.get("in_questi_giorni"),
+        domande=domande, consiglio=consiglio, og_image=c["og_image"], og_alt=c["og_alt"], corpo=corpo,
+    )

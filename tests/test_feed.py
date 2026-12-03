@@ -1,0 +1,203 @@
+"""Test del feed dei consigli (porta di scripts/test_build_consigli_feed.py)."""
+import json
+import unittest
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
+
+from motore import feed as b
+from motore.luogo import FermataVicina
+from tests.test_pagine import L
+
+BASE = "https://arrivato.flbanca.it/come-arrivare/"
+
+
+def consiglio(**over):
+    c = {
+        "id": "villaggio-natale-2026",
+        "priorita": 50,
+        "titolo": "Come arrivare al Villaggio di Natale",
+        "testo": "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67.",
+        "cta": "Apri la guida",
+        "inizio": "2026-12-05",
+        "fine": "2027-01-06",
+        "posizioni": ["home", "stop", "nearby"],
+        "fermate": ["1294", "2069", "3418", "2529", "2531"],
+        "linee": ["11", "14", "29", "59", "59/", "63", "67"],
+    }
+    c.update(over)
+    return {k: v for k, v in c.items() if v is not None}
+
+
+def luogo(slug="villaggio-di-natale", c=None, **over):
+    return replace(L, slug=slug, fermate=[], consiglio=c, **over)
+
+
+def collect(luoghi):
+    return b.raccogli_tips(luoghi, [])
+
+
+def uno(**over):
+    return collect([luogo(c=consiglio(**over))])
+
+
+class Valid(unittest.TestCase):
+    def test_villaggio_matches_spec_example(self):
+        self.assertEqual(uno(), [{
+            "id": "villaggio-natale-2026",
+            "enabled": True,
+            "priority": 50,
+            "title": "Come arrivare al Villaggio di Natale",
+            "body": "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67.",
+            "ctaLabel": "Apri la guida",
+            "url": BASE + "villaggio-di-natale.html",
+            "startAt": "2026-12-05T00:00:00+01:00",
+            "endAt": "2027-01-06T23:59:59+01:00",
+            "placements": ["home", "stop", "nearby"],
+            "match": {"stopCodes": ["1294", "2069", "3418", "2529", "2531"],
+                      "lineIds": ["11", "14", "29", "59", "59/", "63", "67"]},
+            "icon": None,
+        }])
+
+    def test_luogo_without_consiglio_is_left_out(self):
+        self.assertEqual(collect([luogo("a"), luogo("b")]), [])
+
+    def test_disabled_is_left_out(self):
+        self.assertEqual(uno(attivo=False), [])
+
+    def test_sorted_by_id_and_placements_in_fixed_order(self):
+        tips = collect([
+            luogo("a", consiglio(id="zeta", posizioni=["stop", "home"])),
+            luogo("b", consiglio(id="alfa")),
+        ])
+        self.assertEqual([t["id"] for t in tips], ["alfa", "zeta"])
+        self.assertEqual(tips[1]["placements"], ["home", "stop"])
+
+    def test_feed_roundtrip_validates(self):
+        feed = b.build_feed(uno(), datetime(2026, 12, 3, 9, 0, tzinfo=b.ROME))
+        self.assertEqual(feed["updatedAt"], "2026-12-03T09:00:00+01:00")
+        b.validate_feed(json.loads(b.dumps(feed)))
+
+    def test_id_fissato_e_fermate_di_default(self):
+        l = replace(L, slug="villaggio-di-natale", fermate=[FermataVicina("1294", None)],
+                    consiglio={"id": "villaggio-natale-2026", "priorita": 50, "titolo": "Come arrivare al Villaggio di Natale",
+                               "testo": "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67.",
+                               "inizio": date(2026, 12, 5), "fine": date(2027, 1, 6),
+                               "posizioni": ["home", "stop", "nearby"], "linee": ["11"]})
+        tip = b.raccogli_tips([l], [])[0]
+        self.assertEqual(tip["id"], "villaggio-natale-2026")
+        self.assertEqual(tip["match"]["stopCodes"], ["1294"])
+        self.assertEqual(tip["url"], "https://arrivato.flbanca.it/come-arrivare/villaggio-di-natale.html")
+        self.assertEqual(tip["ctaLabel"], "Apri la guida")
+        self.assertEqual(tip["endAt"], "2027-01-06T23:59:59+01:00")
+
+
+class Offsets(unittest.TestCase):
+    def test_winter_and_summer_offsets_are_computed(self):
+        tips = uno(inizio="2027-03-27", fine="2027-06-15")
+        self.assertEqual(tips[0]["startAt"], "2027-03-27T00:00:00+01:00")
+        self.assertEqual(tips[0]["endAt"], "2027-06-15T23:59:59+02:00")
+
+    def test_local_datetime_without_offset_is_turin_time(self):
+        tips = uno(inizio="2027-07-01T18:30", fine="2027-07-01T23:00")
+        self.assertEqual(tips[0]["startAt"], "2027-07-01T18:30:00+02:00")
+
+    def test_wrong_explicit_offset_is_an_error(self):
+        with self.assertRaises(b.FeedError):
+            uno(inizio="2027-07-01T00:00:00+01:00")
+
+    def test_test_does_not_depend_on_machine_zone(self):
+        self.assertEqual(b.rome_datetime("2026-12-05", end=False).tzinfo, b.ROME)
+
+    def test_toml_date_and_datetime_values(self):
+        tips = uno(inizio=date(2027, 7, 1), fine=datetime(2027, 7, 2, 18, 30))
+        self.assertEqual(tips[0]["startAt"], "2027-07-01T00:00:00+02:00")
+        self.assertEqual(tips[0]["endAt"], "2027-07-02T18:30:00+02:00")
+        self.assertEqual(b.rome_datetime(date(2027, 7, 2), end=True).isoformat(), "2027-07-02T23:59:59+02:00")
+
+    def test_toml_aware_datetime_checks_offset(self):
+        ok = datetime(2027, 7, 1, 10, 0, tzinfo=timezone(timedelta(hours=2)))
+        self.assertEqual(b.rome_datetime(ok, end=False).isoformat(), "2027-07-01T10:00:00+02:00")
+        with self.assertRaises(b.FeedError):
+            b.rome_datetime(datetime(2027, 7, 1, 10, 0, tzinfo=timezone(timedelta(hours=1))), end=False)
+
+
+class Errors(unittest.TestCase):
+    def assertFeedError(self, luoghi):
+        with self.assertRaises(b.FeedError):
+            collect(luoghi)
+
+    def err(self, **over):
+        self.assertFeedError([luogo(c=consiglio(**over))])
+
+    def test_missing_fields(self):
+        for key in ("titolo", "testo", "inizio", "fine", "posizioni", "priorita", "linee"):
+            with self.subTest(key=key):
+                self.err(**{key: None})
+
+    def test_bad_dates(self):
+        self.err(inizio="5 dicembre")
+        self.err(inizio="2026-02-30")
+        self.err(inizio=12)
+
+    def test_end_before_start(self):
+        self.err(inizio="2027-01-07", fine="2027-01-06")
+
+    def test_duplicate_ids(self):
+        self.assertFeedError([luogo("a", consiglio()), luogo("b", consiglio())])
+
+    def test_nearby_without_stop_codes(self):
+        self.err(fermate=[])
+
+    def test_lines_only_is_fine_without_nearby(self):
+        tips = uno(fermate=[], posizioni=["home", "stop"])
+        self.assertEqual(tips[0]["match"]["stopCodes"], [])
+
+    def test_no_stops_and_no_lines(self):
+        self.err(fermate=[], linee=[], posizioni=["home"])
+
+    def test_unknown_or_route_placement(self):
+        self.err(posizioni=["route"])
+        self.err(posizioni=[])
+
+    def test_url_is_built_from_slug(self):
+        self.assertEqual(collect([luogo("altro-posto", consiglio())])[0]["url"], BASE + "altro-posto.html")
+
+    def test_attivo_must_be_bool(self):
+        self.err(attivo="no")
+
+    def test_bad_id_priority_codes(self):
+        self.err(id="Villaggio Natale")
+        self.err(priorita=-1)
+        self.err(fermate=["12a"])
+
+    def test_unknown_key_and_emoji(self):
+        self.err(sponsor="x")
+        self.err(titolo="Natale ✨")
+
+    def test_default_stop_codes_are_validated(self):
+        l = replace(luogo(c=consiglio(fermate=None)), fermate=[FermataVicina("12a", None)])
+        self.assertFeedError([l])
+
+    def test_long_text_is_only_a_warning(self):
+        avvisi = []
+        b.raccogli_tips([luogo(c=consiglio(testo="x" * 130))], avvisi)
+        self.assertEqual(len(avvisi), 1)
+
+
+class FeedValidation(unittest.TestCase):
+    def test_rejects_extra_fields(self):
+        feed = b.build_feed(uno(), datetime(2026, 12, 3, tzinfo=b.ROME))
+        feed["tips"][0]["sponsorLabel"] = "x"
+        with self.assertRaises(b.FeedError):
+            b.validate_feed(feed)
+
+    def test_rejects_wrong_version(self):
+        with self.assertRaises(b.FeedError):
+            b.validate_feed({"version": 2, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": []})
+
+    def test_empty_feed_is_valid(self):
+        b.validate_feed({"version": 1, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": []})
+
+
+if __name__ == "__main__":
+    unittest.main()

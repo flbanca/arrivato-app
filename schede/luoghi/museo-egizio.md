@@ -1,0 +1,73 @@
++++
+tipo = "luogo"
+nome = "Museo Egizio"
+titolo = "Come arrivare al Museo Egizio con i mezzi GTT – arrivaTO"
+h1 = "Come arrivare al Museo Egizio con i mezzi"
+descrizione = "Come arrivare al Museo Egizio di Torino: 10 minuti a piedi da Porta Nuova, bus STAR 1 e STAR 2 fino alla fermata Roma, linee da Porta Susa, fermate vicine."
+categoria = "musei"
+zona = "centro"
+indirizzo = "Via Accademia delle Scienze 6, Torino"
+coordinate = [45.0681, 7.6837]
+risposta = "Da Porta Nuova ci arrivi a piedi in circa 10 minuti lungo via Roma. La fermata più vicina è Roma (4058), a 60 metri, con i bus {STAR 1} e {STAR 2}; a 200 metri c'è Bertola, con il tram {4} e molti bus."
+ultimo_controllo = 2026-11-27
+titolo_fermate = "Le fermate vicino al museo"
+og_image = "og-museo-egizio.jpg"
+og_alt = "Come arrivare al Museo Egizio con i mezzi GTT: guida di arrivaTO con linee e tempi."
+ritorno = """
+Per Porta Nuova: tram {4} dalla fermata {fermata:246}, due fermate, oppure 10 minuti a piedi. Per Porta Susa: bus {STAR 2} da {fermata:472} direzione Porta Susa, oppure bus {19} da {fermata:244}.
+"""
+in_questi_giorni = """
+Piazza Castello e via Roma ospitano spesso eventi e manifestazioni: in quei giorni alcune linee del centro sono deviate. Gli avvisi aggiornati sono su [gtt.to.it](https://www.gtt.to.it) e, per le linee che segui, anche in arrivaTO.
+"""
+
+[[partenza]]
+da = "Da Porta Nuova"
+tempo = "10 minuti a piedi"
+passi = [
+  "Segui via Roma fino a piazza San Carlo: il museo è a due passi, in via Accademia delle Scienze 6. Sono circa 900 metri.",
+]
+dopo = "Con i mezzi: tram {4} direzione Falchera, oppure bus {11} o {58}, dalla fermata {fermata:253} fino a {fermata:469|Bertola}, una fermata."
+
+[[partenza]]
+da = "Da Porta Susa"
+tempo = "circa 15 minuti"
+passi = [
+  "Bus {8} o {19} dalla fermata {fermata:1300} fino a {fermata:469}, 3 fermate.",
+  "A piedi fino al museo, circa 5 minuti.",
+]
+dopo = "Oppure bus {STAR 2} dalla fermata {fermata:4109} fino a {fermata:4058}, davanti al museo."
+
+[[fermata]]
+codice = "4058"
+nome = "Roma (a 60 m)"
+[[fermata]]
+codice = "247"
+[[fermata]]
+codice = "1642"
+[[fermata]]
+codice = "246"
+[[fermata]]
+codice = "471"
+[[fermata]]
+codice = "472"
+
+[[domanda]]
+d = "Come si arriva al Museo Egizio da Porta Nuova?"
+r = "A piedi in circa 10 minuti lungo via Roma (900 metri). Con i mezzi: tram 4 direzione Falchera, oppure bus 11 o 58, dalla fermata Porta Nuova (253) fino a Bertola, una fermata."
+
+[[domanda]]
+d = "Qual è la fermata più vicina al Museo Egizio?"
+r = "La fermata Roma (4058), a circa 60 metri, dove passano i bus STAR 1 e STAR 2. A circa 200 metri ci sono le fermate Bertola, con tram 4, 15 e i bus 11, 55, 58, 92."
+
+[[domanda]]
+d = "Come si arriva al Museo Egizio da Porta Susa?"
+r = "In circa 15 minuti: bus 8 o 19 dalla fermata Porta Susa (1300) fino a Bertola (469), tre fermate, poi 5 minuti a piedi."
+
+[[domanda]]
+d = "La metro arriva al Museo Egizio?"
+r = "Non direttamente. La fermata metro più vicina è Porta Nuova, da cui il museo è a circa 10 minuti a piedi."
+
+[[domanda]]
+d = "Dove compro il biglietto del bus?"
+r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende biglietti."
++++
