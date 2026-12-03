@@ -1,38 +1,20 @@
-#!/usr/bin/env python3
-"""Build consigli/feed.json from the «Come arrivare» guides.
+# motore/feed.py
+"""Feed dei consigli in app (consigli/feed.json), generato dalle schede dei luoghi.
 
-Each guide may carry one metadata block in its <head>:
-
-    <script type="application/json" id="consiglio">
-    { "consiglio_id": "...", "consiglio_enabled": true, ... }
-    </script>
-
-The block is the only source for the in-app tip: the URL comes from the
-guide's <link rel="canonical">, never from the block. Spec:
-flbanca/arrivato docs/superpowers/specs/2026-12-01-consigli-citta-design.md
-
-Usage:
-    python3 scripts/build_consigli_feed.py           # write consigli/feed.json
-    python3 scripts/build_consigli_feed.py --check   # fail if the file is stale or invalid
-
-Python 3.9+ standard library only.
+Porta di scripts/build_consigli_feed.py: stesso schema, stesse regole, stessi messaggi.
+La fonte è la tabella [consiglio] della scheda; l'URL viene dallo slug.
 """
 from __future__ import annotations
 
-import argparse
 import json
 import re
-import sys
 from datetime import date, datetime, time
-from html.parser import HTMLParser
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .pagine import BASE
+
 ROME = ZoneInfo("Europe/Rome")
-ROOT = Path(__file__).resolve().parent.parent
-GUIDES_DIR = ROOT / "come-arrivare"
-FEED_PATH = ROOT / "consigli" / "feed.json"
-URL_PREFIX = "https://arrivato.flbanca.it/come-arrivare/"
+URL_PREFIX = BASE + "come-arrivare/"
 
 SCHEMA_VERSION = 1
 PLACEMENTS = ("home", "stop", "nearby")
@@ -56,62 +38,23 @@ class FeedError(Exception):
     """A guide or the feed breaks a rule of the schema."""
 
 
-class _GuideParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.canonical: str | None = None
-        self.blocks: list[str] = []
-        self._in_block = False
-        self._buf: list[str] = []
 
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        if tag == "link" and a.get("rel") == "canonical":
-            self.canonical = a.get("href")
-        if tag == "script" and a.get("id") == "consiglio":
-            if a.get("type") != "application/json":
-                raise FeedError('il blocco id="consiglio" deve avere type="application/json"')
-            self._in_block = True
-            self._buf = []
+def rome_datetime(value, end: bool) -> datetime:
+    """Parse a Turin date or date-time; date-only means the whole day.
 
-    def handle_endtag(self, tag):
-        if tag == "script" and self._in_block:
-            self.blocks.append("".join(self._buf))
-            self._in_block = False
-
-    def handle_data(self, data):
-        if self._in_block:
-            self._buf.append(data)
-
-
-def read_guide(html: str) -> tuple[str | None, dict | None]:
-    """Return (canonical URL, metadata dict or None)."""
-    p = _GuideParser()
-    p.feed(html)
-    p.close()
-    if len(p.blocks) > 1:
-        raise FeedError('più di un blocco id="consiglio"')
-    if not p.blocks:
-        return p.canonical, None
+    Accepts ISO strings and TOML values (date, naive or aware datetime)."""
     try:
-        meta = json.loads(p.blocks[0])
-    except json.JSONDecodeError as e:
-        raise FeedError(f"JSON non valido nel blocco consiglio: {e}") from e
-    if not isinstance(meta, dict):
-        raise FeedError("il blocco consiglio deve essere un oggetto JSON")
-    return p.canonical, meta
-
-
-def rome_datetime(value: str, end: bool) -> datetime:
-    """Parse a Turin date or date-time; date-only means the whole day."""
-    if not isinstance(value, str):
-        raise FeedError(f"data non valida: {value!r}")
-    try:
-        if DATE_ONLY_RE.match(value):
-            d = date.fromisoformat(value)
-            t = time(23, 59, 59) if end else time(0, 0, 0)
-            return datetime.combine(d, t, tzinfo=ROME)
-        dt = datetime.fromisoformat(value)
+        if isinstance(value, datetime):  # before date: datetime is a date subclass
+            dt = value
+        elif isinstance(value, date):
+            return datetime.combine(value, time(23, 59, 59) if end else time(0, 0, 0), tzinfo=ROME)
+        elif isinstance(value, str):
+            if DATE_ONLY_RE.match(value):
+                d = date.fromisoformat(value)
+                return datetime.combine(d, time(23, 59, 59) if end else time(0, 0, 0), tzinfo=ROME)
+            dt = datetime.fromisoformat(value)
+        else:
+            raise FeedError(f"data non valida: {value!r}")
     except ValueError as e:
         raise FeedError(f"data non valida: {value!r}") from e
     if dt.tzinfo is None:
@@ -225,27 +168,6 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
     }
 
 
-def collect_tips(guides: dict[str, str], warnings: list[str]) -> list[dict]:
-    """guides: file name -> HTML. Returns tips sorted by id."""
-    tips: dict[str, dict] = {}
-    for name in sorted(guides):
-        try:
-            canonical, meta = read_guide(guides[name])
-            if meta is None:
-                continue
-            tip = tip_from_meta(meta, canonical, warnings)
-        except FeedError as e:
-            raise FeedError(f"{name}: {e}") from e
-        if tip is None:
-            continue
-        if not tip["url"].endswith("/" + name):
-            raise FeedError(f"{name}: il canonical {tip['url']} non è l'URL di questa guida")
-        if tip["id"] in tips:
-            raise FeedError(f"{name}: id {tip['id']!r} già usato da un'altra guida")
-        tips[tip["id"]] = tip
-    return [tips[k] for k in sorted(tips)]
-
-
 def validate_feed(feed: object) -> None:
     """Check a feed object (e.g. the committed file) against schema version 1."""
     if not isinstance(feed, dict) or set(feed) != {"version", "updatedAt", "tips"}:
@@ -300,45 +222,46 @@ def dumps(feed: dict) -> str:
     return json.dumps(feed, ensure_ascii=False, indent=2) + "\n"
 
 
-def load_guides(directory: Path) -> dict[str, str]:
-    return {p.name: p.read_text(encoding="utf-8") for p in sorted(directory.glob("*.html"))}
+KNOWN = {"id", "attivo", "priorita", "titolo", "testo", "cta", "inizio", "fine", "posizioni", "fermate", "linee", "icona"}
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true",
-                    help="non scrive: fallisce se consigli/feed.json non corrisponde alle guide")
-    args = ap.parse_args(argv)
-    warnings: list[str] = []
+def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
+    c = l.consiglio
+    if c is None:
+        return None
+    sconosciuti = set(c) - KNOWN
+    if sconosciuti:
+        raise FeedError(f"{l.slug}: campi del consiglio non previsti: {', '.join(sorted(sconosciuti))}")
+    attivo = c.get("attivo", True)
+    if not isinstance(attivo, bool):
+        raise FeedError(f"{l.slug}: attivo deve essere true o false")
+    if not attivo:
+        return None
+    meta = {
+        "consiglio_id": c.get("id", l.slug), "consiglio_enabled": True,
+        "consiglio_priority": c.get("priorita"), "consiglio_title": c.get("titolo"),
+        "consiglio_body": c.get("testo"), "consiglio_cta": c.get("cta", "Apri la guida"),
+        "consiglio_start": c.get("inizio"), "consiglio_end": c.get("fine"),
+        "consiglio_placements": c.get("posizioni"),
+        "consiglio_stop_codes": c.get("fermate", [f.codice for f in l.fermate]),
+        "consiglio_line_ids": c.get("linee"), "consiglio_icon": c.get("icona"),
+    }
+    for k, v in meta.items():
+        if v is None and k != "consiglio_icon":
+            raise FeedError(f"{l.slug}: nel [consiglio] manca {k.removeprefix('consiglio_')}")
     try:
-        tips = collect_tips(load_guides(GUIDES_DIR), warnings)
-        for w in warnings:
-            print(f"attenzione: {w}", file=sys.stderr)
-        if args.check:
-            if not FEED_PATH.exists():
-                raise FeedError(f"manca {FEED_PATH.relative_to(ROOT)}: esegui lo script senza --check")
-            committed = json.loads(FEED_PATH.read_text(encoding="utf-8"))
-            validate_feed(committed)
-            if committed["tips"] != tips:
-                raise FeedError("consigli/feed.json non corrisponde alle guide: esegui "
-                                "python3 scripts/build_consigli_feed.py e fai commit del file")
-            print(f"ok: consigli/feed.json valido, {len(tips)} consigli, allineato alle guide")
-            return 0
-        feed = build_feed(tips, datetime.now(ROME))
-        validate_feed(feed)
-        FEED_PATH.parent.mkdir(parents=True, exist_ok=True)
-        if FEED_PATH.exists():
-            old = json.loads(FEED_PATH.read_text(encoding="utf-8"))
-            if old.get("tips") == tips and old.get("version") == SCHEMA_VERSION:
-                print(f"invariato: {len(tips)} consigli (updatedAt non toccato)")
-                return 0
-        FEED_PATH.write_text(dumps(feed), encoding="utf-8")
-        print(f"scritto consigli/feed.json: {len(tips)} consigli")
-        return 0
-    except (FeedError, json.JSONDecodeError) as e:
-        print(f"errore: {e}", file=sys.stderr)
-        return 1
+        return tip_from_meta(meta, f"{BASE}come-arrivare/{l.slug}.html", avvisi)
+    except FeedError as e:
+        raise FeedError(f"{l.slug}: {e}") from e
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def raccogli_tips(luoghi, avvisi: list[str]) -> list[dict]:
+    tips: dict[str, dict] = {}
+    for l in sorted(luoghi, key=lambda x: x.slug):
+        tip = tip_da_luogo(l, avvisi)
+        if tip is None:
+            continue
+        if tip["id"] in tips:
+            raise FeedError(f"{l.slug}: id {tip['id']!r} già usato da un altro consiglio")
+        tips[tip["id"]] = tip
+    return [tips[k] for k in sorted(tips)]
