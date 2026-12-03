@@ -64,3 +64,47 @@ class CaricaLuogo(unittest.TestCase):
         with self.assertRaises(SchedaError) as e:
             carica_luogo(scheda(sponsor='"x"'), "a.md", G)
         self.assertIn("sponsor", str(e.exception))
+
+class ControlliCompleti(unittest.TestCase):
+    def test_segnaposto_sbagliato_in_una_risposta_frequente(self):
+        testo = scheda().replace('r = "Circa 40 minuti."', 'r = "Vai al {fermata:9999}."')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "domanda[1].r")
+
+    def test_segnaposto_sbagliato_nel_corpo(self):
+        testo = scheda() + "\nTesto con la linea {99}.\n"
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "corpo")
+
+    def test_chiave_sconosciuta_in_fermata(self):
+        testo = scheda().replace('codice = "2441"', 'codice = "2441"\nsconosciuto = "x"')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "fermata[1]")
+        self.assertIn("sconosciuto", str(e.exception))
+
+    def test_passi_stringa_invece_di_lista(self):
+        testo = scheda().replace('passi = ["Bus {72} fino a {fermata:2441}."]', 'passi = "Bus {72}"')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "partenza[1].passi")
+
+    def test_partenza_non_tabella(self):
+        blocco = '[[partenza]]\nda = "Da Porta Susa"\ntempo = "circa 40 minuti"\npassi = ["Bus {72} fino a {fermata:2441}."]'
+        testo = scheda().replace(blocco, 'partenza = ["x"]')
+        self.assertNotIn("[[partenza]]", testo)
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "partenza")
+
+    def test_consiglio_non_tabella(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(consiglio='"x"'), "a.md", G)
+        self.assertEqual(e.exception.campo, "consiglio")
+
+    def test_titolo_con_segnaposto_sbagliato(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(titolo='"Vai da {99}"'), "a.md", G)
+        self.assertEqual(e.exception.campo, "titolo")
