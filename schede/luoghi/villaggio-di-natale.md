@@ -19,7 +19,7 @@ Per Porta Nuova: bus {67} dalla fermata {fermata:527}, in corso Re Umberto, dire
 > Consiglio: in arrivaTO attiva l'avviso «5′ prima» sulla fermata del ritorno. Esci dalla pista quando il mezzo sta arrivando, non prima.
 """
 in_questi_giorni = """
-Il Villaggio di Natale, con le casette in legno e la pista di pattinaggio, dovrebbe aprire sabato 5 dicembre 2026 e restare fino al 6 gennaio 2027. Sono le date anticipate dalla stampa: al 27 novembre il Comune di Torino non aveva ancora pubblicato il calendario ufficiale.
+Il Villaggio di Natale, con le casette in legno e la pista di pattinaggio, dovrebbe aprire venerdì 4 dicembre 2026 e restare fino al 6 gennaio 2027. Sono le date anticipate dalla stampa: al 27 novembre il Comune di Torino non aveva ancora pubblicato il calendario ufficiale.
 """
 
 [consiglio]
@@ -27,7 +27,7 @@ id = "villaggio-natale-2026"
 priorita = 50
 titolo = "Come arrivare al Villaggio di Natale"
 testo = "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67."
-inizio = 2026-12-05
+inizio = 2026-12-04
 fine = 2027-01-06
 posizioni = ["home", "stop", "nearby"]
 fermate = ["1294", "2069", "3418", "2529", "2531"]
@@ -74,7 +74,7 @@ r = "A piedi sono circa 15 minuti. In bus: il 29 dalla fermata XVIII Dicembre (1
 
 [[domanda]]
 d = "Quando apre il Villaggio di Natale 2026?"
-r = "Le anticipazioni della stampa indicano dal 5 dicembre 2026 al 6 gennaio 2027. Al 27 novembre il Comune non aveva ancora pubblicato il calendario ufficiale: controllalo prima di andare."
+r = "Le anticipazioni della stampa indicano dal 4 dicembre 2026 al 6 gennaio 2027. Al 27 novembre il Comune non aveva ancora pubblicato il calendario ufficiale: controllalo prima di andare."
 
 [[domanda]]
 d = "Dove compro il biglietto del bus?"
