@@ -17,16 +17,23 @@ Ricerca e AI: `index.html` e `supporto.html` hanno dati strutturati (JSON-LD) in
 
 Pubblicato con GitHub Pages dal branch `main`.
 
-## Consigli dalla città (feed per le app)
+## Guide e motore
 
-Le app (dalla 1.6) scaricano `consigli/feed.json`. Il file si genera dalle guide `come-arrivare/*.html`: una guida entra nel feed se ha nel `<head>` un blocco `<script type="application/json" id="consiglio">` con `consiglio_id` e `consiglio_enabled: true`. L'URL è sempre il `canonical` della guida.
+Le guide «Come arrivare» e il feed dei consigli per le app (`consigli/feed.json`) si generano dalle schede in `schede/luoghi/*.md`. Non si scrivono più a mano le pagine `come-arrivare/*.html` né `consigli/feed.json`: il motore le costruisce dalle schede.
 
-Dopo aver cambiato una guida o il suo blocco:
+Per aggiungere una guida dal browser (il modello commentato è in `schede/_modelli/luogo.md`):
+
+1. Su GitHub apri `schede/luoghi`, poi «Add file» › «Create new file».
+2. Dai al file un nome minuscolo con trattini, per esempio `museo-del-cinema.md`: diventa l'indirizzo della pagina e non si cambia più.
+3. Copia il modello, compila i campi e scegli «Create a new branch» › «Propose changes».
+4. I controlli sulla pull request dicono in italiano cosa manca o cosa non va.
+
+Per provare in locale (serve Python 3.11 o più recente; su un Mac con Python 3.9 usa quello installato con Homebrew, per esempio `/opt/homebrew/opt/python@3.12/bin/python3.12`):
 
 ```sh
-python3 scripts/build_consigli_feed.py        # rigenera consigli/feed.json
-python3 scripts/build_consigli_feed.py --check
-python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 -m motore check                    # controlla le schede senza scrivere niente
+python3 -m motore build --out _site        # costruisce il sito in _site/
+python3 -m http.server -d _site            # lo apre su http://localhost:8000
 ```
 
-Fai commit anche di `consigli/feed.json`: il controllo «Consigli» fallisce se non corrisponde alle guide. Date in ora di Torino (`2026-12-05` vale tutto il giorno). Non rinominare mai il `consiglio_id` di un consiglio già pubblicato: le app ricordano su quello chi l'ha nascosto.
+L'id di un consiglio già pubblicato non si cambia mai: le app ricordano su quello chi l'ha nascosto. Le date sono in ora di Torino.
