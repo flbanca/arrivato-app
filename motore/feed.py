@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, time
-from zoneinfo import ZoneInfo
+from datetime import date, datetime
 
 from .pagine import BASE
-
-ROME = ZoneInfo("Europe/Rome")
+from .tempo import ROME, ErroreTempo, iso, rome_datetime as _rome_datetime  # noqa: F401
 URL_PREFIX = BASE + "come-arrivare/"
 
 SCHEMA_VERSION = 1
@@ -23,7 +21,6 @@ BODY_MAX = 120
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STOP_RE = re.compile(r"^[0-9]+$")
 LINE_RE = re.compile(r"^[0-9A-Za-z]+(?:[ /][0-9A-Za-z]*)*/?$")
-DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Pictographic emoji ranges: the app's UI copy never uses emoji.
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
@@ -40,34 +37,11 @@ class FeedError(Exception):
 
 
 def rome_datetime(value, end: bool) -> datetime:
-    """Parse a Turin date or date-time; date-only means the whole day.
-
-    Accepts ISO strings and TOML values (date, naive or aware datetime)."""
+    """Parse a Turin date or date-time (see tempo.rome_datetime); errors are FeedError."""
     try:
-        if isinstance(value, datetime):  # before date: datetime is a date subclass
-            dt = value
-        elif isinstance(value, date):
-            return datetime.combine(value, time(23, 59, 59) if end else time(0, 0, 0), tzinfo=ROME)
-        elif isinstance(value, str):
-            if DATE_ONLY_RE.match(value):
-                d = date.fromisoformat(value)
-                return datetime.combine(d, time(23, 59, 59) if end else time(0, 0, 0), tzinfo=ROME)
-            dt = datetime.fromisoformat(value)
-        else:
-            raise FeedError(f"data non valida: {value!r}")
-    except ValueError as e:
-        raise FeedError(f"data non valida: {value!r}") from e
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=ROME)
-    # An explicit offset must be the real Turin offset at that moment.
-    rome = dt.astimezone(ROME)
-    if rome.utcoffset() != dt.utcoffset():
-        raise FeedError(f"{value!r}: lo scostamento non è quello di Torino in quella data ({rome.isoformat()})")
-    return rome
-
-
-def iso(dt: datetime) -> str:
-    return dt.astimezone(ROME).replace(microsecond=0).isoformat()
+        return _rome_datetime(value, end)
+    except ErroreTempo as e:
+        raise FeedError(str(e)) from None
 
 
 def _str_list(meta: dict, key: str, pattern: re.Pattern, label: str) -> list[str]:
