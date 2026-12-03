@@ -19,7 +19,7 @@ Tram {10} dalla fermata {fermata:391}, direzione piazza Statuto: in 9 fermate se
 > Dopo un concerto le corse si diradano: martedì 15 dicembre 2026, dopo le 23:30, il tram 10 parte da Filadelfia alle 23:38, alle 00:03 e alle 00:28. Controlla il prossimo passaggio prima di uscire.
 """
 in_questi_giorni = """
-Concerti di dicembre 2026: **Anna** martedì 15, **Cesare Cremonini** mercoledì 16, **Il Volo** sabato 19, **Irama** lunedì 21. Data e orario sono quelli annunciati: controllali sul biglietto. Nelle sere di concerto GTT può cambiare le linee della zona: guarda gli avvisi su [gtt.to.it](https://www.gtt.to.it) o in arrivaTO.
+Nelle sere di concerto GTT può cambiare le linee della zona: guarda gli avvisi su [gtt.to.it](https://www.gtt.to.it) o in arrivaTO.
 
 ![Grafica di arrivaTO: dal 15 al 21 dicembre Anna, Il Volo e Irama all'Inalpi Arena, corso Sebastopoli 123. Dopo il concerto, controlla gli avvisi GTT sulle linee della zona prima di tornare.](inalpi-dicembre-2026.jpg 540x675)
 """

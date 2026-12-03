@@ -1,0 +1,90 @@
++++
+# MODELLO DI SCHEDA EVENTO. Per creare un evento nuovo:
+# 1. Su GitHub apri la cartella schede/eventi, poi «Add file» › «Create new file».
+# 2. Nome del file: minuscolo con trattini e finisce con l'anno, per esempio concerto-vasco-2027.md.
+#    Diventa l'indirizzo https://arrivato.flbanca.it/eventi/concerto-vasco-2027.html e non si cambia più.
+# 3. Il luogo dell'evento deve avere già la sua guida in schede/luoghi (vedi il campo «luogo»).
+# 4. Copia qui sotto tutto questo modello, compila e scegli «Create a new branch» › «Propose changes».
+# 5. I controlli sulla pull request ti dicono in italiano cosa manca o cosa non va.
+# Le righe che iniziano con # sono commenti: puoi lasciarle o cancellarle.
+#
+# Il testo dopo la seconda riga +++ è il racconto dell'evento, mostrato nella pagina. Si scrive come nelle guide:
+#   {72} linea, {fermata:1197} fermata, **grassetto**, [testo](https://…) link, «> nota» riga evidenziata, «- voce» elenco.
+#
+# Un campo che non è in questo modello viene rifiutato: così un refuso non finisce pubblicato.
+
+# Tipo di scheda: lascia "evento" così com'è.
+tipo = "evento"
+
+# Nome dell'evento, con l'anno se serve (testo libero).
+nome = "Concerto di esempio 2027"
+
+# Titolo della pagina per Google (facoltativo). Se manca è «Come arrivare a <nome> con i mezzi – arrivaTO».
+# ATTENZIONE: se il nome richiede l'articolo (al, allo, alla, all'…) scrivi tu il titolo, altrimenti esce «a il Villaggio…».
+titolo = "Come arrivare al Concerto di esempio all'Inalpi Arena – arrivaTO"
+
+# Titolo grande in cima alla pagina (facoltativo). Se manca è «Come arrivare a <nome> con i mezzi».
+# Stesso avviso: con l'articolo scrivilo tu, per esempio «Come arrivare al Villaggio di Natale con i mezzi».
+h1 = "Come arrivare al Concerto di esempio con i mezzi"
+
+# Descrizione per i motori di ricerca (facoltativa): date, linee, luogo. Se manca la compone il motore.
+descrizione = "Concerto di esempio all'Inalpi Arena di Torino il 15 dicembre 2027: come arrivare con i mezzi GTT, linee e fermate."
+
+# Categoria: una di queste, scritta esattamente così.
+#   "concerti"                 Concerti
+#   "sport"                    Sport
+#   "mercatini-e-feste"        Mercatini e feste
+#   "manifestazioni-e-cortei"  Manifestazioni e cortei
+categoria = "concerti"
+
+# Luogo: il nome del file della guida del luogo, senza .md (per esempio "inalpi-arena" per schede/luoghi/inalpi-arena.md).
+luogo = "inalpi-arena"
+
+# Inizio e fine, ora di Torino. Due modi:
+#   solo data:      2027-12-15              (evento che dura giorni interi: l'inizio vale dalle 00:00, la fine fino alle 23:59)
+#   data con ora:   2027-12-15T21:00:00     (i secondi servono SEMPRE: 21:00 senza :00 non è una data valida)
+# Non si può mescolare: o tutte e due solo date, o tutte e due con l'ora.
+inizio = 2027-12-15T21:00:00
+fine = 2027-12-15T23:30:00
+
+# Orari in parole (facoltativo), per esempio quando le date non bastano.
+orari = "Porte alle 19:30"
+
+# Stato delle informazioni: una di queste due voci.
+#   "confermato"               date confermate da una fonte ufficiale (organizzatore, Comune)
+#   "anticipato dalla stampa"  date solo sui giornali: la pagina avvisa di ricontrollare
+stato = "confermato"
+
+# Fonte: OBBLIGATORIA. L'indirizzo (https://…) della pagina ufficiale o dell'articolo che dice le date.
+fonte = "https://example.org/concerto-di-esempio"
+
+# Data dell'ultimo controllo della fonte, AAAA-MM-GG.
+ultimo_controllo = 2026-12-03
+
+# Edizione precedente (facoltativo): il nome del file di un altro evento, senza .md. Collega le edizioni di anno in anno.
+# edizione_precedente = "concerto-di-esempio-2026"
+
+# Linee e deviazioni (facoltativo): cosa cambia per i mezzi durante l'evento. Segnaposto come nel racconto.
+effetti_mezzi = "Nelle ore del concerto il {72} può avere corse in più. Controlla gli avvisi GTT."
+
+# CONSIGLIO nell'app (facoltativo): la scheda che l'app mostra a chi è vicino. Cancella il blocco se non serve.
+# id:         nome unico del consiglio, minuscolo con trattini; non cambiarlo dopo la pubblicazione.
+# attivo:     true o false.
+# priorita:   numero, più alto passa avanti.
+# titolo, testo: i testi mostrati nell'app (in italiano).
+# inizio, fine: da quando a quando si vede (stesso formato di sopra).
+# posizioni:  dove compare nell'app: "home", "stop", "nearby".
+# fermate, linee: i codici delle fermate e le linee per cui compare; devono esistere nel GTFS.
+[consiglio]
+id = "concerto-di-esempio-2027"
+attivo = true
+priorita = 50
+titolo = "Come arrivare al concerto"
+testo = "All'Inalpi Arena fermano i bus 72 e 72/."
+inizio = 2027-12-15
+fine = 2027-12-15
+posizioni = ["home", "stop", "nearby"]
+fermate = ["2441"]
+linee = ["72", "72/"]
++++
+Il racconto dell'evento: che cosa succede, a che ora arrivare, come ci si muove. Solo cose che dice la fonte.

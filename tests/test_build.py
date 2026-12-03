@@ -1,4 +1,5 @@
 import json
+import sys
 import shutil
 import tempfile
 import unittest
@@ -74,3 +75,144 @@ class ImmagineOg(unittest.TestCase):
             for f in (RADICE / "come-arrivare").glob("og-*"):
                 shutil.copy(f, radice / "come-arrivare" / f.name)
             self.assertTrue(carica_luoghi(radice, gtfs))
+
+
+SCHEDA_EVENTO = """+++
+tipo = "evento"
+nome = "{nome}"
+categoria = "mercatini-e-feste"
+luogo = "piazza-solferino"
+inizio = {inizio}
+fine = {fine}
+stato = "{stato}"
+fonte = "https://example.org/evento"
+ultimo_controllo = 2026-12-03
+{extra}+++
+Il racconto.
+"""
+
+
+class ConEventi(unittest.TestCase):
+    def repo(self, t, eventi: dict, rimandi: str | None = None):
+        radice = Path(t) / "repo"
+        shutil.copytree(RADICE, radice, ignore=shutil.ignore_patterns(".git", "_site", "__pycache__", ".superpowers"))
+        (radice / "schede" / "eventi").mkdir(exist_ok=True)
+        for nome, testo in eventi.items():
+            (radice / "schede" / "eventi" / nome).write_text(testo, encoding="utf-8")
+        if rimandi is not None:
+            (radice / "dati" / "rimandi.toml").write_text(rimandi, encoding="utf-8")
+        return radice
+
+    def due(self):
+        return {
+            "villaggio-di-natale-2026.md": SCHEDA_EVENTO.format(nome="Villaggio di Natale 2026", inizio="2026-12-05", fine="2027-01-06", stato="confermato", extra=""),
+            "mercatino-vecchio-2025.md": SCHEDA_EVENTO.format(nome="Mercatino vecchio", inizio="2025-12-05", fine="2025-12-20", stato="anticipato dalla stampa", extra=""),
+        }
+
+    def test_eventi_nel_sito(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, self.due(), '[[rimando]]\nda = "come-arrivare/vecchia.html"\na = "eventi/villaggio-di-natale-2026.html"\n')
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            for p in ["eventi/index.html", "eventi/villaggio-di-natale-2026.html", "eventi/mercatino-vecchio-2025.html"]:
+                self.assertTrue((out / p).exists(), p)
+            sm = (out / "sitemap.xml").read_text()
+            self.assertIn("https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html", sm)
+            self.assertIn("https://arrivato.flbanca.it/eventi/</loc>", sm)
+            self.assertNotIn("vecchia.html", sm)
+            ponte = (out / "come-arrivare/vecchia.html").read_text()
+            self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn('<meta http-equiv="refresh" content="0; url=/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn('<meta name="robots" content="noindex, follow">', ponte)
+            self.assertIn("Questa pagina si è spostata", ponte)
+            self.assertIn('<a href="/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn("sitebar", ponte)
+            self.assertIn("unofficial", ponte)
+            llms = (out / "llms.txt").read_text()
+            self.assertIn("https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html", llms)
+            self.assertNotIn("mercatino-vecchio-2025", llms)
+            feed = json.loads((out / "consigli/feed.json").read_text())
+            self.assertIn("villaggio-di-natale-2026", [x["id"] for x in feed["tips"]])
+            self.assertNotIn("mercatino-vecchio-2025", [x["id"] for x in feed["tips"]])
+            self.assertIn("/eventi/", (out / "come-arrivare/index.html").read_text())
+
+    def test_senza_eventi_niente_cartella(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "out"
+            radice = self.repo(t, {})
+            shutil.rmtree(radice / "schede" / "eventi")
+            (radice / "dati" / "rimandi.toml").unlink()
+            build(radice, out, ADESSO)
+            self.assertFalse((out / "eventi").exists())
+
+    def test_edizione_precedente(self):
+        d = self.due()
+        d["villaggio-di-natale-2026.md"] = SCHEDA_EVENTO.format(nome="V", inizio="2026-12-05", fine="2027-01-06", stato="confermato", extra='edizione_precedente = "inesistente-2025"\n')
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaises(SchedaError) as e:
+                build(self.repo(t, d), Path(t) / "out", ADESSO)
+            self.assertIn("edizione_precedente", str(e.exception))
+        d["villaggio-di-natale-2026.md"] = SCHEDA_EVENTO.format(nome="V", inizio="2026-12-05", fine="2027-01-06", stato="confermato", extra='edizione_precedente = "villaggio-di-natale-2026"\n')
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaises(SchedaError):
+                build(self.repo(t, d), Path(t) / "out", ADESSO)
+
+    def test_rimandi_errori(self):
+        casi = ['[[rimando]]\nda = "come-arrivare/x.html"\na = "eventi/non-c-e.html"\n',
+                '[[rimando]]\nda = "eventi/villaggio-di-natale-2026.html"\na = "eventi/mercatino-vecchio-2025.html"\n']
+        for rimandi in casi:
+            with tempfile.TemporaryDirectory() as t:
+                with self.assertRaises(SchedaError):
+                    build(self.repo(t, self.due(), rimandi), Path(t) / "out", ADESSO)
+
+    def test_rimandi_file_senza_voci(self):
+        with tempfile.TemporaryDirectory() as t:
+            build(self.repo(t, {}, "# vuoto\n"), Path(t) / "out", ADESSO)
+
+    def test_rimandi_non_sicuri(self):
+        casi = ['[[rimando]]\nda = "/x.html"\na = "eventi/villaggio-di-natale-2026.html"\n',
+                '[[rimando]]\nda = "../x.html"\na = "eventi/villaggio-di-natale-2026.html"\n',
+                '[[rimando]]\nda = "privacy.html"\na = "eventi/villaggio-di-natale-2026.html"\n',
+                '[[rimando]]\nda = "come-arrivare/a/../../x.html"\na = "eventi/villaggio-di-natale-2026.html"\n']
+        for rimandi in casi:
+            with tempfile.TemporaryDirectory() as t:
+                with self.assertRaises(SchedaError, msg=rimandi):
+                    build(self.repo(t, self.due(), rimandi), Path(t) / "out", ADESSO)
+
+    def test_rimando_valido_scrive_la_pagina_ponte(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, self.due(), '[[rimando]]\nda = "vecchie/guida.html"\na = "eventi/villaggio-di-natale-2026.html"\n')
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            ponte = (out / "vecchie" / "guida.html").read_text()
+            self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn('content="0; url=/eventi/villaggio-di-natale-2026.html"', ponte)
+            self.assertIn('content="noindex, follow"', ponte)
+            self.assertNotIn("vecchie/guida.html", (out / "sitemap.xml").read_text())
+
+    def test_rimando_non_html(self):
+        for da, a in (("come-arrivare/x", "eventi/villaggio-di-natale-2026.html"), ("come-arrivare/x.html", "eventi/")):
+            with tempfile.TemporaryDirectory() as t:
+                with self.assertRaises(SchedaError) as e:
+                    build(self.repo(t, self.due(), f'[[rimando]]\nda = "{da}"\na = "{a}"\n'), Path(t) / "out", ADESSO)
+                self.assertIn(".html", str(e.exception))
+
+
+class LineaDiComando(unittest.TestCase):
+    def test_adesso_arriva_al_feed(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "out"
+            r = subprocess.run([sys.executable, "-m", "motore", "build", "--out", str(out), "--adesso", "2026-12-10T05:00:00"],
+                               cwd=RADICE, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads((out / "consigli/feed.json").read_text())["updatedAt"], "2026-12-10T05:00:00+01:00")
+
+    def test_adesso_con_offset_non_romano_e_convertito(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "out"
+            r = subprocess.run([sys.executable, "-m", "motore", "build", "--out", str(out), "--adesso", "2026-12-10T04:00:00+00:00"],
+                               cwd=RADICE, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads((out / "consigli/feed.json").read_text())["updatedAt"], "2026-12-10T05:00:00+01:00")

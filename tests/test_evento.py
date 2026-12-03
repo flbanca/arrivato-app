@@ -1,0 +1,69 @@
+# tests/test_evento.py
+import unittest
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+from motore.evento import carica_evento
+from motore.errori import SchedaError
+from tests.test_pagine import L, G
+
+ROMA = ZoneInfo("Europe/Rome")
+LUOGHI = {"allianz-stadium": L}
+
+def scheda(**s):
+    c = {"nome": '"Concerto di prova"', "categoria": '"concerti"', "luogo": '"allianz-stadium"',
+         "inizio": "2026-12-15T21:00:00", "fine": "2026-12-15T23:30:00", "stato": '"confermato"',
+         "fonte": '"https://example.org/concerto"', "ultimo_controllo": "2026-12-03"}
+    c.update(s)
+    righe = ['tipo = "evento"'] + [f"{k} = {v}" for k, v in c.items() if v is not None]
+    return "+++\n" + "\n".join(righe) + "\n+++\nIl racconto.\n"
+
+class CaricaEvento(unittest.TestCase):
+    def test_valido_con_default(self):
+        ev = carica_evento(scheda(), "concerto-di-prova-2026.md", G, LUOGHI)
+        self.assertEqual(ev.luogo.slug, "allianz-stadium")
+        self.assertEqual(ev.inizio, datetime(2026, 12, 15, 21, 0, tzinfo=ROMA))
+        self.assertFalse(ev.tutto_il_giorno)
+        self.assertEqual(ev.h1, "Come arrivare a Concerto di prova con i mezzi")
+        self.assertEqual(ev.titolo, "Come arrivare a Concerto di prova con i mezzi – arrivaTO")
+
+    def test_date_intere(self):
+        ev = carica_evento(scheda(inizio="2026-12-05", fine="2027-01-06"), "x-2026.md", G, LUOGHI)
+        self.assertTrue(ev.tutto_il_giorno)
+        self.assertEqual(ev.fine, datetime(2027, 1, 6, 23, 59, 59, tzinfo=ROMA))
+
+    def test_luogo_inesistente(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(luogo='"marte"'), "x-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "luogo")
+
+    def test_fine_prima_di_inizio(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(fine="2026-12-14"), "x-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "fine")
+
+    def test_fonte_https(self):
+        with self.assertRaises(SchedaError):
+            carica_evento(scheda(fonte='"http://example.org"'), "x-2026.md", G, LUOGHI)
+
+    def test_stato_e_categoria(self):
+        with self.assertRaises(SchedaError):
+            carica_evento(scheda(stato='"forse"'), "x-2026.md", G, LUOGHI)
+        with self.assertRaises(SchedaError):
+            carica_evento(scheda(categoria='"pizza"'), "x-2026.md", G, LUOGHI)
+
+    def test_slug_con_anno(self):
+        with self.assertRaises(SchedaError):
+            carica_evento(scheda(), "concerto.md", G, LUOGHI)
+
+    def test_campo_sconosciuto(self):
+        with self.assertRaises(SchedaError):
+            carica_evento(scheda(sponsor='"x"'), "x-2026.md", G, LUOGHI)
+
+    def test_effetti_mezzi_verificati(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(effetti_mezzi='"Deviato il {999}."'), "x-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "effetti_mezzi")
+
+    def test_scostamento_sbagliato(self):
+        with self.assertRaises(SchedaError):
+            carica_evento(scheda(inizio="2026-07-01T21:00:00+01:00", fine="2026-07-01T23:00:00"), "x-2026.md", G, LUOGHI)

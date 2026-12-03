@@ -50,7 +50,13 @@
         if (p === pill) p.setAttribute("aria-current", "page");
         else p.removeAttribute("aria-current");
       });
-      try { history.replaceState(null, "", pill.href); } catch (e) { /* file:// o sandbox */ }
+      try {
+        // La parola cercata resta nell'indirizzo insieme alla categoria.
+        var url = new URL(pill.href, location.href);
+        var q = input.value.trim();
+        if (q) url.searchParams.set("q", q);
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch (e) { /* file:// o sandbox */ }
       aggiorna();
     });
   });

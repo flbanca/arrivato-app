@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # 03:00 UTC = 05 a Torino d'estate; 04:00 UTC = 05 d'inverno. Il primo passo lascia proseguire solo quello delle 05.
+    # 03:00 UTC = 05 a Torino d'estate; 04:00 UTC = 05 d'inverno. Il primo passo lascia proseguire gli avvii delle 05 e delle 06 (un avvio in ritardo non salta il giorno; due avvii lo stesso giorno sono innocui).
     - cron: "0 3 * * *"
     - cron: "0 4 * * *"
   workflow_dispatch:
@@ -29,10 +29,11 @@ jobs:
     outputs:
       salta: ${{ steps.ora.outputs.salta }}
     steps:
-      - name: Solo alle 5 di Torino (per gli avvii programmati)
+      - name: Solo alle 5 e alle 6 di Torino (per gli avvii programmati)
         id: ora
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Rome date +%H)" != "05" ]; then
+          ora=$(TZ=Europe/Rome date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$ora" != "05" ] && [ "$ora" != "06" ]; then
             echo "salta=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -57,23 +58,31 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Elenco delle pagine degli eventi (solo se ci sono)
+        if: steps.ora.outputs.salta != 'true'
+        id: eventi
+        run: |
+          shopt -s nullglob
+          pagine=(_site/eventi/*.html)
+          echo "pagine=${pagine[*]}" >> "$GITHUB_OUTPUT"
+
       - name: HTML valido (regole di accessibilità comprese)
         if: steps.ora.outputs.salta != 'true'
         run: |
-          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html
+          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
 
       - name: Link interni e ancore
         if: steps.ora.outputs.salta != 'true'
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --include-fragments --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html
+          args: --offline --include-fragments --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
           fail: true
 
       - name: Link esterni (solo rapporto)
         if: steps.ora.outputs.salta != 'true' && github.event_name == 'pull_request'
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --max-retries 2 --timeout 20 --exclude-mail _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html
+          args: --no-progress --max-retries 2 --timeout 20 --exclude-mail _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
           fail: false
 
       - uses: actions/upload-pages-artifact@v3

@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, time
-from zoneinfo import ZoneInfo
+from datetime import date, datetime, time, timedelta
 
 from .pagine import BASE
-
-ROME = ZoneInfo("Europe/Rome")
+from .tempo import ROME, ErroreTempo, iso, rome_datetime as _rome_datetime  # noqa: F401
 URL_PREFIX = BASE + "come-arrivare/"
+URL_PREFIXES = (URL_PREFIX, BASE + "eventi/")
 
 SCHEMA_VERSION = 1
 PLACEMENTS = ("home", "stop", "nearby")
@@ -23,7 +22,6 @@ BODY_MAX = 120
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STOP_RE = re.compile(r"^[0-9]+$")
 LINE_RE = re.compile(r"^[0-9A-Za-z]+(?:[ /][0-9A-Za-z]*)*/?$")
-DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Pictographic emoji ranges: the app's UI copy never uses emoji.
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
@@ -40,34 +38,11 @@ class FeedError(Exception):
 
 
 def rome_datetime(value, end: bool) -> datetime:
-    """Parse a Turin date or date-time; date-only means the whole day.
-
-    Accepts ISO strings and TOML values (date, naive or aware datetime)."""
+    """Parse a Turin date or date-time (see tempo.rome_datetime); errors are FeedError."""
     try:
-        if isinstance(value, datetime):  # before date: datetime is a date subclass
-            dt = value
-        elif isinstance(value, date):
-            return datetime.combine(value, time(23, 59, 59) if end else time(0, 0, 0), tzinfo=ROME)
-        elif isinstance(value, str):
-            if DATE_ONLY_RE.match(value):
-                d = date.fromisoformat(value)
-                return datetime.combine(d, time(23, 59, 59) if end else time(0, 0, 0), tzinfo=ROME)
-            dt = datetime.fromisoformat(value)
-        else:
-            raise FeedError(f"data non valida: {value!r}")
-    except ValueError as e:
-        raise FeedError(f"data non valida: {value!r}") from e
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=ROME)
-    # An explicit offset must be the real Turin offset at that moment.
-    rome = dt.astimezone(ROME)
-    if rome.utcoffset() != dt.utcoffset():
-        raise FeedError(f"{value!r}: lo scostamento non è quello di Torino in quella data ({rome.isoformat()})")
-    return rome
-
-
-def iso(dt: datetime) -> str:
-    return dt.astimezone(ROME).replace(microsecond=0).isoformat()
+        return _rome_datetime(value, end)
+    except ErroreTempo as e:
+        raise FeedError(str(e)) from None
 
 
 def _str_list(meta: dict, key: str, pattern: re.Pattern, label: str) -> list[str]:
@@ -149,8 +124,8 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
     if icon is not None and (not isinstance(icon, str) or not icon):
         raise FeedError(f"{tip_id}: consiglio_icon deve essere un testo o null")
 
-    if not canonical or not canonical.startswith(URL_PREFIX) or not canonical.endswith(".html"):
-        raise FeedError(f"{tip_id}: la guida non ha un canonical {URL_PREFIX}<file>.html")
+    if not canonical or not canonical.startswith(URL_PREFIXES) or not canonical.endswith(".html"):
+        raise FeedError(f"{tip_id}: la pagina non ha un canonical {URL_PREFIX}<file>.html o {BASE}eventi/<file>.html")
 
     return {
         "id": tip_id,
@@ -260,13 +235,70 @@ def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
         raise FeedError(f"{l.slug}: {e}") from e
 
 
-def raccogli_tips(luoghi, avvisi: list[str]) -> list[dict]:
+def _quando_breve(ev) -> str:
+    from .layout import MESI
+    i, f = ev.inizio.astimezone(ROME), ev.fine.astimezone(ROME)
+    if i.date() == f.date():
+        from .calendario import GIORNI
+        return f"{GIORNI[i.weekday()].capitalize()} {i.day} {MESI[i.month - 1]}"
+    return f"Dal {i.day} {MESI[i.month - 1]} al {f.day} {MESI[f.month - 1]}"
+
+
+def _linee_mostrate(luogo, gtfs) -> list[str]:
+    """Le linee mostrate nelle fermate del luogo (filtri `linee` rispettati), in ordine GTFS, senza doppioni."""
+    viste: list[str] = []
+    for fv in luogo.fermate:
+        for linea in gtfs.fermata(fv.codice).linee:
+            if fv.linee is not None and linea not in fv.linee:
+                continue
+            if linea not in viste:
+                viste.append(linea)
+    return viste
+
+
+def tip_da_evento(ev, avvisi: list[str], adesso: datetime | None = None, *, gtfs) -> dict | None:
+    """Il consiglio dell'app per un evento; None se spento, anticipato dalla stampa o concluso."""
+    if adesso is not None and adesso > ev.fine:
+        return None
+    c = ev.consiglio or {}
+    sconosciuti = set(c) - KNOWN
+    if sconosciuti:
+        raise FeedError(f"{ev.slug}: campi del consiglio non previsti: {', '.join(sorted(sconosciuti))}")
+    attivo = c.get("attivo", ev.stato == "confermato")
+    if not isinstance(attivo, bool):
+        raise FeedError(f"{ev.slug}: attivo deve essere true o false")
+    if not attivo:
+        return None
+    inizio_default = datetime.combine(ev.inizio.astimezone(ROME).date() - timedelta(days=3), time(0, 0), tzinfo=ROME)
+    meta = {
+        "consiglio_id": c.get("id", ev.slug), "consiglio_enabled": True,
+        "consiglio_priority": c.get("priorita", 60),
+        "consiglio_title": c.get("titolo", f"Come arrivare a {ev.nome}"),
+        "consiglio_body": c.get("testo", f"{_quando_breve(ev)} a {ev.luogo.nome}: linee e fermate nella guida."),
+        "consiglio_cta": c.get("cta", "Apri la guida"),
+        "consiglio_start": c.get("inizio", inizio_default),
+        "consiglio_end": c.get("fine", ev.fine),
+        "consiglio_placements": c.get("posizioni", list(PLACEMENTS)),
+        "consiglio_stop_codes": c.get("fermate", [f.codice for f in ev.luogo.fermate]),
+        "consiglio_line_ids": c.get("linee", _linee_mostrate(ev.luogo, gtfs)),
+        "consiglio_icon": c.get("icona"),
+    }
+    try:
+        return tip_from_meta(meta, f"{BASE}eventi/{ev.slug}.html", avvisi)
+    except FeedError as e:
+        raise FeedError(f"{ev.slug}: {e}") from e
+
+
+def raccogli_tips(luoghi, avvisi: list[str], eventi=(), adesso: datetime | None = None, gtfs=None) -> list[dict]:
+    if eventi and gtfs is None:
+        raise FeedError("per i consigli degli eventi serve l'elenco delle fermate (gtfs)")
     tips: dict[str, dict] = {}
-    for l in sorted(luoghi, key=lambda x: x.slug):
-        tip = tip_da_luogo(l, avvisi)
+    candidati = [(l.slug, tip_da_luogo(l, avvisi)) for l in luoghi]
+    candidati += [(ev.slug, tip_da_evento(ev, avvisi, adesso, gtfs=gtfs)) for ev in eventi]
+    for slug, tip in sorted(candidati, key=lambda x: x[0]):
         if tip is None:
             continue
         if tip["id"] in tips:
-            raise FeedError(f"{l.slug}: id {tip['id']!r} già usato da un altro consiglio")
+            raise FeedError(f"{slug}: id {tip['id']!r} già usato da un altro consiglio")
         tips[tip["id"]] = tip
     return [tips[k] for k in sorted(tips)]

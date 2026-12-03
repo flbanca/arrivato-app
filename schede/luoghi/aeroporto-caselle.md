@@ -24,6 +24,9 @@ in_questi_giorni = """
 Scioperi e lavori sulla linea ferroviaria cambiano gli orari del treno: controlla gli avvisi del gestore prima di partire. Gli avvisi GTT sono su [gtt.to.it](https://www.gtt.to.it).
 """
 
+# Invito in fondo: senza linea (il 3329 è solo serale).
+cta_linea = ""
+
 [[partenza]]
 da = "In treno"
 tempo = "circa 40 minuti fino a Porta Susa"
@@ -68,6 +71,6 @@ r = "Non ancora: oggi arrivaTO calcola i percorsi con bus, tram e metro GTT, e i
 [riquadri]
 linee = ["3329", "3382", "3971"]
 fermata = "14416"
-da_porta_susa = "circa 30 minuti in bus, circa 40 in treno"
-da_porta_nuova = "circa 45 minuti in bus"
+da_porta_susa = "circa 30 minuti"
+da_porta_nuova = "circa 45 minuti"
 +++

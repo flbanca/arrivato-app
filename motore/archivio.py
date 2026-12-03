@@ -1,11 +1,16 @@
 # motore/archivio.py
 # L'archivio «Come arrivare» (ricerca, pillole, card), le pagine di categoria e di zona, l'indice di ricerca.
 import unicodedata
+from collections.abc import Iterable
+from datetime import datetime
+from .calendario import prossimi, questa_settimana
+from .evento import Evento
 from .elenchi import CATEGORIE, ZONE
 from .gtfs import Gtfs
 from .icone import ICONA_CATEGORIA, icona
 from .layout import BASE, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 from .luogo import Luogo
+from .eventi_pagine import card_evento
 from .testo import testo_semplice
 
 # Testi del sito live: title, description, og e BreadcrumbList dell'archivio non cambiano.
@@ -152,7 +157,25 @@ def _pagina(testa: str, hero: str, sotto_hero: str, luoghi: list[Luogo], gtfs: G
     return testa + "\n" + corpo
 
 
-def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs) -> str:
+def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
+    """«Questa settimana» sotto la lede; se è vuota, solo il link agli eventi in arrivo. Senza eventi: niente."""
+    if adesso is None or not eventi:
+        return ""
+    settimana = questa_settimana(eventi, adesso)
+    freccia = icona("arrow_forward")
+    if settimana:
+        voci = "\n".join(card_evento(x, adesso, "          ") for x in settimana)
+        return (f'      <section class="settimana" aria-labelledby="settimana-h">\n'
+                f'        <h2 id="settimana-h">Questa settimana</h2>\n'
+                f'        <ul class="cards cards-settimana">\n{voci}\n        </ul>\n'
+                f'        <p class="eventi-link"><a href="/eventi/">Tutti gli eventi{freccia}</a></p>\n'
+                f'      </section>\n')
+    if prossimi(eventi, adesso):
+        return f'      <p class="eventi-link"><a href="/eventi/">Eventi in arrivo{freccia}</a></p>\n'
+    return ""
+
+
+def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None) -> str:
     url = f"{BASE}come-arrivare/"
     # BreadcrumbList come sul sito live (anche l'ultima voce ha «item»).
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -160,7 +183,7 @@ def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs) -> str:
         {"@type": "ListItem", "position": 2, "name": "Come arrivare", "item": url}]}
     hero = f'''        <h1>{e(ARCHIVIO_H1)}</h1>
         <p class="lede">{e(ARCHIVIO_LEDE)}</p>'''
-    sotto = f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
+    sotto = _settimana(list(eventi), adesso) + f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
         <label for="q">Cerca un posto, un evento o una linea</label>
         <div class="search-field">{icona("search")}<input id="q" name="q" type="search" autocomplete="off" spellcheck="false"><button type="submit">Cerca</button></div>
       </form>

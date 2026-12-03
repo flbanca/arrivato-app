@@ -7,7 +7,10 @@ from pathlib import Path
 from .errori import SchedaError
 from .feed import build_feed, dumps, raccogli_tips, validate_feed
 from .gtfs import Gtfs
+from .evento import Evento, carica_evento
+from .eventi_pagine import pagina_calendario, pagina_evento
 from .indici import aggiorna_llms, sitemap
+from .layout import BASE, e, head, piede, testata
 from .luogo import Luogo, carica_luogo
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
@@ -42,11 +45,65 @@ def carica_luoghi(radice: Path, gtfs: Gtfs) -> list[Luogo]:
     return luoghi
 
 
+def carica_eventi(radice: Path, gtfs: Gtfs, luoghi: list[Luogo]) -> list[Evento]:
+    cartella = radice / "schede" / "eventi"
+    if not cartella.is_dir():
+        return []
+    per_slug = {l.slug: l for l in luoghi}
+    eventi, errori = [], []
+    for p in sorted(cartella.glob("*.md")):
+        try:
+            eventi.append(carica_evento(p.read_text(encoding="utf-8"), f"schede/eventi/{p.name}", gtfs, per_slug))
+        except SchedaError as err:
+            errori.append(str(err))
+    slugs = {ev.slug for ev in eventi}
+    for ev in eventi:
+        if ev.edizione_precedente is not None and (ev.edizione_precedente == ev.slug or ev.edizione_precedente not in slugs):
+            errori.append(str(SchedaError("deve essere lo slug di un altro evento esistente in schede/eventi/", f"schede/eventi/{ev.slug}.md", "edizione_precedente")))
+    if errori:
+        raise SchedaError("\n".join(errori))
+    return eventi
+
+
+def carica_rimandi(radice: Path) -> list[dict]:
+    percorso = radice / "dati" / "rimandi.toml"
+    if not percorso.is_file():
+        return []
+    righe = tomllib.loads(percorso.read_text(encoding="utf-8")).get("rimando", [])
+    for r in righe:
+        if not isinstance(r.get("da"), str) or not isinstance(r.get("a"), str) or set(r) != {"da", "a"}:
+            raise SchedaError("ogni [[rimando]] vuole da e a, due percorsi di testo", "dati/rimandi.toml")
+    return righe
+
+
+def pagina_ponte(a: str) -> str:
+    url = BASE + a
+    testa = head("Questa pagina si è spostata – arrivaTO", "Questa pagina si è spostata.", a, f"{BASE}come-arrivare/og-index.jpg",
+                 "arrivaTO: guide per arrivare con i mezzi a Torino.",
+                 ['  <meta http-equiv="refresh" content="0; url=/' + e(a) + '">', '  <meta name="robots" content="noindex, follow">'],
+                 og_type="website")
+    return f"""{testa}
+<body>
+{testata("guide")}
+  <div class="wrap wide guide">
+    <main class="guide-main">
+      <h1>Questa pagina si è spostata</h1>
+      <p>Ora la trovi qui: <a href="/{e(a)}">{e(url)}</a></p>
+    </main>
+{piede()}
+  </div>
+</body>
+</html>
+"""
+
+
 def controlla(radice: Path) -> list[str]:
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     luoghi = carica_luoghi(radice, gtfs)
+    eventi = carica_eventi(radice, gtfs, luoghi)
+    carica_rimandi(radice)
     avvisi: list[str] = []
-    raccogli_tips(luoghi, avvisi)
+    raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
     return avvisi
 
 
@@ -61,8 +118,20 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     _controlla_uscita(radice, uscita)
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     luoghi = carica_luoghi(radice, gtfs)
+    eventi = carica_eventi(radice, gtfs, luoghi)
+    rimandi = carica_rimandi(radice)
+    generate = {f"come-arrivare/{l.slug}.html" for l in luoghi} | {f"eventi/{ev.slug}.html" for ev in eventi}
+    for r in rimandi:
+        for campo in ("da", "a"):
+            percorso = r[campo]
+            if percorso.startswith("/") or ".." in Path(percorso).parts or not percorso.endswith(".html"):
+                raise SchedaError(f"il rimando {campo} = {percorso!r} non è ammesso: serve un percorso relativo al sito, senza «..», che finisce con .html", "dati/rimandi.toml")
+        if r["a"] not in generate:
+            raise SchedaError(f"il rimando verso {r['a']} non porta a una pagina generata", "dati/rimandi.toml")
+        if r["da"] in generate:
+            raise SchedaError(f"il rimando da {r['da']} coprirebbe una pagina generata", "dati/rimandi.toml")
     avvisi: list[str] = []
-    tips = raccogli_tips(luoghi, avvisi)
+    tips = raccogli_tips(luoghi, avvisi, eventi, adesso, gtfs)
     feed = build_feed(tips, adesso)
     validate_feed(feed)
 
@@ -73,8 +142,8 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
         destinazione = uscita / "come-arrivare" / f"{l.slug}.html"
         if destinazione.exists():
             raise SchedaError(f"come-arrivare/{l.slug}.html esiste ancora come file a mano: cancellalo, ora lo genera la scheda")
-        destinazione.write_text(pagina_luogo(l, gtfs), encoding="utf-8")
-    (uscita / "come-arrivare" / "index.html").write_text(pagina_archivio(luoghi, gtfs), encoding="utf-8")
+        destinazione.write_text(pagina_luogo(l, gtfs, eventi, adesso), encoding="utf-8")
+    (uscita / "come-arrivare" / "index.html").write_text(pagina_archivio(luoghi, gtfs, eventi, adesso), encoding="utf-8")
     for c in categorie_usate(luoghi):
         d = uscita / "come-arrivare" / c
         d.mkdir(parents=True, exist_ok=True)
@@ -83,10 +152,24 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
         d = uscita / "come-arrivare" / "zona" / z
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(pagina_zona(z, luoghi, gtfs), encoding="utf-8")
+    if eventi:
+        (uscita / "eventi").mkdir(exist_ok=True)
+        per_slug = {ev.slug: ev for ev in eventi}
+        for ev in eventi:
+            (uscita / "eventi" / f"{ev.slug}.html").write_text(pagina_evento(ev, gtfs, adesso, per_slug), encoding="utf-8")
+        (uscita / "eventi" / "index.html").write_text(pagina_calendario(eventi, gtfs, adesso), encoding="utf-8")
+    for r in rimandi:
+        ponte = (uscita / r["da"]).resolve()
+        if not ponte.is_relative_to(uscita):
+            raise SchedaError(f"il rimando da {r['da']} esce dal sito", "dati/rimandi.toml")
+        if ponte.exists():
+            raise SchedaError(f"il rimando da {r['da']} coprirebbe una pagina che esiste già", "dati/rimandi.toml")
+        ponte.parent.mkdir(parents=True, exist_ok=True)
+        ponte.write_text(pagina_ponte(r["a"]), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")
     statiche = tomllib.loads((radice / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
-    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date()), encoding="utf-8")
-    (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs), encoding="utf-8")
+    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi), encoding="utf-8")
+    (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso), encoding="utf-8")
     (uscita / "consigli").mkdir(exist_ok=True)
     (uscita / "consigli" / "feed.json").write_text(dumps(feed), encoding="utf-8")
     return avvisi
