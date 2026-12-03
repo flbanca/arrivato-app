@@ -2,7 +2,8 @@ name: Sito
 
 # Costruisce il sito con il motore (schede → pagine) e lo pubblica su GitHub Pages.
 # PR: test, controlli, build e verifiche, senza pubblicare. Main, ogni mattina, a mano: pubblica.
-# Non tocca social/ (la coda social è un altro processo, ma i suoi commit su main ripubblicano il sito).
+# Non tocca social/ (la coda social è un altro processo).
+# I commit della coda social fatti con GITHUB_TOKEN non avviano altri workflow: il sito si ripubblica ai push della proprietaria, ogni mattina e a mano (workflow_dispatch).
 on:
   pull_request:
   push:
@@ -59,8 +60,7 @@ jobs:
       - name: HTML valido (regole di accessibilità comprese)
         if: steps.ora.outputs.salta != 'true'
         run: |
-          cp .htmlvalidate.json _site/
-          cd _site && npx -y html-validate@9.4.0 index.html privacy.html supporto.html accessibilita.html android.html come-arrivare/*.html
+          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html
 
       - name: Link interni e ancore
         if: steps.ora.outputs.salta != 'true'

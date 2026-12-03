@@ -99,6 +99,28 @@ class ControlliCompleti(unittest.TestCase):
             carica_luogo(testo, "a.md", G)
         self.assertEqual(e.exception.campo, "partenza")
 
+    def test_og_image_formato(self):
+        for brutto in ('"../x.jpg"', '"X.jpg"', '"og.gif"', '"og"'):
+            with self.assertRaises(SchedaError, msg=brutto) as e:
+                carica_luogo(scheda(og_image=brutto), "a.md", G)
+            self.assertEqual(e.exception.campo, "og_image")
+
+    def test_consiglio_fermata_inesistente(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(consiglio='{fermate = ["9999"]}'), "a.md", G)
+        self.assertEqual(e.exception.campo, "consiglio.fermate")
+        self.assertIn("9999", str(e.exception))
+
+    def test_consiglio_linea_inesistente(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(consiglio='{linee = ["72", "999"]}'), "a.md", G)
+        self.assertEqual(e.exception.campo, "consiglio.linee")
+        self.assertIn("999", str(e.exception))
+
+    def test_consiglio_valori_esistenti(self):
+        l = carica_luogo(scheda(consiglio='{fermate = ["2441"], linee = ["72"]}'), "a.md", G)
+        self.assertEqual(l.consiglio["linee"], ["72"])
+
     def test_consiglio_non_tabella(self):
         with self.assertRaises(SchedaError) as e:
             carica_luogo(scheda(consiglio='"x"'), "a.md", G)

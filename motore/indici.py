@@ -1,6 +1,7 @@
 # motore/indici.py
 import re
 from datetime import date
+from .errori import SchedaError
 from .gtfs import Gtfs
 from .luogo import Luogo
 from .pagine import BASE
@@ -18,7 +19,7 @@ BLOCCO = re.compile(r"(<!-- guide:inizio -->\n).*?(<!-- guide:fine -->)", re.S)
 
 def aggiorna_llms(testo: str, luoghi: list[Luogo], gtfs: Gtfs) -> str:
     if not BLOCCO.search(testo):
-        raise ValueError("llms.txt: mancano i marcatori <!-- guide:inizio --> e <!-- guide:fine -->")
+        raise SchedaError("mancano i marcatori <!-- guide:inizio --> e <!-- guide:fine -->", "llms.txt")
     righe = "".join(f"- [{l.nome}]({BASE}come-arrivare/{l.slug}.html): {testo_semplice(l.risposta, gtfs)}\n"
                     for l in sorted(luoghi, key=lambda x: x.slug))
     return BLOCCO.sub(lambda m: m.group(1) + righe + m.group(2), testo)

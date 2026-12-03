@@ -17,7 +17,7 @@ def data_lunga(d) -> str:
     return f"{d.day} {MESI[d.month - 1]} {d.year}"
 
 def jsonld(obj: dict) -> str:
-    return '  <script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=2) + "\n  </script>"
+    return '  <script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=2).replace("</", "<\\/") + "\n  </script>"
 
 def fermate_righe(l: Luogo, gtfs: Gtfs) -> list[tuple[str, str, str]]:
     righe = []

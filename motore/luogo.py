@@ -8,6 +8,7 @@ from .gtfs import Gtfs
 from .scheda import leggi_scheda
 from .testo import blocchi, in_linea
 
+OG_IMAGE = re.compile(r"^[a-z0-9-]+\.(jpg|png)$")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Campi di testo libero: passano anche da in_linea (segnaposto, link, grassetto).
 TESTI_LIBERI = ("nome", "titolo", "h1", "descrizione", "indirizzo", "risposta", "ritorno",
@@ -91,6 +92,16 @@ def _tabelle(c: dict, chiave: str, file: str) -> list[dict]:
         raise SchedaError(f"usa [[{chiave}]] per ogni voce", file, chiave)
     return valore
 
+def _controlla_consiglio(consiglio: dict, gtfs: Gtfs, file: str) -> None:
+    for chiave, esiste, cosa in (("fermate", lambda x: gtfs.fermata(x) is not None, "la fermata"),
+                                 ("linee", gtfs.linea_esiste, "la linea")):
+        valori = consiglio.get(chiave, [])
+        if not isinstance(valori, list):
+            raise SchedaError("deve essere una lista", file, f"consiglio.{chiave}")
+        for v in valori:
+            if not isinstance(v, str) or not esiste(v):
+                raise SchedaError(f"{cosa} {v!r} non esiste nel GTFS", file, f"consiglio.{chiave}")
+
 def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
@@ -106,6 +117,8 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         _stringa(c.get(k), file, k)
     for k in TESTI_LIBERI:
         _testo(c.get(k), gtfs, file, k)
+    if not OG_IMAGE.match(c["og_image"]):
+        raise SchedaError("deve essere un nome di file minuscolo che finisce in .jpg o .png, per esempio og-x.jpg", file, "og_image")
     if c["categoria"] not in CATEGORIE:
         raise SchedaError(f"categoria non ammessa; scegli tra: {', '.join(CATEGORIE)}", file, "categoria")
     if c["zona"] not in ZONE:
@@ -121,6 +134,8 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
     consiglio = c.get("consiglio")
     if consiglio is not None and not isinstance(consiglio, dict):
         raise SchedaError("deve essere una tabella [consiglio]", file, "consiglio")
+    if consiglio:
+        _controlla_consiglio(consiglio, gtfs, file)
     if corpo.strip():
         try:
             blocchi(corpo, gtfs)

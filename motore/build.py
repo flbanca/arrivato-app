@@ -10,7 +10,7 @@ from .indici import aggiorna_llms, sitemap
 from .luogo import Luogo, carica_luogo
 from .pagine import pagina_archivio, pagina_luogo
 
-ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", ".htmlvalidate.json"}
+ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", ".htmlvalidate.json", ".gitignore"}
 
 
 def _ignora_per(radice: Path):
@@ -28,7 +28,11 @@ def carica_luoghi(radice: Path, gtfs: Gtfs) -> list[Luogo]:
     luoghi, errori = [], []
     for p in sorted(cartella.glob("*.md")):
         try:
-            luoghi.append(carica_luogo(p.read_text(encoding="utf-8"), f"schede/luoghi/{p.name}", gtfs))
+            file = f"schede/luoghi/{p.name}"
+            luogo = carica_luogo(p.read_text(encoding="utf-8"), file, gtfs)
+            if not (radice / "come-arrivare" / luogo.og_image).is_file():
+                raise SchedaError(f"l'immagine come-arrivare/{luogo.og_image} non esiste", file, "og_image")
+            luoghi.append(luogo)
         except SchedaError as e:
             errori.append(str(e))
     if errori:
@@ -44,8 +48,15 @@ def controlla(radice: Path) -> list[str]:
     return avvisi
 
 
+def _controlla_uscita(radice: Path, uscita: Path) -> None:
+    if uscita == radice or uscita in radice.parents or (uscita.is_relative_to(radice) and uscita != radice / "_site"):
+        raise SchedaError(f"la cartella di uscita {uscita} non è ammessa: cancellerebbe il repository; usa _site o una cartella fuori dal repository")
+
+
 def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     radice = radice.resolve()
+    uscita = uscita.resolve()
+    _controlla_uscita(radice, uscita)
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     luoghi = carica_luoghi(radice, gtfs)
     avvisi: list[str] = []

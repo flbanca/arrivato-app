@@ -49,3 +49,15 @@ class PaginaLuogo(unittest.TestCase):
     def test_righe_fermate_raggruppa_per_direzione(self):
         self.assertEqual(fermate_righe(L, G), [("Stadio", "2442",
             '<span class="line">72</span> <span class="line">72/</span> verso Porta Susa, <span class="line">VE1</span> verso Pozzo Strada')])
+
+
+class JsonLdSicuro(unittest.TestCase):
+    def test_chiusura_script_nelle_risposte(self):
+        from dataclasses import replace
+        l = replace(L, domande=[Domanda("Domanda?", "Risposta </script><b>x</b>")])
+        html = pagina_luogo(l, G)
+        blocchi = re.findall(r'<script type="application/ld\+json">(.*?)\n  </script>', html, re.S)
+        for b in blocchi:
+            self.assertNotIn("</", b)
+        faq = [json.loads(b) for b in blocchi if "FAQPage" in b][0]
+        self.assertIn("</script>", faq["mainEntity"][0]["acceptedAnswer"]["text"])
