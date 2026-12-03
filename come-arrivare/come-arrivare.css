@@ -203,8 +203,8 @@ ul.cards-settimana .card-body h3 { font-size:clamp(20px,2vw,24px); }
     scroll-snap-type:x mandatory;
     scroll-padding-inline:2px;
     /* Spazio per ombra e outline: overflow-x:auto altrimenti le ritaglia. */
-    padding:10px 2px 18px;
-    margin:4px 0 0;
+    padding:12px 4px 28px;
+    margin:2px 0 -8px;
     -webkit-overflow-scrolling:touch;
     scrollbar-width:thin;
   }
