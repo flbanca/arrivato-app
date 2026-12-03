@@ -1,4 +1,5 @@
 import json
+import sys
 import shutil
 import tempfile
 import unittest
@@ -175,13 +176,31 @@ class ConEventi(unittest.TestCase):
                 with self.assertRaises(SchedaError, msg=rimandi):
                     build(self.repo(t, self.due(), rimandi), Path(t) / "out", ADESSO)
 
+    def test_rimando_valido_scrive_la_pagina_ponte(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, self.due(), '[[rimando]]\nda = "vecchie/guida.html"\na = "eventi/villaggio-di-natale-2026.html"\n')
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            ponte = (out / "vecchie" / "guida.html").read_text()
+            self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn('content="0; url=/eventi/villaggio-di-natale-2026.html"', ponte)
+            self.assertIn('content="noindex, follow"', ponte)
+            self.assertNotIn("vecchie/guida.html", (out / "sitemap.xml").read_text())
+
+    def test_rimando_non_html(self):
+        for da, a in (("come-arrivare/x", "eventi/villaggio-di-natale-2026.html"), ("come-arrivare/x.html", "eventi/")):
+            with tempfile.TemporaryDirectory() as t:
+                with self.assertRaises(SchedaError) as e:
+                    build(self.repo(t, self.due(), f'[[rimando]]\nda = "{da}"\na = "{a}"\n'), Path(t) / "out", ADESSO)
+                self.assertIn(".html", str(e.exception))
+
 
 class LineaDiComando(unittest.TestCase):
     def test_adesso_arriva_al_feed(self):
         import subprocess
         with tempfile.TemporaryDirectory() as t:
             out = Path(t) / "out"
-            r = subprocess.run(["/opt/homebrew/opt/python@3.12/bin/python3.12", "-m", "motore", "build", "--out", str(out), "--adesso", "2026-12-10T05:00:00"],
+            r = subprocess.run([sys.executable, "-m", "motore", "build", "--out", str(out), "--adesso", "2026-12-10T05:00:00"],
                                cwd=RADICE, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(json.loads((out / "consigli/feed.json").read_text())["updatedAt"], "2026-12-10T05:00:00+01:00")
