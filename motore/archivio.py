@@ -167,7 +167,9 @@ def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
         voci = "\n".join(card_evento(x, adesso, "          ") for x in settimana)
         return (f'      <section class="settimana" aria-labelledby="settimana-h">\n'
                 f'        <h2 id="settimana-h">Questa settimana</h2>\n'
-                f'        <ul class="cards cards-settimana">\n{voci}\n        </ul>\n'
+                f'        <ul class="cards cards-settimana" tabindex="0" '
+                f'aria-roledescription="carousel" aria-label="Eventi di questa settimana">\n'
+                f'{voci}\n        </ul>\n'
                 f'        <p class="eventi-link"><a href="/eventi/">Tutti gli eventi{freccia}</a></p>\n'
                 f'      </section>\n')
     if prossimi(eventi, adesso):
