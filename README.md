@@ -17,6 +17,13 @@ Ricerca e AI: `index.html` e `supporto.html` hanno dati strutturati (JSON-LD) in
 
 Pubblicato con GitHub Pages dal branch `main`.
 
+## Stile e copy
+
+- Look chiaro e arioso (gerarchia, whitespace, tipografia forte), ispirato alla chiarezza di siti come skills.google: non copiare brand, colori o logo Google.
+- Glass «Apple» non ufficiale: superfici leggere con blur; niente colori del brand ufficiale GTT.
+- Evitare il look da landing AI: niente gradienti viola, cream+terracotta, glow, cluster di pill/chip decorativi.
+- Copy in italiano diretto e umano. Evitare i pattern di [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing): filler, elenchi speciosamente simmetrici, lessico da brochure («delve», «landscape», «robust», ecc.), em dash.
+
 ## Guide e motore
 
 Le guide «Come arrivare», il calendario eventi e il feed dei consigli per le app (`consigli/feed.json`) si generano dalle schede in `schede/luoghi/*.md` e `schede/eventi/*.md`. Non si scrivono più a mano le pagine `come-arrivare/*.html`, `eventi/*.html` né `consigli/feed.json`: il motore le costruisce dalle schede.
