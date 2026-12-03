@@ -239,7 +239,8 @@
       box-shadow: 0 6px 16px rgba(26, 108, 255, 0.3);
     }
     .nav .cta-sm:hover { color: #fff; }
-    @media (max-width: 720px) { .nav nav a:not(.cta-sm) { display: none; } }
+    @media (max-width: 720px) { .nav nav a:not(.cta-sm):not(.keep) { display: none; } }
+    @media (max-width: 400px) { .nav nav { gap: 14px; } .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
     /* ---------- Buttons & chips ---------- */
     .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -594,6 +595,7 @@
         <span>arrivaTO</span>
       </a>
       <nav aria-label="Sezioni">
+        <a class="keep" href="come-arrivare/">Come arrivare</a>
         <a href="#funzioni">Funzioni</a>
         <a href="#privacy">Privacy</a>
         <a href="#faq">Domande</a>

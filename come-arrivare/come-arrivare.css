@@ -45,3 +45,23 @@ footer .unofficial { font-weight: 600; }
 figure.social { margin: 16px 0 0; }
 figure.social img { display: block; width: 100%; max-width: 360px; height: auto; border-radius: 16px; }
 figure.social figcaption { font-size: 14px; color: var(--ink-mute); margin-top: 8px; }
+
+.wrap.guide { max-width: 1152px; padding-top: 32px; }
+.guide-main .card { padding: 32px; }
+.guide-main .card > p, .guide-main .card > ol, .guide-main details, .guide-main .answer { max-width: 75ch; }
+.guide-main h1 { font-size: clamp(34px, 4vw, 48px); }
+
+/* Wide screens: sections side by side, long ones across the full width. */
+@media (min-width: 960px) {
+  .guide-main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-bottom: 20px; }
+  .guide-main .card { margin: 0; }
+  .guide-main .card:first-child,
+  .guide-main .card:last-child,
+  .guide-main .card:has(.table-scroll),
+  .guide-main .card:has(details) { grid-column: 1 / -1; }
+}
+
+/* Index: places as tiles. */
+ul.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+ul.places li, ul.places li:last-child { padding: 18px; border: 1px solid var(--rule); border-radius: 16px; background: rgba(255, 255, 255, 0.5); }
+@media (max-width: 720px) { .guide-main .card { padding: 24px 20px; } }
