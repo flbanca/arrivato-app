@@ -1142,8 +1142,15 @@
         "ok alla storia"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18070303853790585",
+          "url": "https://www.instagram.com/stories/arrivato.app/4044132190200178570"
+        }
+      },
+      "published_at": "2026-12-03T17:15:57.643Z"
     },
     {
       "id": "2026-11-25-storia-corteo",
