@@ -125,7 +125,7 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
         raise FeedError(f"{tip_id}: consiglio_icon deve essere un testo o null")
 
     if not canonical or not canonical.startswith(URL_PREFIXES) or not canonical.endswith(".html"):
-        raise FeedError(f"{tip_id}: la guida non ha un canonical {URL_PREFIX}<file>.html")
+        raise FeedError(f"{tip_id}: la pagina non ha un canonical {URL_PREFIX}<file>.html o {BASE}eventi/<file>.html")
 
     return {
         "id": tip_id,
@@ -290,6 +290,8 @@ def tip_da_evento(ev, avvisi: list[str], adesso: datetime | None = None, *, gtfs
 
 
 def raccogli_tips(luoghi, avvisi: list[str], eventi=(), adesso: datetime | None = None, gtfs=None) -> list[dict]:
+    if eventi and gtfs is None:
+        raise FeedError("per i consigli degli eventi serve l'elenco delle fermate (gtfs)")
     tips: dict[str, dict] = {}
     candidati = [(l.slug, tip_da_luogo(l, avvisi)) for l in luoghi]
     candidati += [(ev.slug, tip_da_evento(ev, avvisi, adesso, gtfs=gtfs)) for ev in eventi]

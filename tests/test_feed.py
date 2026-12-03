@@ -208,10 +208,6 @@ class FeedValidation(unittest.TestCase):
         b.validate_feed({"version": 1, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": []})
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ConsigliDaEventi(unittest.TestCase):
     def evento(self, **s):
         from motore.evento import carica_evento
@@ -303,9 +299,17 @@ class ConsigliDaEventi(unittest.TestCase):
         with self.assertRaises(b.FeedError):
             b.raccogli_tips([luogo(c=consiglio())], [], eventi=[ev], gtfs=self.G)
 
+    def test_eventi_senza_gtfs_errore_esplicito(self):
+        with self.assertRaises(b.FeedError):
+            b.raccogli_tips([], [], eventi=[self.evento()])
+
     def test_raccogli_ordina_e_salta_conclusi(self):
         ev = self.evento()
         tips = b.raccogli_tips([luogo(c=consiglio())], [], eventi=[ev], gtfs=self.G)
         self.assertEqual([t["id"] for t in tips], ["concerto-di-prova-2026", "villaggio-natale-2026"])
         tips = b.raccogli_tips([], [], eventi=[ev], adesso=datetime(2027, 1, 1, tzinfo=b.ROME), gtfs=self.G)
         self.assertEqual(tips, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

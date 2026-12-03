@@ -50,4 +50,6 @@ arrivaTO is a free, unofficial app for public transport in Turin, Italy (GTT bus
 - [Museo Egizio](https://arrivato.flbanca.it/come-arrivare/museo-egizio.html): a piedi da Porta Nuova, bus STAR 1 e STAR 2, fermate vicine.
 - [Aeroporto di Caselle](https://arrivato.flbanca.it/come-arrivare/aeroporto-caselle.html): treno SFM A e bus per il centro, tempi e corse serali.
 <!-- guide:fine -->
+<!-- eventi:inizio -->
+<!-- eventi:fine -->
 - [App Store](https://apps.apple.com/it/app/arrivato/id6833643923): scarica l'app per iPhone.
