@@ -97,7 +97,7 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs) -> str:
   <div class="wrap wide guide">
     <main class="guide-main">
       <header class="cover cat-{e(l.categoria)}">
-        <p class="tag">{icona(ICONA_CATEGORIA[l.categoria])}<a href="/come-arrivare/{e(l.categoria)}/">{e(categoria)}</a><a class="sep" href="/come-arrivare/zona/{e(l.zona)}/">{e(zona)}</a></p>
+        <p class="tag">{icona(ICONA_CATEGORIA[l.categoria])}<a href="/come-arrivare/{e(l.categoria)}/">{e(categoria)}</a><a class="sep" href="/come-arrivare/zona/{e(l.zona)}/"><span>{e(zona)}</span></a></p>
         {crumbs}
         <h1>{e(l.h1)}</h1>
         <p class="answer">{in_linea(l.risposta, gtfs)}</p>
