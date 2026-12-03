@@ -50,7 +50,7 @@ class Estrai(HTMLParser):
             self.dati["codici"].add(a["data-codice"])
         if tag == "a" and self._dove is None and a.get("href", "").endswith(".html") and self._in_places:
             self.dati["places"].add(a["href"].rsplit("/", 1)[-1])  # relativi (vecchie) o dalla radice (motore)
-        if tag == "ul" and cls == "places":
+        if tag == "ul" and cls in ("places", "cards"):  # archivio vecchio e archivio a card
             self._in_places = True
 
     def _inizia(self, dove):

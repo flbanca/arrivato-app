@@ -1,0 +1,195 @@
+# motore/archivio.py
+# L'archivio «Come arrivare» (ricerca, pillole, card), le pagine di categoria e di zona, l'indice di ricerca.
+import unicodedata
+from .elenchi import CATEGORIE, ZONE
+from .gtfs import Gtfs
+from .icone import ICONA_CATEGORIA, icona
+from .layout import BASE, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
+from .luogo import Luogo
+from .testo import testo_semplice
+
+# Testi del sito live: title, description, og e BreadcrumbList dell'archivio non cambiano.
+ARCHIVIO_TITOLO = "Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto – arrivaTO"
+ARCHIVIO_DESCRIZIONE = "Guide pratiche per arrivare con bus, tram e metro GTT nei luoghi più cercati di Torino: Allianz Stadium, Inalpi Arena, Museo Egizio, Villaggio di Natale, aeroporto di Caselle."
+ARCHIVIO_OG_ALT = "Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto: guida di arrivaTO con linee e tempi."
+ARCHIVIO_H1 = "Come arrivare con i mezzi a Torino"
+ARCHIVIO_LEDE = "Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino."
+OG_INDICE = f"{BASE}come-arrivare/og-index.jpg"
+
+# Scritti a mano: articoli e preposizioni cambiano da categoria a categoria.
+TITOLI_CATEGORIA = {
+    "stadi-e-arene": "Come arrivare a stadi e arene di Torino con i mezzi – arrivaTO",
+    "musei": "Come arrivare ai musei di Torino con i mezzi – arrivaTO",
+    "stazioni-e-aeroporto": "Come arrivare a stazioni e aeroporto di Torino con i mezzi – arrivaTO",
+    "piazze-e-mercati": "Come arrivare a piazze e mercati di Torino con i mezzi – arrivaTO",
+    "teatri-e-concerti": "Come arrivare a teatri e concerti di Torino con i mezzi – arrivaTO",
+    "parchi": "Come arrivare ai parchi di Torino con i mezzi – arrivaTO",
+    "universita-e-ospedali": "Come arrivare a università e ospedali di Torino con i mezzi – arrivaTO",
+}
+TITOLI_ZONA = {
+    "centro": "Come arrivare con i mezzi in zona Centro e Crocetta, Torino – arrivaTO",
+    "san-salvario": "Come arrivare con i mezzi in zona San Salvario, Cavoretto e Borgo Po, Torino – arrivaTO",
+    "santa-rita": "Come arrivare con i mezzi in zona Santa Rita e Mirafiori Nord, Torino – arrivaTO",
+    "mirafiori-sud": "Come arrivare con i mezzi in zona Mirafiori Sud, Torino – arrivaTO",
+    "nord-ovest": "Come arrivare con i mezzi in zona Vallette, Madonna di Campagna e Borgo Vittoria, Torino – arrivaTO",
+    "nord-est": "Come arrivare con i mezzi in zona Barriera di Milano, Regio Parco e Barca, Torino – arrivaTO",
+    "ovest": "Come arrivare con i mezzi in zona San Paolo, Cenisia, Pozzo Strada e Parella, Torino – arrivaTO",
+    "nizza-lingotto": "Come arrivare con i mezzi in zona Nizza Millefonti, Lingotto e Filadelfia, Torino – arrivaTO",
+    "fuori-torino": "Come arrivare fuori Torino con i mezzi GTT – arrivaTO",
+}
+FINE_TITOLO = " – arrivaTO"
+
+
+def _ordinati(luoghi: list[Luogo]) -> list[Luogo]:
+    return sorted(luoghi, key=lambda x: x.slug)
+
+
+def categorie_usate(luoghi: list[Luogo]) -> list[str]:
+    usate = {l.categoria for l in luoghi}
+    return [c for c in CATEGORIE if c in usate]
+
+
+def zone_usate(luoghi: list[Luogo]) -> list[str]:
+    usate = {l.zona for l in luoghi}
+    return [z for z in ZONE if z in usate]
+
+
+def linee_luogo(l: Luogo, gtfs: Gtfs) -> list[str]:
+    """Le linee dei riquadri, poi quelle delle fermate mostrate (con il filtro della scheda), senza doppioni."""
+    linee = list(l.riquadri.linee)
+    for fv in l.fermate:
+        for linea in gtfs.fermata(fv.codice).linee:
+            if (fv.linee is None or linea in fv.linee) and linea not in linee:
+                linee.append(linea)
+    return linee
+
+
+def _una_riga(testo: str, gtfs: Gtfs) -> str:
+    return " ".join(testo_semplice(testo, gtfs).split())
+
+
+def _senza_accenti(testo: str) -> str:
+    # Come cerca.js: minuscole, NFD, via i segni diacritici.
+    return "".join(c for c in unicodedata.normalize("NFD", testo.lower()) if not unicodedata.combining(c))
+
+
+def _testo_cerca(l: Luogo, gtfs: Gtfs) -> str:
+    parti = [l.nome, CATEGORIE[l.categoria], ZONE[l.zona], " ".join(linee_luogo(l, gtfs)), _una_riga(l.risposta, gtfs)]
+    if l.in_questi_giorni:  # eventi del momento (concerti, mercatini): senza le righe d'immagine
+        righe = [r for r in l.in_questi_giorni.splitlines() if not r.lstrip().startswith("![")]
+        parti.append(_una_riga("\n".join(righe), gtfs))
+    return _senza_accenti(" ".join(parti))
+
+
+def indice_ricerca(luoghi: list[Luogo], gtfs: Gtfs) -> list[dict]:
+    return [{"slug": l.slug, "nome": l.nome, "url": f"/come-arrivare/{l.slug}.html",
+             "categoria": l.categoria, "categoria_nome": CATEGORIE[l.categoria],
+             "zona": l.zona, "zona_nome": ZONE[l.zona],
+             "linee": linee_luogo(l, gtfs), "risposta": _una_riga(l.risposta, gtfs)}
+            for l in _ordinati(luoghi)]
+
+
+def _card(l: Luogo, gtfs: Gtfs) -> str:
+    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in l.riquadri.linee)
+    return (f'        <li class="card-luogo" data-categoria="{e(l.categoria)}" data-zona="{e(l.zona)}" data-cerca="{e(_testo_cerca(l, gtfs))}">\n'
+            f'          <span class="card-ic">{icona(ICONA_CATEGORIA[l.categoria])}</span>\n'
+            f'          <div class="card-body">\n'
+            f'            <h2><a href="/come-arrivare/{e(l.slug)}.html">{e(l.h1)}</a></h2>\n'
+            f'            <p class="card-tag">{e(CATEGORIE[l.categoria])} · {e(ZONE[l.zona])}</p>\n'
+            f'            <p class="card-lines"><span class="sr">Linee: </span>{chip}</p>\n'
+            f'            <p class="card-text">{e(_una_riga(l.risposta, gtfs))}</p>\n'
+            f'          </div>\n'
+            f'        </li>')
+
+
+def _cards(luoghi: list[Luogo], gtfs: Gtfs) -> str:
+    return '      <ul class="cards">\n' + "\n".join(_card(l, gtfs) for l in _ordinati(luoghi)) + "\n      </ul>"
+
+
+def _pillola(href: str, testo: str, corrente: bool, categoria: str | None = None, ic: str = "") -> str:
+    dato = f' data-categoria="{e(categoria)}"' if categoria is not None else ""
+    attuale = ' aria-current="page"' if corrente else ""
+    return f'<a class="pill" href="{e(href)}"{dato}{attuale}>{ic}{e(testo)}</a>'
+
+
+def _pillole_categorie(luoghi: list[Luogo], attiva: str | None, filtro: bool) -> str:
+    """filtro=True solo nell'archivio: data-categoria fa filtrare cerca.js senza ricaricare."""
+    voci = [_pillola("/come-arrivare/", "Tutto", attiva is None, "" if filtro else None)]
+    voci += [_pillola(f"/come-arrivare/{c}/", CATEGORIE[c], c == attiva, c if filtro else None, icona(ICONA_CATEGORIA[c]))
+             for c in categorie_usate(luoghi)]
+    return '      <nav class="filters" aria-label="Categorie">\n        ' + "\n        ".join(voci) + "\n      </nav>"
+
+
+def _pillole_zone(luoghi: list[Luogo], attiva: str | None) -> str:
+    voci = [_pillola("/come-arrivare/", "Tutto", False)]
+    voci += [_pillola(f"/come-arrivare/zona/{z}/", ZONE[z], z == attiva, ic=icona("location_on")) for z in zone_usate(luoghi)]
+    return '      <nav class="filters" aria-label="Zone">\n        ' + "\n        ".join(voci) + "\n      </nav>"
+
+
+def _per_zona(luoghi: list[Luogo]) -> str:
+    voci = "\n".join(f'          <li><a href="/come-arrivare/zona/{z}/">{icona("location_on")}{e(ZONE[z])}</a></li>'
+                     for z in zone_usate(luoghi))
+    return f'      <section class="per-zona" aria-labelledby="per-zona">\n        <h2 id="per-zona">Per zona</h2>\n        <ul class="zone-links">\n{voci}\n        </ul>\n      </section>'
+
+
+def _pagina(testa: str, hero: str, sotto_hero: str, luoghi: list[Luogo], gtfs: Gtfs, fondo: str = "", script: str = "") -> str:
+    corpo = f'''<body>
+{testata("guide")}
+  <div class="wrap wide guide archivio">
+    <main class="guide-main">
+      <div class="hero-archivio">
+{hero}
+      </div>
+{sotto_hero}
+{_cards(luoghi, gtfs)}
+{fondo}{con_arrivato(None)}
+    </main>
+{piede()}
+  </div>
+{script}</body>
+</html>
+'''
+    return testa + "\n" + corpo
+
+
+def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs) -> str:
+    url = f"{BASE}come-arrivare/"
+    # BreadcrumbList come sul sito live (anche l'ultima voce ha «item»).
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "arrivaTO", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": "Come arrivare", "item": url}]}
+    hero = f'''        <h1>{e(ARCHIVIO_H1)}</h1>
+        <p class="lede">{e(ARCHIVIO_LEDE)}</p>'''
+    sotto = f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
+        <label for="q">Cerca un posto, un evento o una linea</label>
+        <div class="search-field">{icona("search")}<input id="q" name="q" type="search" autocomplete="off" spellcheck="false"><button type="submit">Cerca</button></div>
+      </form>
+{_pillole_categorie(luoghi, None, filtro=True)}
+      <p class="count" aria-live="polite"></p>'''
+    testa = head(ARCHIVIO_TITOLO, ARCHIVIO_DESCRIZIONE, "come-arrivare/", OG_INDICE, ARCHIVIO_OG_ALT, [jsonld(ld)])
+    return _pagina(testa, hero, sotto, luoghi, gtfs, _per_zona(luoghi) + "\n",
+                   '  <script src="/come-arrivare/cerca.js" defer></script>\n')
+
+
+def _pagina_gruppo(titolo: str, nome: str, percorso: str, scelti: list[Luogo], navigazione: str, gtfs: Gtfs) -> str:
+    h1 = titolo.removesuffix(FINE_TITOLO)
+    descrizione = "Linee, fermate e tempi per arrivare con bus, tram e metro GTT a: " + ", ".join(l.nome for l in _ordinati(scelti)) + "."
+    voci = [("Come arrivare", "/come-arrivare/"), (nome, "/" + percorso)]
+    testa = head(titolo, descrizione, percorso, OG_INDICE, f"{h1}: guida di arrivaTO con linee e tempi.",
+                 [jsonld(briciole_jsonld(voci))], og_type="website")
+    hero = f'''        {briciole([("Come arrivare", "/come-arrivare/"), (nome, None)])}
+        <h1>{e(h1)}</h1>'''
+    quante = "1 guida" if len(scelti) == 1 else f"{len(scelti)} guide"
+    return _pagina(testa, hero, f'{navigazione}\n      <p class="count">{quante}</p>', scelti, gtfs)
+
+
+def pagina_categoria(categoria: str, luoghi: list[Luogo], gtfs: Gtfs) -> str:
+    scelti = [l for l in luoghi if l.categoria == categoria]
+    return _pagina_gruppo(TITOLI_CATEGORIA[categoria], CATEGORIE[categoria], f"come-arrivare/{categoria}/", scelti,
+                          _pillole_categorie(luoghi, categoria, filtro=False), gtfs)
+
+
+def pagina_zona(zona: str, luoghi: list[Luogo], gtfs: Gtfs) -> str:
+    scelti = [l for l in luoghi if l.zona == zona]
+    return _pagina_gruppo(TITOLI_ZONA[zona], ZONE[zona], f"come-arrivare/zona/{zona}/", scelti,
+                          _pillole_zone(luoghi, zona), gtfs)

@@ -8,7 +8,8 @@ from .feed import build_feed, dumps, raccogli_tips, validate_feed
 from .gtfs import Gtfs
 from .indici import aggiorna_llms, sitemap
 from .luogo import Luogo, carica_luogo
-from .pagine import pagina_archivio, pagina_luogo
+from .archivio import pagina_archivio
+from .pagine import pagina_luogo
 
 ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", ".htmlvalidate.json", ".gitignore"}
 

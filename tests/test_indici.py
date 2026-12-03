@@ -3,7 +3,7 @@ from datetime import date
 from motore.errori import SchedaError
 from motore.gtfs import Gtfs
 from motore.indici import sitemap, aggiorna_llms
-from motore.pagine import pagina_archivio
+from motore.archivio import pagina_archivio
 from tests.test_pagine import L, G
 
 class Indici(unittest.TestCase):
