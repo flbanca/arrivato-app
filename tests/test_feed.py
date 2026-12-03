@@ -210,3 +210,102 @@ class FeedValidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConsigliDaEventi(unittest.TestCase):
+    def evento(self, **s):
+        from motore.evento import carica_evento
+        from tests.test_evento import scheda, LUOGHI
+        from tests.test_pagine import G
+        self.G = G
+        ev = carica_evento(scheda(**s), "concerto-di-prova-2026.md", G, LUOGHI)
+        return ev
+
+    def tip(self, ev, avvisi=None, **kw):
+        return b.tip_da_evento(ev, [] if avvisi is None else avvisi, gtfs=self.G, **kw)
+
+    def test_default_evento_confermato(self):
+        ev = self.evento()
+        t = self.tip(ev)
+        self.assertEqual(t["id"], "concerto-di-prova-2026")
+        self.assertEqual(t["priority"], 60)
+        self.assertEqual(t["title"], "Come arrivare a Concerto di prova")
+        self.assertEqual(t["body"], "Martedì 15 dicembre a Allianz Stadium: linee e fermate nella guida.")
+        self.assertEqual(t["ctaLabel"], "Apri la guida")
+        self.assertEqual(t["url"], "https://arrivato.flbanca.it/eventi/concerto-di-prova-2026.html")
+        self.assertEqual(t["startAt"], "2026-12-12T00:00:00+01:00")
+        self.assertEqual(t["endAt"], "2026-12-15T23:30:00+01:00")
+        self.assertEqual(t["placements"], ["home", "stop", "nearby"])
+        self.assertEqual(t["match"], {"stopCodes": ["2442"], "lineIds": ["72", "72/", "VE1"]})
+        b.validate_feed(b.build_feed([t], datetime(2026, 12, 3, tzinfo=b.ROME)))
+
+    def test_date_multi_giorno(self):
+        ev = self.evento(inizio="2026-12-05", fine="2027-01-06")
+        self.assertTrue(self.tip(ev)["body"].startswith("Dal 5 dicembre al 6 gennaio a Allianz"))
+
+    def test_anticipato_senza_consiglio_nessun_tip(self):
+        self.assertIsNone(self.tip(self.evento(stato='"anticipato dalla stampa"')))
+
+    def test_anticipato_con_attivo_true(self):
+        ev = self.evento(stato='"anticipato dalla stampa"', consiglio="{ attivo = true }")
+        self.assertIsNotNone(self.tip(ev))
+
+    def test_attivo_false_su_confermato(self):
+        self.assertIsNone(self.tip(self.evento(consiglio="{ attivo = false }")))
+
+    def test_id_fissato(self):
+        self.assertEqual(self.tip(self.evento(consiglio='{ id = "concerto-x" }'))["id"], "concerto-x")
+
+    def test_inizio_tre_giorni_prima_scostamento_estate(self):
+        ev = self.evento(inizio="2026-07-01T21:00:00", fine="2026-07-01T23:00:00")
+        self.assertEqual(self.tip(ev)["startAt"], "2026-06-28T00:00:00+02:00")
+
+    def test_inizio_attraversa_cambio_ora(self):
+        ev = self.evento(inizio="2027-03-30T21:00:00", fine="2027-03-30T23:00:00")
+        self.assertEqual(self.tip(ev)["startAt"], "2027-03-27T00:00:00+01:00")
+
+    def test_linee_filtrate_dal_luogo(self):
+        from dataclasses import replace
+        from motore.luogo import FermataVicina
+        ev = self.evento()
+        ev = replace(ev, luogo=replace(ev.luogo, fermate=[FermataVicina("2442", None, ("VE1",))]))
+        self.assertEqual(self.tip(ev)["match"]["lineIds"], ["VE1"])
+
+    def test_linee_senza_doppioni_in_ordine_gtfs(self):
+        from dataclasses import replace
+        from motore.luogo import FermataVicina
+        ev = self.evento()
+        ev = replace(ev, luogo=replace(ev.luogo, fermate=[FermataVicina("1197", None, None), FermataVicina("2442", None, None)]))
+        self.assertEqual(self.tip(ev)["match"]["lineIds"], ["72", "72/", "VE1"])
+
+    def test_concluso_senza_tip(self):
+        ev = self.evento()
+        self.assertIsNone(self.tip(ev, adesso=datetime(2026, 12, 16, tzinfo=b.ROME)))
+        self.assertIsNotNone(self.tip(ev, adesso=datetime(2026, 12, 15, 22, tzinfo=b.ROME)))
+
+    def test_campo_sconosciuto_nomina_lo_slug(self):
+        with self.assertRaises(b.FeedError) as e:
+            self.tip(self.evento(consiglio='{ pippo = 1 }'))
+        self.assertIn("concerto-di-prova-2026", str(e.exception))
+
+    def test_testo_lungo_avvisa(self):
+        avvisi = []
+        ev = self.evento(nome='"Concerto con un nome molto molto molto lungo da superare il limite del titolo"')
+        self.tip(ev, avvisi)
+        self.assertTrue(any("titolo" in a for a in avvisi))
+
+    def test_override_di_campi(self):
+        t = self.tip(self.evento(consiglio='{ priorita = 70, titolo = "Ciao", testo = "Testo.", cta = "Vai", posizioni = ["home"] }'))
+        self.assertEqual((t["priority"], t["title"], t["body"], t["ctaLabel"], t["placements"]), (70, "Ciao", "Testo.", "Vai", ["home"]))
+
+    def test_id_doppio_luogo_evento(self):
+        ev = self.evento(consiglio='{ id = "villaggio-natale-2026" }')
+        with self.assertRaises(b.FeedError):
+            b.raccogli_tips([luogo(c=consiglio())], [], eventi=[ev], gtfs=self.G)
+
+    def test_raccogli_ordina_e_salta_conclusi(self):
+        ev = self.evento()
+        tips = b.raccogli_tips([luogo(c=consiglio())], [], eventi=[ev], gtfs=self.G)
+        self.assertEqual([t["id"] for t in tips], ["concerto-di-prova-2026", "villaggio-natale-2026"])
+        tips = b.raccogli_tips([], [], eventi=[ev], adesso=datetime(2027, 1, 1, tzinfo=b.ROME), gtfs=self.G)
+        self.assertEqual(tips, [])
