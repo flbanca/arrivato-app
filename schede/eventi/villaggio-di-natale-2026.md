@@ -19,12 +19,12 @@ attivo = true
 priorita = 50
 titolo = "Come arrivare al Villaggio di Natale"
 testo = "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67."
-inizio = 2026-12-05
+inizio = 2026-12-01
 fine = 2027-01-06
 posizioni = ["home", "stop", "nearby"]
 fermate = ["1294", "2069", "3418", "2529", "2531"]
 linee = ["11", "14", "29", "59", "59/", "63", "67"]
 +++
-Il Villaggio di Natale si tiene in piazza Solferino, come negli anni scorsi, con il mercatino, la casa di Babbo Natale e la pista di pattinaggio sul ghiaccio. Quest'anno si rinnova con «Le Grandi Storie del Natale» e comincia dalla fiaba dello Schiaccianoci.
+Il Villaggio di Natale si tiene in piazza Solferino con la pista di pattinaggio sul ghiaccio, il Mercatino di Natale, la casa di Babbo Natale e il borgo degli Elfi. L'edizione è dedicata al tema della meraviglia e comincia con la fiaba dello Schiaccianoci.
 
-> L'inaugurazione ufficiale è martedì 8 dicembre alle 16:45. Le date indicate dalla Città vanno dal 4 dicembre 2026 al 6 gennaio 2027: prima di andare controlla gli orari aggiornati.
+> Il Villaggio sarà inaugurato martedì 8 dicembre alle 16:45. Le date indicate dalla Città vanno dal 4 dicembre 2026 al 6 gennaio 2027: prima di andare controlla gli orari aggiornati.
