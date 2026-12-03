@@ -49,7 +49,7 @@ passi = [
 
 [[fermata]]
 codice = "1294"
-linee = ["11", "14", "29", "59", "63", "67"]
+linee = ["11", "14", "29", "59", "59/", "63", "67"]
 [[fermata]]
 codice = "2069"
 [[fermata]]
@@ -58,7 +58,7 @@ codice = "3418"
 codice = "2529"
 [[fermata]]
 codice = "2531"
-linee = ["59"]
+linee = ["59", "59/"]
 
 [[domanda]]
 d = "Come si arriva al Villaggio di Natale di piazza Solferino?"
