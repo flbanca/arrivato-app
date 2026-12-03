@@ -56,6 +56,14 @@ class Archivio(unittest.TestCase):
         self.assertLess(h.index('class="lede"'), h.index('class="settimana"'))
         self.assertLess(h.index('class="settimana"'), h.index('<form class="search"'))
 
+    def test_card_eventi_fuori_dalla_ricerca(self):
+        # cerca.js filtra li.card-luogo: le card degli eventi non devono esserlo.
+        h = pagina_archivio([L, M], G, TUTTI, PRIMA)
+        sezione = re.search(r'<section class="settimana".*?</section>', h, re.S).group(0)
+        self.assertIn('class="card-evento"', sezione)
+        self.assertNotIn("card-luogo", sezione)
+        self.assertEqual(h.count('<li class="card-luogo"'), 2)
+
     def test_settimana_vuota(self):
         tardi = datetime(2027, 2, 1, 9, 0, tzinfo=ZoneInfo("Europe/Rome"))
         h = pagina_archivio([L, M], G, TUTTI, tardi)

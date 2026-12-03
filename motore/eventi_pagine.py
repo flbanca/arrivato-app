@@ -132,7 +132,8 @@ def card_evento(ev: Evento, adesso: datetime, rientro: str = "        ") -> str:
     if ev.stato != "confermato" and stato_temporale(ev, adesso) != "concluso":
         note.append("Date da confermare")
     stato_html = f'{i}    <p class="card-stato">{e(" · ".join(note))}</p>\n' if note else ""
-    return (f'{i}<li class="card-luogo card-evento">\n'
+    # Niente card-luogo: cerca.js filtra solo i luoghi, gli eventi restano sempre visibili.
+    return (f'{i}<li class="card-evento">\n'
             f'{i}  {badge_data(ev)}\n'
             f'{i}  <div class="card-body">\n'
             f'{i}    <h3><a href="{url_evento(ev)}">{e(ev.nome)}</a></h3>\n'
@@ -167,6 +168,7 @@ def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str
     fondo = ""
     if passati:
         fondo = (f'      <details class="conclusi">\n        <summary>Eventi conclusi</summary>\n'
+                 f'        <h2 class="sr">Eventi conclusi</h2>\n'
                  f'{_lista(passati, adesso)}\n      </details>\n')
     corpo = f'''<body>
 {testata("guide")}

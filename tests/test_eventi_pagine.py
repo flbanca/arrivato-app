@@ -135,6 +135,8 @@ class Calendario(unittest.TestCase):
     def test_conclusi_nel_details(self):
         dettagli = re.search(r"<details class=\"conclusi\">(.*?)</details>", self.html, re.S).group(1)
         self.assertIn("<summary>Eventi conclusi</summary>", dettagli)
+        self.assertLess(dettagli.index('<h2 class="sr">Eventi conclusi</h2>'), dettagli.index("<h3>"))
+        self.assertNotIn("card-luogo", self.html)
         self.assertIn("/eventi/corteo-di-prova-2026.html", dettagli)
         self.assertNotIn("concerto-di-prova-2026", dettagli)
 
