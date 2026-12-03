@@ -80,4 +80,11 @@ r = "Il tram 10 e il bus 91 alle fermate Filadelfia e Sebastopoli, i bus 17 e 17
 [[domanda]]
 d = "Dove compro il biglietto del bus?"
 r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende biglietti."
+
+# Riquadri in cima alla guida: sintesi di quello che dice la scheda, niente di nuovo.
+[riquadri]
+linee = ["10"]
+fermata = "390"
+da_porta_susa = "circa 25 minuti"
+da_porta_nuova = "circa 25 minuti"
 +++

@@ -1,0 +1,32 @@
+# tests/test_layout.py
+import unittest
+from motore.layout import head, testata, piede, con_arrivato, briciole, briciole_jsonld
+
+class Layout(unittest.TestCase):
+    def test_head_percorsi_assoluti(self):
+        h = head("T – arrivaTO", "D", "come-arrivare/musei/", "https://arrivato.flbanca.it/come-arrivare/og-index.jpg", "Alt", [])
+        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/musei/">', h)
+        self.assertIn('href="/style.css"', h)
+        self.assertIn('href="/come-arrivare/come-arrivare.css"', h)
+        self.assertNotIn("../", h)
+
+    def test_testata_attiva(self):
+        self.assertIn('href="/come-arrivare/" aria-current="page"', testata("guide"))
+        self.assertNotIn("aria-current", testata(None))
+
+    def test_piede_regole(self):
+        p = piede()
+        self.assertIn("arrivaTO è un'app non ufficiale", p)
+        self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", p)
+        self.assertIn("Francesca La Banca", p)
+
+    def test_con_arrivato_linea(self):
+        self.assertIn("Quando passa il prossimo 72?", con_arrivato("72"))
+        self.assertIn("apps.apple.com", con_arrivato(None))
+
+    def test_briciole(self):
+        voci = [("Come arrivare", "/come-arrivare/"), ("Musei", None)]
+        self.assertIn('<nav class="crumbs" aria-label="Percorso">', briciole(voci))
+        j = briciole_jsonld(voci)
+        self.assertEqual(j["itemListElement"][0]["name"], "arrivaTO")
+        self.assertEqual(j["itemListElement"][2]["name"], "Musei")

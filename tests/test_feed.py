@@ -78,7 +78,7 @@ class Valid(unittest.TestCase):
         b.validate_feed(json.loads(b.dumps(feed)))
 
     def test_id_fissato_e_fermate_di_default(self):
-        l = replace(L, slug="villaggio-di-natale", fermate=[FermataVicina("1294", None)],
+        l = replace(L, slug="villaggio-di-natale", fermate=[FermataVicina("1294", None, None)],
                     consiglio={"id": "villaggio-natale-2026", "priorita": 50, "titolo": "Come arrivare al Villaggio di Natale",
                                "testo": "In piazza Solferino fermano i bus 11, 14, 29, 59, 63 e 67.",
                                "inizio": date(2026, 12, 5), "fine": date(2027, 1, 6),
@@ -175,13 +175,22 @@ class Errors(unittest.TestCase):
         self.err(titolo="Natale ✨")
 
     def test_default_stop_codes_are_validated(self):
-        l = replace(luogo(c=consiglio(fermate=None)), fermate=[FermataVicina("12a", None)])
+        l = replace(luogo(c=consiglio(fermate=None)), fermate=[FermataVicina("12a", None, None)])
         self.assertFeedError([l])
 
     def test_long_text_is_only_a_warning(self):
         avvisi = []
         b.raccogli_tips([luogo(c=consiglio(testo="x" * 130))], avvisi)
         self.assertEqual(len(avvisi), 1)
+
+
+class MessaggiItaliani(unittest.TestCase):
+    def test_manca_priorita_in_italiano(self):
+        luogo = replace(L, consiglio={"titolo": "t", "testo": "x", "inizio": date(2026, 12, 5),
+                                      "fine": date(2026, 12, 6), "posizioni": ["home"], "linee": ["72"]})
+        with self.assertRaises(b.FeedError) as e:
+            b.raccogli_tips([luogo], [])
+        self.assertIn("manca priorita", str(e.exception))
 
 
 class FeedValidation(unittest.TestCase):

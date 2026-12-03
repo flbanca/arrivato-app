@@ -63,4 +63,11 @@ r = "Sì. Martedì 2 dicembre 2026, per esempio, il bus dall'aeroporto per Torin
 [[domanda]]
 d = "arrivaTO calcola il percorso dall'aeroporto?"
 r = "Non ancora: oggi arrivaTO calcola i percorsi con bus, tram e metro GTT, e il collegamento con l'aeroporto è soprattutto treno e bus di altri gestori. Puoi però cercare la fermata Caselle (aerostazione), codice 14416, per i bus extraurbani GTT."
+
+# Riquadri in cima alla guida: sintesi di quello che dice la scheda, niente di nuovo.
+[riquadri]
+linee = ["3329", "3382", "3971"]
+fermata = "14416"
+da_porta_susa = "circa 30 minuti in bus, circa 40 in treno"
+da_porta_nuova = "circa 45 minuti in bus"
 +++

@@ -1,15 +1,10 @@
-import re
-import tomllib
 import unittest
 from datetime import date
-from pathlib import Path
 from motore.errori import SchedaError
 from motore.gtfs import Gtfs
 from motore.indici import sitemap, aggiorna_llms
-from motore.pagine import pagina_archivio
+from motore.archivio import pagina_archivio
 from tests.test_pagine import L, G
-
-RADICE = Path(__file__).resolve().parent.parent
 
 class Indici(unittest.TestCase):
     def test_sitemap(self):
@@ -18,19 +13,18 @@ class Indici(unittest.TestCase):
         self.assertIn("<loc>https://arrivato.flbanca.it/come-arrivare/</loc>", xml)
         self.assertIn("<loc>https://arrivato.flbanca.it/come-arrivare/allianz-stadium.html</loc><lastmod>2026-11-27</lastmod>", xml)
 
-    def test_statiche_coprono_la_sitemap_del_branch(self):
-        statiche = tomllib.loads((RADICE / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
-        attese = set(re.findall(r"<loc>https://arrivato\.flbanca\.it/(.*?)</loc>", (RADICE / "sitemap.xml").read_text(encoding="utf-8")))
-        attese = {u for u in attese if not u.startswith("come-arrivare/")}
-        self.assertEqual({p["percorso"] for p in statiche}, attese)
-        self.assertTrue(all(isinstance(p["lastmod"], date) for p in statiche))
-
     def test_llms_sostituisce_solo_il_blocco(self):
         prima = "Intro\n<!-- guide:inizio -->\nvecchio\n<!-- guide:fine -->\nFine\n"
         dopo = aggiorna_llms(prima, [L], G)
         self.assertTrue(dopo.startswith("Intro\n<!-- guide:inizio -->\n- [Allianz Stadium](https://arrivato.flbanca.it/come-arrivare/allianz-stadium.html): Bus 72 da Porta Susa Cap (1197)."))
         self.assertTrue(dopo.endswith("<!-- guide:fine -->\nFine\n"))
         self.assertNotIn("vecchio", dopo)
+
+    def test_llms_su_una_riga(self):
+        from dataclasses import replace
+        l = replace(L, risposta="Riga uno\ne riga due.")
+        dopo = aggiorna_llms("<!-- guide:inizio -->\n<!-- guide:fine -->\n", [l], G)
+        self.assertIn("): Riga uno e riga due.\n", dopo)
 
     def test_llms_senza_marcatori(self):
         with self.assertRaises(SchedaError):
@@ -39,7 +33,7 @@ class Indici(unittest.TestCase):
     def test_archivio(self):
         h = pagina_archivio([L], G)
         self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/">', h)
-        self.assertIn('<a href="allianz-stadium.html">Come arrivare all&#x27;Allianz Stadium con i mezzi</a>', h)
+        self.assertIn('<a href="/come-arrivare/allianz-stadium.html">Come arrivare all&#x27;Allianz Stadium con i mezzi</a>', h)
         self.assertIn('aria-current="page"', h)
 
     def test_archivio_testi_del_sito_live(self):

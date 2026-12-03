@@ -56,8 +56,10 @@ codice = "2442"
 codice = "2703"
 [[fermata]]
 codice = "2443"
+linee = ["72", "72/"]
 [[fermata]]
 codice = "2444"
+linee = ["72", "72/", "VE1"]
 [[fermata]]
 codice = "3376"
 nome = "Scirea (corso Grosseto)"
@@ -81,4 +83,11 @@ r = "No, la metro non arriva allo stadio. Da Porta Nuova o Porta Susa conviene i
 [[domanda]]
 d = "Dove compro il biglietto?"
 r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende biglietti."
+
+# Riquadri in cima alla guida: sintesi di quello che dice la scheda, niente di nuovo.
+[riquadri]
+linee = ["72", "72/"]
+fermata = "2441"
+da_porta_susa = "circa 40 minuti"
+da_porta_nuova = "45–50 minuti"
 +++

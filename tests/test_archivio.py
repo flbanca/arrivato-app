@@ -1,0 +1,85 @@
+import json
+import re
+import unittest
+from dataclasses import replace
+from motore.archivio import (TITOLI_CATEGORIA, TITOLI_ZONA, categorie_usate, indice_ricerca, pagina_archivio,
+                             pagina_categoria, pagina_zona, zone_usate)
+from motore.elenchi import CATEGORIE, ZONE
+from tests.test_pagine import L, G, jsonld
+
+M = replace(L, slug="museo-egizio", nome="Museo Egizio", h1="Come arrivare al Museo Egizio con i mezzi",
+            categoria="musei", zona="centro")
+
+class Archivio(unittest.TestCase):
+    def test_archivio(self):
+        h = pagina_archivio([L, M], G)
+        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/">', h)
+        self.assertIn('<label for="q">', h)
+        self.assertIn('href="/come-arrivare/musei/"', h)
+        self.assertIn('data-categoria="stadi-e-arene"', h)
+        self.assertIn('aria-live="polite"', h)
+        self.assertIn('<script src="/come-arrivare/cerca.js" defer></script>', h)
+
+    def test_archivio_form_nascosto_e_tutto_corrente(self):
+        h = pagina_archivio([L, M], G)
+        self.assertRegex(h, r'<form class="search"[^>]* hidden>')
+        self.assertIn('<a class="pill" href="/come-arrivare/" data-categoria="" aria-current="page">', h)
+        self.assertIn('href="/come-arrivare/zona/centro/"', h)
+
+    def test_card_cerca_senza_accenti(self):
+        h = pagina_archivio([replace(L, nome="Città Università")], G)
+        cerca = re.search(r'data-cerca="([^"]*)"', h).group(1)
+        self.assertIn("citta universita", cerca)
+        self.assertIn("72", cerca)
+        self.assertEqual(cerca, cerca.lower())
+
+    def test_card_data_linee_per_cifre_intere(self):
+        h = pagina_archivio([L], G)
+        linee = re.search(r'data-linee="([^"]*)"', h).group(1)
+        self.assertIn("72", linee.split())
+        self.assertEqual(linee, linee.lower())
+
+    def test_categoria(self):
+        h = pagina_categoria("musei", [L, M], G)
+        self.assertIn('href="https://arrivato.flbanca.it/come-arrivare/musei/"', h)
+        self.assertIn("museo-egizio.html", h)
+        self.assertNotIn("allianz-stadium.html", h)
+        self.assertIn("<title>Come arrivare ai musei di Torino con i mezzi – arrivaTO</title>", h)
+        self.assertIn("<h1>Come arrivare ai musei di Torino con i mezzi</h1>", h)
+        self.assertIn('content="Linee, fermate e tempi per arrivare con bus, tram e metro GTT a: Museo Egizio."', h)
+        self.assertIn("og-index.jpg", h)
+        voci = jsonld(h, "BreadcrumbList")["itemListElement"]
+        self.assertEqual([v["name"] for v in voci], ["arrivaTO", "Come arrivare", "Musei"])
+        self.assertEqual(voci[2]["item"], "https://arrivato.flbanca.it/come-arrivare/musei/")
+        self.assertNotIn("cerca.js", h)
+
+    def test_zona(self):
+        h = pagina_zona("centro", [L, M], G)
+        self.assertIn('https://arrivato.flbanca.it/come-arrivare/zona/centro/', h)
+        self.assertIn("museo-egizio.html", h)
+        self.assertNotIn("allianz-stadium.html", h)
+        self.assertIn("<title>Come arrivare con i mezzi in zona Centro e Crocetta, Torino – arrivaTO</title>", h)
+
+    def test_titoli_per_ogni_chiave(self):
+        self.assertEqual(set(TITOLI_CATEGORIA), set(CATEGORIE))
+        self.assertEqual(set(TITOLI_ZONA), set(ZONE))
+        for t in [*TITOLI_CATEGORIA.values(), *TITOLI_ZONA.values()]:
+            self.assertTrue(t.startswith("Come arrivare ") and t.endswith(" – arrivaTO"), t)
+        self.assertEqual(TITOLI_ZONA["fuori-torino"], "Come arrivare fuori Torino con i mezzi GTT – arrivaTO")
+
+    def test_usate(self):
+        self.assertEqual(categorie_usate([L, M]), ["stadi-e-arene", "musei"])
+        self.assertEqual(zone_usate([L, M]), ["centro", "nord-ovest"])
+
+    def test_indice(self):
+        i = indice_ricerca([L, M], G)
+        self.assertEqual([x["slug"] for x in i], ["allianz-stadium", "museo-egizio"])
+        self.assertIn("72", i[0]["linee"])
+        self.assertIn("VE1", i[0]["linee"])
+        self.assertEqual(i[0]["url"], "/come-arrivare/allianz-stadium.html")
+        self.assertEqual(i[0]["categoria_nome"], "Stadi e arene")
+        self.assertEqual(i[0]["risposta"], "Bus 72 da Porta Susa Cap (1197).")
+        json.dumps(i)
+
+if __name__ == "__main__":
+    unittest.main()

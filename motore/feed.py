@@ -225,6 +225,11 @@ def dumps(feed: dict) -> str:
 KNOWN = {"id", "attivo", "priorita", "titolo", "testo", "cta", "inizio", "fine", "posizioni", "fermate", "linee", "icona"}
 
 
+NOMI_ITALIANI = {"consiglio_priority": "priorita", "consiglio_title": "titolo", "consiglio_body": "testo",
+                 "consiglio_start": "inizio", "consiglio_end": "fine", "consiglio_placements": "posizioni",
+                 "consiglio_line_ids": "linee", "consiglio_stop_codes": "fermate", "consiglio_cta": "cta"}
+
+
 def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
     c = l.consiglio
     if c is None:
@@ -248,7 +253,7 @@ def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
     }
     for k, v in meta.items():
         if v is None and k != "consiglio_icon":
-            raise FeedError(f"{l.slug}: nel [consiglio] manca {k.removeprefix('consiglio_')}")
+            raise FeedError(f"{l.slug}: nel [consiglio] manca {NOMI_ITALIANI.get(k, k)}")
     try:
         return tip_from_meta(meta, f"{BASE}come-arrivare/{l.slug}.html", avvisi)
     except FeedError as e:

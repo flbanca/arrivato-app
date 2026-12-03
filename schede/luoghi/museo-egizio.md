@@ -44,12 +44,16 @@ nome = "Roma (a 60 m)"
 codice = "247"
 [[fermata]]
 codice = "1642"
+linee = ["11", "15", "55", "58", "92"]
 [[fermata]]
 codice = "246"
+linee = ["4", "11", "15", "55", "92"]
 [[fermata]]
 codice = "471"
+linee = ["15", "55"]
 [[fermata]]
 codice = "472"
+linee = ["15", "55", "STAR 2"]
 
 [[domanda]]
 d = "Come si arriva al Museo Egizio da Porta Nuova?"
@@ -70,4 +74,11 @@ r = "Non direttamente. La fermata metro più vicina è Porta Nuova, da cui il mu
 [[domanda]]
 d = "Dove compro il biglietto del bus?"
 r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende biglietti."
+
+# Riquadri in cima alla guida: sintesi di quello che dice la scheda, niente di nuovo.
+[riquadri]
+linee = ["STAR 1", "STAR 2", "4"]
+fermata = "4058"
+da_porta_susa = "circa 15 minuti"
+da_porta_nuova = "10 minuti a piedi"
 +++

@@ -60,14 +60,21 @@ jobs:
       - name: HTML valido (regole di accessibilità comprese)
         if: steps.ora.outputs.salta != 'true'
         run: |
-          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html
+          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html
 
       - name: Link interni e ancore
         if: steps.ora.outputs.salta != 'true'
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --include-fragments --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html
+          args: --offline --include-fragments --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html
           fail: true
+
+      - name: Link esterni (solo rapporto)
+        if: steps.ora.outputs.salta != 'true' && github.event_name == 'pull_request'
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-retries 2 --timeout 20 --exclude-mail _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html
+          fail: false
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.ora.outputs.salta != 'true' && github.event_name != 'pull_request'
