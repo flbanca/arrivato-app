@@ -33,7 +33,7 @@ class Indici(unittest.TestCase):
     def test_archivio(self):
         h = pagina_archivio([L], G)
         self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/">', h)
-        self.assertIn('<a href="allianz-stadium.html">Come arrivare all&#x27;Allianz Stadium con i mezzi</a>', h)
+        self.assertIn('<a href="/come-arrivare/allianz-stadium.html">Come arrivare all&#x27;Allianz Stadium con i mezzi</a>', h)
         self.assertIn('aria-current="page"', h)
 
     def test_archivio_testi_del_sito_live(self):

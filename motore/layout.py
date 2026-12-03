@@ -1,0 +1,84 @@
+# motore/layout.py
+# Parti comuni a tutte le pagine: percorsi sempre assoluti dalla radice del sito.
+import html
+import json
+
+BASE = "https://arrivato.flbanca.it/"
+MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
+        "settembre", "ottobre", "novembre", "dicembre"]
+APP_STORE = "https://apps.apple.com/it/app/arrivato/id6833643923"
+
+def e(s: str) -> str:
+    return html.escape(s, quote=True)
+
+def data_lunga(d) -> str:
+    return f"{d.day} {MESI[d.month - 1]} {d.year}"
+
+def jsonld(obj: dict) -> str:
+    return '  <script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=2).replace("</", "<\\/") + "\n  </script>"
+
+def head(titolo, descrizione, percorso, og_image_url, og_alt, extra, og_type="article"):
+    url = BASE + percorso
+    righe = ["<!doctype html>", '<html lang="it">', "<head>",
+             '  <meta charset="utf-8">', '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+             f"  <title>{html.escape(titolo, quote=False)}</title>",
+             f'  <meta name="description" content="{e(descrizione)}">', f'  <link rel="canonical" href="{url}">',
+             f'  <meta property="og:type" content="{og_type}">', '  <meta property="og:locale" content="it_IT">',
+             '  <meta property="og:site_name" content="arrivaTO">', f'  <meta property="og:url" content="{url}">',
+             f'  <meta property="og:title" content="{e(titolo)}">', f'  <meta property="og:description" content="{e(descrizione)}">',
+             f'  <meta property="og:image" content="{og_image_url}">', '  <meta property="og:image:width" content="1200">',
+             '  <meta property="og:image:height" content="630">', f'  <meta property="og:image:alt" content="{e(og_alt)}">',
+             '  <meta name="twitter:card" content="summary_large_image">',
+             '  <link rel="icon" href="/icon.png" type="image/png">', '  <link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+             '  <meta name="apple-itunes-app" content="app-id=6833643923">',
+             '  <link rel="stylesheet" href="/style.css">', '  <link rel="stylesheet" href="/come-arrivare/come-arrivare.css">',
+             *extra, "</head>"]
+    return "\n".join(righe)
+
+def testata(attiva):
+    corrente = ' aria-current="page"' if attiva == "guide" else ""
+    return f'''  <header class="sitebar">
+    <div class="sitebar-in">
+      <a class="logo" href="/"><img src="/icon.png" width="34" height="34" alt=""><span>arrivaTO</span></a>
+      <nav aria-label="Sezioni">
+        <a class="keep" href="/come-arrivare/"{corrente}>Come arrivare</a>
+        <a href="/supporto.html">Assistenza</a>
+        <a class="cta-sm" href="/index.html#scarica">Provala gratis</a>
+      </nav>
+    </div>
+  </header>'''
+
+def piede() -> str:
+    return '''    <footer>
+      <p class="unofficial">arrivaTO è un'app non ufficiale, non affiliata né approvata da GTT S.p.A. o 5T S.r.l.</p>
+      <p>Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
+      <p>© 2026 Francesca La Banca · <a href="/">Home</a> · <a href="/come-arrivare/">Come arrivare</a> · <a href="/privacy.html">Privacy</a> · <a href="/accessibilita.html">Accessibilità</a></p>
+    </footer>'''
+
+def con_arrivato(linea: str | None = None) -> str:
+    titolo = f"Quando passa il prossimo {e(linea)}?" if linea else "Con arrivaTO"
+    return f'''      <section class="card">
+        <h2 style="margin-top:0">{titolo}</h2>
+        <p>arrivaTO è un'app gratuita, senza pubblicità e senza account: mostra quando passano bus, tram e metro GTT alla fermata, calcola il percorso e ti avvisa quando scendere.</p>
+        <div class="cta">
+          <a class="button" href="{APP_STORE}">Scarica per iPhone</a>
+          <a class="button secondary" href="/android.html">Android</a>
+        </div>
+      </section>'''
+
+def briciole(voci: list[tuple[str, str | None]]) -> str:
+    parti = []
+    for i, (nome, href) in enumerate(voci):
+        if href and i < len(voci) - 1:
+            parti.append(f'<a href="{e(href)}">{e(nome)}</a>')
+        else:
+            parti.append(f'<span aria-current="page">{e(nome)}</span>')
+    return '<nav class="crumbs" aria-label="Percorso">' + " › ".join(parti) + "</nav>"
+
+def briciole_jsonld(voci: list[tuple[str, str | None]]) -> dict:
+    tutte = [("arrivaTO", BASE)]
+    for nome, href in voci:
+        tutte.append((nome, BASE + href.lstrip("/") if href else None))
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": nome, **({"item": item} if item else {})}
+        for i, (nome, item) in enumerate(tutte, 1)]}
