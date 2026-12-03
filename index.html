@@ -7,7 +7,7 @@
   <title>Orari bus, tram e metro GTT a Torino in tempo reale – arrivaTO</title>
   <meta name="google-site-verification" content="wTocqhwPPBxmKH1F_FrrPOw2DjTgdGr-nBT27uzmqu0" />
   <link rel="canonical" href="https://arrivato.flbanca.it/" />
-    <meta name="theme-color" content="#f7f9fc" />
+    <meta name="theme-color" content="#edf2fb" />
   <meta name="google-site-verification" content="3siiFYBxmafex79b7jJfbW2GZAXxfQj3Vlw9laMdJjg" />
   <script type="application/ld+json">
     {
@@ -208,8 +208,12 @@
       font-family: var(--font);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
-      background: linear-gradient(180deg, #f7f9fc 0%, #e8eef6 100%);
-      background-color: #f7f9fc;
+      /* Atmosfera glass come nell'app: soft radial + gradient, non flat. */
+      background:
+        radial-gradient(1100px 600px at 10% -10%, #f8faff 0%, transparent 55%),
+        radial-gradient(900px 520px at 100% 0%, #cddcf5 0%, transparent 55%),
+        linear-gradient(180deg, #edf2fb 0%, #d4e0f1 45%, #e6edf8 100%);
+      background-color: #edf2fb;
       min-height: 100vh;
       overflow-x: hidden;
     }
@@ -221,10 +225,10 @@
     /* ---------- Nav ---------- */
     .nav {
       position: sticky; top: 0; z-index: 50;
-      backdrop-filter: saturate(1.4) blur(18px);
-      -webkit-backdrop-filter: saturate(1.4) blur(18px);
-      background: rgba(247, 249, 252, 0.78);
-      border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+      backdrop-filter: saturate(1.6) blur(18px);
+      -webkit-backdrop-filter: saturate(1.6) blur(18px);
+      background: rgba(237, 242, 251, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
     }
     .nav .wrap { display: flex; align-items: center; gap: 16px; height: 68px; }
     .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }

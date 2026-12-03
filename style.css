@@ -12,8 +12,8 @@
   --ink-mute: rgba(16, 24, 40, 0.55);
   --accent: #1a6cff;
   --accent-deep: #0f4fd0;
-  --bg-top: #f7f9fc;
-  --bg-bottom: #e8eef6;
+  --bg-top: #e9eef8;
+  --bg-bottom: #c8d6ea;
   --card: rgba(255, 255, 255, 0.78);
   --card-border: rgba(255, 255, 255, 0.92);
   --rule: rgba(16, 24, 40, 0.08);
@@ -37,7 +37,11 @@ body {
   font-size: 17px;
   line-height: 1.6;
   color: var(--ink);
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  /* Atmosfera glass come nell'app. */
+  background:
+    radial-gradient(900px 480px at 8% -5%, #f7f9ff 0%, transparent 55%),
+    radial-gradient(760px 420px at 100% 0%, #c9daf4 0%, transparent 52%),
+    linear-gradient(180deg, #e9eef8 0%, #c8d6ea 100%);
   background-color: var(--bg-top);
 }
 
@@ -141,10 +145,10 @@ footer a { color: var(--ink-mute); }
 /* Same header bar and width as the home page. */
 .sitebar {
   position: sticky; top: 0; z-index: 50;
-  -webkit-backdrop-filter: saturate(1.4) blur(18px);
-  backdrop-filter: saturate(1.4) blur(18px);
-  background: rgba(247, 249, 252, 0.78);
-  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+  background: rgba(237, 242, 251, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
 }
 .sitebar-in { width: min(100% - 40px, 1120px); margin: 0 auto; display: flex; align-items: center; gap: 16px; height: 68px; }
 .sitebar .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
