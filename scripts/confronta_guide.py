@@ -91,9 +91,16 @@ def estrai(path: Path) -> dict:
     d["jsonld"] = sorted(d["jsonld"], key=lambda x: x["@type"])
     return d
 
+# Pagine vecchie che ora sono pagine ponte verso un evento: non si confrontano.
+PAGINE_PONTE = {"villaggio-di-natale.html"}
+# Guide sostituite da un'altra (nell'archivio il link cambia).
+SOSTITUITE = {"villaggio-di-natale.html": "piazza-solferino.html"}
+
 def main(vecchie: str, nuove: str) -> int:
     differenze = 0
     for vecchia in sorted(Path(vecchie).glob("*.html")):
+        if vecchia.name in PAGINE_PONTE:
+            continue
         nuova = Path(nuove) / vecchia.name
         if not nuova.exists():
             print(f"MANCA {vecchia.name}")
@@ -104,6 +111,7 @@ def main(vecchie: str, nuove: str) -> int:
         # si confrontano solo i tipi che c'erano già.
         tipi = {x["@type"] for x in a["jsonld"]}
         b["jsonld"] = [x for x in b["jsonld"] if x["@type"] in tipi]
+        a["places"] = {SOSTITUITE.get(x, x) for x in a["places"]}
         for chiave in a:
             if a[chiave] != b[chiave]:
                 differenze += 1

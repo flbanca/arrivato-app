@@ -81,7 +81,7 @@ SCHEDA_EVENTO = """+++
 tipo = "evento"
 nome = "{nome}"
 categoria = "mercatini-e-feste"
-luogo = "villaggio-di-natale"
+luogo = "piazza-solferino"
 inizio = {inizio}
 fine = {fine}
 stato = "{stato}"
@@ -139,7 +139,10 @@ class ConEventi(unittest.TestCase):
     def test_senza_eventi_niente_cartella(self):
         with tempfile.TemporaryDirectory() as t:
             out = Path(t) / "out"
-            build(RADICE, out, ADESSO)
+            radice = self.repo(t, {})
+            shutil.rmtree(radice / "schede" / "eventi")
+            (radice / "dati" / "rimandi.toml").unlink()
+            build(radice, out, ADESSO)
             self.assertFalse((out / "eventi").exists())
 
     def test_edizione_precedente(self):

@@ -1,0 +1,6 @@
+# Pagine che non esistono più e rimandano a una pagina generata dal motore.
+# Per ogni voce: da = la vecchia pagina, a = la nuova (percorsi dalla radice del sito, senza / iniziale).
+
+[[rimando]]
+da = "come-arrivare/villaggio-di-natale.html"
+a = "eventi/villaggio-di-natale-2026.html"
