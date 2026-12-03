@@ -1,0 +1,94 @@
+name: Sito
+
+# Costruisce il sito con il motore (schede → pagine) e lo pubblica su GitHub Pages.
+# PR: test, controlli, build e verifiche, senza pubblicare. Main, ogni mattina, a mano: pubblica.
+# Non tocca social/ (la coda social è un altro processo, ma i suoi commit su main ripubblicano il sito).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # 03:00 UTC = 05 a Torino d'estate; 04:00 UTC = 05 d'inverno. Il primo passo lascia proseguire solo quello delle 05.
+    - cron: "0 3 * * *"
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sito-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build e controlli
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      salta: ${{ steps.ora.outputs.salta }}
+    steps:
+      - name: Solo alle 5 di Torino (per gli avvii programmati)
+        id: ora
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Rome date +%H)" != "05" ]; then
+            echo "salta=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ora.outputs.salta != 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.ora.outputs.salta != 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Test del motore
+        if: steps.ora.outputs.salta != 'true'
+        run: TZ=America/New_York python -m unittest discover -s tests -v
+
+      - name: Build del sito
+        if: steps.ora.outputs.salta != 'true'
+        run: python -m motore build --out _site
+
+      - uses: actions/setup-node@v4
+        if: steps.ora.outputs.salta != 'true'
+        with:
+          node-version: "22"
+
+      - name: HTML valido (regole di accessibilità comprese)
+        if: steps.ora.outputs.salta != 'true'
+        run: |
+          cp .htmlvalidate.json _site/
+          cd _site && npx -y html-validate@9.4.0 index.html privacy.html supporto.html accessibilita.html android.html come-arrivare/*.html
+
+      - name: Link interni e ancore
+        if: steps.ora.outputs.salta != 'true'
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --include-fragments --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html
+          fail: true
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.ora.outputs.salta != 'true' && github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    name: Pubblica
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.salta != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
