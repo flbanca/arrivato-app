@@ -11,11 +11,13 @@ from .testo import blocchi, in_linea
 OG_IMAGE = re.compile(r"^[a-z0-9-]+\.(jpg|png)$")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Campi di testo libero: passano anche da in_linea (segnaposto, link, grassetto).
-TESTI_LIBERI = ("nome", "titolo", "h1", "descrizione", "indirizzo", "risposta", "ritorno",
-                "titolo_fermate", "og_alt")
+TESTI_LIBERI = ("indirizzo", "risposta", "ritorno")
+# Etichette di testo semplice: finiscono nell'HTML con e() e nei metadati, quindi niente segnaposto.
+ETICHETTE_SEMPLICI = ("nome", "titolo", "h1", "descrizione", "titolo_fermate", "og_alt")
+VIETATI_IN_ETICHETTA = re.compile(r"[{}\[\]]|\*\*")
 # Campi-etichetta: testo non vuoto, ma niente segnaposto.
 ETICHETTE = ("categoria", "zona", "og_image")
-TESTI = TESTI_LIBERI + ETICHETTE
+TESTI = TESTI_LIBERI + ETICHETTE_SEMPLICI + ETICHETTE
 FACOLTATIVI = ("in_questi_giorni", "consiglio", "partenza", "fermata", "domanda", "corpo")
 NOTI = set(TESTI) | set(FACOLTATIVI) | {"tipo", "coordinate", "ultimo_controllo"}
 CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo"}
@@ -70,6 +72,12 @@ def _stringa(valore, file: str, campo: str) -> str:
         raise SchedaError("deve essere un testo", file, campo)
     return valore
 
+def _etichetta(valore, file: str, campo: str) -> str:
+    testo = _stringa(valore, file, campo)
+    if VIETATI_IN_ETICHETTA.search(testo):
+        raise SchedaError("qui va testo semplice: niente {linee}, {fermata:…}, **grassetto** o [link]", file, campo)
+    return testo
+
 def _verifica_testo(valore: str, gtfs: Gtfs, file: str, campo: str) -> None:
     try:
         in_linea(valore, gtfs)
@@ -115,6 +123,8 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
 
     for k in ETICHETTE:
         _stringa(c.get(k), file, k)
+    for k in ETICHETTE_SEMPLICI:
+        _etichetta(c.get(k), file, k)
     for k in TESTI_LIBERI:
         _testo(c.get(k), gtfs, file, k)
     if not OG_IMAGE.match(c["og_image"]):
@@ -146,8 +156,8 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
     for i, p in enumerate(_tabelle(c, "partenza", file), start=1):
         campo = f"partenza[{i}]"
         _chiavi(p, CHIAVI_PARTENZA, file, campo)
-        da = _testo(p.get("da"), gtfs, file, f"{campo}.da")
-        tempo = _testo(p.get("tempo"), gtfs, file, f"{campo}.tempo")
+        da = _etichetta(p.get("da"), file, f"{campo}.da")
+        tempo = _etichetta(p.get("tempo"), file, f"{campo}.tempo")
         passi = p.get("passi")
         if not isinstance(passi, list) or not passi:
             raise SchedaError("serve una lista con almeno un passo", file, f"{campo}.passi")

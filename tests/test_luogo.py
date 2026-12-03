@@ -32,6 +32,18 @@ class CaricaLuogo(unittest.TestCase):
         self.assertEqual(l.fermate[0].codice, "2441")
         self.assertIsNone(l.consiglio)
 
+    def test_etichetta_con_segnaposto_rifiutata(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(h1='"Allo stadio col {72}"'), "a.md", G)
+        self.assertEqual(e.exception.campo, "h1")
+        self.assertIn("testo semplice", str(e.exception))
+
+    def test_tempo_con_segnaposto_rifiutato(self):
+        testo = scheda().replace('tempo = "circa 40 minuti"', 'tempo = "circa 40 minuti col {72}"')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "partenza[1].tempo")
+
     def test_campo_mancante(self):
         with self.assertRaises(SchedaError) as e:
             carica_luogo(scheda(risposta=None), "a.md", G)

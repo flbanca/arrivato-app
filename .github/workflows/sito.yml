@@ -69,6 +69,13 @@ jobs:
           args: --offline --include-fragments --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html
           fail: true
 
+      - name: Link esterni (solo rapporto)
+        if: steps.ora.outputs.salta != 'true' && github.event_name == 'pull_request'
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-retries 2 --timeout 20 --exclude-mail _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html
+          fail: false
+
       - uses: actions/upload-pages-artifact@v3
         if: steps.ora.outputs.salta != 'true' && github.event_name != 'pull_request'
         with:

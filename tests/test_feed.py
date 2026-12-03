@@ -184,6 +184,15 @@ class Errors(unittest.TestCase):
         self.assertEqual(len(avvisi), 1)
 
 
+class MessaggiItaliani(unittest.TestCase):
+    def test_manca_priorita_in_italiano(self):
+        luogo = replace(L, consiglio={"titolo": "t", "testo": "x", "inizio": date(2026, 12, 5),
+                                      "fine": date(2026, 12, 6), "posizioni": ["home"], "linee": ["72"]})
+        with self.assertRaises(b.FeedError) as e:
+            b.raccogli_tips([luogo], [])
+        self.assertIn("manca priorita", str(e.exception))
+
+
 class FeedValidation(unittest.TestCase):
     def test_rejects_extra_fields(self):
         feed = b.build_feed(uno(), datetime(2026, 12, 3, tzinfo=b.ROME))
