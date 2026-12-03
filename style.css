@@ -158,8 +158,13 @@ footer a { color: var(--ink-mute); }
   box-shadow: 0 6px 16px rgba(26, 108, 255, 0.3);
 }
 .sitebar .cta-sm:hover { color: #fff; }
-@media (max-width: 720px) { .sitebar nav a:not(.cta-sm):not(.keep) { display: none; } }
-@media (max-width: 400px) { .sitebar nav { gap: 14px; } .sitebar .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* Mobile: solo logo + CTA. «Come arrivare» resta nel piede. */
+@media (max-width: 720px) {
+  .sitebar nav a:not(.cta-sm) { display: none; }
+  .sitebar nav { gap: 0; }
+  .sitebar-in { gap: 12px; }
+  .sitebar .cta-sm { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 .wrap.wide { max-width: 1152px; padding-top: 32px; }
 .wrap.wide .card { padding: 32px; }

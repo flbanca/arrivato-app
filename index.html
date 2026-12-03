@@ -239,8 +239,13 @@
       box-shadow: 0 6px 16px rgba(26, 108, 255, 0.3);
     }
     .nav .cta-sm:hover { color: #fff; }
-    @media (max-width: 720px) { .nav nav a:not(.cta-sm):not(.keep) { display: none; } }
-    @media (max-width: 400px) { .nav nav { gap: 14px; } .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+    /* Mobile: solo logo + CTA. «Come arrivare» resta nel piede. */
+    @media (max-width: 720px) {
+      .nav nav a:not(.cta-sm) { display: none; }
+      .nav nav { gap: 0; }
+      .nav .wrap { gap: 12px; }
+      .nav .cta-sm { display: inline-flex; align-items: center; min-height: 44px; }
+    }
 
     /* ---------- Buttons & chips ---------- */
     .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
