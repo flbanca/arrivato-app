@@ -122,6 +122,10 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     rimandi = carica_rimandi(radice)
     generate = {f"come-arrivare/{l.slug}.html" for l in luoghi} | {f"eventi/{ev.slug}.html" for ev in eventi}
     for r in rimandi:
+        for campo in ("da", "a"):
+            percorso = r[campo]
+            if percorso.startswith("/") or ".." in Path(percorso).parts or not percorso.endswith(".html"):
+                raise SchedaError(f"il rimando {campo} = {percorso!r} non è ammesso: serve un percorso relativo al sito, senza «..», che finisce con .html", "dati/rimandi.toml")
         if r["a"] not in generate:
             raise SchedaError(f"il rimando verso {r['a']} non porta a una pagina generata", "dati/rimandi.toml")
         if r["da"] in generate:
@@ -155,7 +159,11 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
             (uscita / "eventi" / f"{ev.slug}.html").write_text(pagina_evento(ev, gtfs, adesso, per_slug), encoding="utf-8")
         (uscita / "eventi" / "index.html").write_text(pagina_calendario(eventi, gtfs, adesso), encoding="utf-8")
     for r in rimandi:
-        ponte = uscita / r["da"]
+        ponte = (uscita / r["da"]).resolve()
+        if not ponte.is_relative_to(uscita):
+            raise SchedaError(f"il rimando da {r['da']} esce dal sito", "dati/rimandi.toml")
+        if ponte.exists():
+            raise SchedaError(f"il rimando da {r['da']} coprirebbe una pagina che esiste già", "dati/rimandi.toml")
         ponte.parent.mkdir(parents=True, exist_ok=True)
         ponte.write_text(pagina_ponte(r["a"]), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")

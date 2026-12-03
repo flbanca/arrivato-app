@@ -32,7 +32,8 @@ jobs:
       - name: Solo alle 5 e alle 6 di Torino (per gli avvii programmati)
         id: ora
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Rome date +%H)" != "05" ] && [ "$(TZ=Europe/Rome date +%H)" != "06" ]; then
+          ora=$(TZ=Europe/Rome date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$ora" != "05" ] && [ "$ora" != "06" ]; then
             echo "salta=true" >> "$GITHUB_OUTPUT"
           fi
 

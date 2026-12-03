@@ -164,3 +164,24 @@ class ConEventi(unittest.TestCase):
     def test_rimandi_file_senza_voci(self):
         with tempfile.TemporaryDirectory() as t:
             build(self.repo(t, {}, "# vuoto\n"), Path(t) / "out", ADESSO)
+
+    def test_rimandi_non_sicuri(self):
+        casi = ['[[rimando]]\nda = "/x.html"\na = "eventi/villaggio-di-natale-2026.html"\n',
+                '[[rimando]]\nda = "../x.html"\na = "eventi/villaggio-di-natale-2026.html"\n',
+                '[[rimando]]\nda = "privacy.html"\na = "eventi/villaggio-di-natale-2026.html"\n',
+                '[[rimando]]\nda = "come-arrivare/a/../../x.html"\na = "eventi/villaggio-di-natale-2026.html"\n']
+        for rimandi in casi:
+            with tempfile.TemporaryDirectory() as t:
+                with self.assertRaises(SchedaError, msg=rimandi):
+                    build(self.repo(t, self.due(), rimandi), Path(t) / "out", ADESSO)
+
+
+class LineaDiComando(unittest.TestCase):
+    def test_adesso_arriva_al_feed(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "out"
+            r = subprocess.run(["/opt/homebrew/opt/python@3.12/bin/python3.12", "-m", "motore", "build", "--out", str(out), "--adesso", "2026-12-10T05:00:00"],
+                               cwd=RADICE, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads((out / "consigli/feed.json").read_text())["updatedAt"], "2026-12-10T05:00:00+01:00")

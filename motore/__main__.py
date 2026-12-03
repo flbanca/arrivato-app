@@ -34,7 +34,7 @@ def main() -> int:
         if args.comando == "check":
             avvisi = controlla(radice)
         else:
-            avvisi = build(radice, radice / args.out, datetime.now(ZoneInfo("Europe/Rome")))
+            avvisi = build(radice, radice / args.out, adesso)
     except (SchedaError, FeedError) as e:
         print(f"Errore nelle schede:\n{e}", file=sys.stderr)
         return 1
