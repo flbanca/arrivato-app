@@ -232,14 +232,66 @@ details.conclusi summary { padding:10px 0; font-weight:700; font-size:18px; curs
 details.conclusi summary h2 { display:inline; margin:0; padding:0; font:inherit; }
 details.conclusi ul.cards { margin-top:8px; }
 
-/* «Prossimi eventi qui» nella guida del luogo. */
+/* «Prossimi eventi qui» nella guida del luogo: una card per artista o serie, un foglio di calendario per data.
+   Su desktop tre card per riga; su mobile (≤720px) carousel orizzontale come «Questa settimana». */
 .prossimi-eventi h2 { margin:0 0 12px; }
-ul.eventi-qui { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-ul.eventi-qui a { display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:10px 14px; border-radius:14px;
-  background:rgba(26,108,255,.06); border:1px solid rgba(26,108,255,.18); color:var(--ink); text-decoration:none; }
-ul.eventi-qui a:hover { border-color:var(--accent); }
-ul.eventi-qui a:hover .nome { text-decoration:underline; }
-ul.eventi-qui a:focus-visible { border-radius:14px; }
-ul.eventi-qui .ic { color:var(--accent-deep); width:22px; height:22px; margin-top:2px; }
-ul.eventi-qui .nome { display:block; font-weight:700; }
-ul.eventi-qui .quando { display:block; font-size:15px; color:var(--ink-soft); }
+.guide-main .prossimi-eventi.card > ul.eventi-qui { max-width:none; }
+ul.eventi-qui { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,280px), 1fr)); gap:16px; }
+li.serie { display:flex; flex-direction:column; min-width:0; padding:18px; border-radius:20px;
+  background:rgba(255,255,255,.85); border:1px solid rgba(15,79,208,.16); box-shadow:0 6px 18px rgba(16,32,64,.07); }
+li.serie h3 { margin:0 0 4px; font-size:clamp(18px,1.8vw,21px); line-height:1.25; overflow-wrap:break-word; }
+.serie-tag { margin:0 0 14px; font-size:14px; font-weight:600; color:var(--ink-soft); }
+ul.fogli { list-style:none; margin:auto 0 0; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
+a.foglio { display:flex; flex-direction:column; align-items:stretch; width:64px; border-radius:14px; overflow:hidden; text-decoration:none;
+  background:#fff; border:1px solid rgba(15,79,208,.25); box-shadow:0 4px 12px rgba(16,32,64,.08); color:var(--ink);
+  transition:border-color .15s, transform .15s; }
+a.foglio time { display:flex; flex-direction:column; align-items:center; }
+a.foglio .m { align-self:stretch; padding:3px 0; background:var(--accent-deep); color:#fff; text-align:center;
+  font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+a.foglio .g { padding:6px 0 0; font-family:"Sora","Manrope",sans-serif; font-size:26px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+a.foglio .w { padding:3px 0 8px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-mute); }
+a.foglio .ora { padding:3px 2px; background:#fff4e5; border-top:1px solid rgba(180,83,9,.35); color:#7a3d00; text-align:center;
+  font-size:11px; font-weight:800; line-height:1.2; }
+a.foglio:hover { border-color:var(--accent); transform:translateY(-2px); }
+a.foglio:focus-visible { border-radius:14px; }
+@media (prefers-reduced-motion: reduce) { a.foglio { transition:none; } a.foglio:hover { transform:none; } }
+@media (max-width: 720px) {
+  ul.eventi-qui {
+    display:flex;
+    grid-template-columns:none;
+    gap:12px;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:4px;
+    /* Spazio per ombra e outline: overflow-x:auto altrimenti le ritaglia. */
+    padding:6px 4px 18px;
+    margin:0 -4px -8px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  ul.eventi-qui > li.serie { flex:0 0 80%; width:80%; scroll-snap-align:start; }
+}
+
+/* Domande frequenti delle guide e «Eventi conclusi»: niente triangolo, un «+» disegnato a destra
+   che ruota fino a «×» quando la domanda è aperta. La home ha i suoi stili e resta com'è. */
+.faq details > summary, details.conclusi > summary {
+  list-style:none; position:relative; display:flex; align-items:center; min-height:44px;
+  padding:10px 44px 10px 0; cursor:pointer; }
+.faq details > summary::-webkit-details-marker, details.conclusi > summary::-webkit-details-marker { display:none; }
+.faq details > summary::after, details.conclusi > summary::after {
+  content:""; position:absolute; right:6px; top:50%; width:28px; height:28px; margin-top:-14px; border-radius:50%;
+  background:
+    linear-gradient(var(--accent-deep), var(--accent-deep)) center / 14px 2.5px no-repeat,
+    linear-gradient(var(--accent-deep), var(--accent-deep)) center / 2.5px 14px no-repeat,
+    rgba(26,108,255,.1);
+  transition:transform .2s ease; }
+.faq details[open] > summary::after, details.conclusi[open] > summary::after { transform:rotate(45deg); }
+.faq details > p { margin:4px 0 12px; }
+.faq details > summary:hover::after, details.conclusi > summary:hover::after { background-color:rgba(26,108,255,.18); }
+.faq details[open] > summary ~ *, details.conclusi[open] > summary ~ * { animation:domanda-apre .2s ease-out; }
+@keyframes domanda-apre { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .faq details > summary::after, details.conclusi > summary::after { transition:none; }
+  .faq details[open] > summary ~ *, details.conclusi[open] > summary ~ * { animation:none; }
+}

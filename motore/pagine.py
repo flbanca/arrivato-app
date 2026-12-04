@@ -1,13 +1,15 @@
 # motore/pagine.py
+import re
 from collections.abc import Iterable
 from datetime import datetime
-from .calendario import prossimi, quando
+from .calendario import GIORNI, prossimi, quando, stato_temporale
 from .evento import Evento
 from .gtfs import Gtfs
-from .elenchi import CATEGORIE, ZONE
+from .elenchi import CATEGORIE, CATEGORIE_EVENTO, ZONE
 from .icone import ICONA_CATEGORIA, ICONA_MODO, icona
-from .layout import BASE, APP_STORE, e, data_lunga, jsonld, head, testata, piede, con_arrivato, briciole  # noqa: F401
+from .layout import BASE, APP_STORE, MESI, e, data_lunga, jsonld, head, testata, piede, con_arrivato, briciole  # noqa: F401
 from .luogo import Luogo
+from .tempo import iso
 from .testo import blocchi, in_linea, testo_semplice
 
 def fermate_righe(l: Luogo, gtfs: Gtfs) -> list[tuple[str, str, str]]:
@@ -94,17 +96,53 @@ def html_fermate(l: Luogo, gtfs: Gtfs) -> str:
         <p class="meta">Il codice è scritto sul cartello della fermata: in arrivaTO lo cerchi per vedere i passaggi in tempo reale.</p>
       </section>'''
 
+_DATA_IN_CODA = re.compile(r",\s*(?:\w+\s+)?\d{1,2}(?:\s*[–-]\s*\d{1,2})?\s+(?:" + "|".join(MESI) + r")(?:\s+\d{4})?$")
+_PREPOSIZIONI = ("all'", "al ", "allo ", "alla ", "ai ", "agli ", "alle ", "a ")
+
+def nome_breve(ev: Evento) -> str:
+    """«Cesare Cremonini all'Inalpi Arena, 9 dicembre 2026» → «Cesare Cremonini»: via la data e il luogo in coda."""
+    breve = _DATA_IN_CODA.sub("", ev.nome)
+    for prep in _PREPOSIZIONI:
+        coda = f" {prep}{ev.luogo.nome}"
+        if breve.endswith(coda):
+            breve = breve.removesuffix(coda)
+            break
+    breve = breve.strip()
+    return breve or ev.nome
+
+def _foglio(ev: Evento, breve: str, adesso: datetime) -> str:
+    """Un foglio di calendario: giorno grande, mese e giorno della settimana; il nome accessibile ha la data intera."""
+    d = ev.inizio
+    in_corso = stato_temporale(ev, adesso) == "in_corso"
+    etichetta = f"{breve}, {quando(ev)}" + (", in corso" if in_corso else "")
+    attr = d.date().isoformat() if ev.tutto_il_giorno else iso(d)
+    ora = '<span class="ora">In corso</span>' if in_corso else ""
+    return (f'<li><a class="foglio" href="/eventi/{e(ev.slug)}.html" aria-label="{e(etichetta)}">'
+            f'<time datetime="{attr}"><span class="m">{MESI[d.month - 1][:3]}</span>'
+            f'<span class="g">{d.day}</span><span class="w">{GIORNI[d.weekday()][:3]}</span></time>{ora}</a></li>')
+
 def html_eventi_qui(l: Luogo, eventi: Iterable[Evento], adesso: datetime | None) -> str:
-    """«Prossimi eventi qui»: gli eventi non conclusi del luogo; vuoto senza eventi o senza adesso."""
+    """«Prossimi eventi qui»: una card per artista o serie, con un foglio di calendario per data.
+    Vuoto senza eventi non conclusi o senza adesso."""
     qui = prossimi([x for x in eventi if x.luogo.slug == l.slug], adesso) if adesso is not None else []
     if not qui:
         return ""
-    righe = "\n".join(
-        f'          <li><a href="/eventi/{e(x.slug)}.html">{icona("event")}<span><span class="nome">{e(x.nome)}</span>'
-        f'<span class="quando">{e(quando(x))}</span></span></a></li>' for x in qui)
+    serie: dict[str, list[Evento]] = {}
+    for x in qui:  # già in ordine di data: le card escono in ordine di prima data
+        serie.setdefault(nome_breve(x), []).append(x)
+    card = []
+    for breve, lista in serie.items():
+        primo = lista[0]
+        tag = e(CATEGORIE_EVENTO[primo.categoria]) + (f" · {e(primo.orari)}" if primo.orari else "")
+        fogli = "".join(_foglio(x, breve, adesso) for x in lista)
+        card.append(f'          <li class="serie">\n'
+                    f'            <h3>{e(breve)}</h3>\n'
+                    f'            <p class="serie-tag">{tag}</p>\n'
+                    f'            <ul class="fogli">{fogli}</ul>\n'
+                    f'          </li>')
     return (f'      <section class="card prossimi-eventi" aria-labelledby="prossimi-eventi-h">\n'
             f'        <h2 id="prossimi-eventi-h">Prossimi eventi qui</h2>\n'
-            f'        <ul class="eventi-qui">\n{righe}\n        </ul>\n      </section>\n')
+            f'        <ul class="eventi-qui">\n{chr(10).join(card)}\n        </ul>\n      </section>\n')
 
 def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None) -> str:
     url = f"{BASE}come-arrivare/{l.slug}.html"
