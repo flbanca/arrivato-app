@@ -3,13 +3,13 @@ tipo = "luogo"
 nome = "Reggia di Venaria"
 titolo = "Come arrivare alla Reggia di Venaria con i mezzi GTT – arrivaTO"
 h1 = "Come arrivare alla Reggia di Venaria con i mezzi"
-descrizione = "Come arrivare alla Reggia di Venaria Reale con i mezzi GTT: bus 11 da Porta Nuova fino a Stazione Venaria, bus 72 da Porta Susa, fermate vicine, tempi e ritorno."
+descrizione = "Come arrivare alla Reggia di Venaria Reale con i mezzi: treno SFM da Porta Susa, bus 11 da Porta Nuova, fermate vicine, tempi e ritorno."
 categoria = "musei"
 zona = "fuori-torino"
 indirizzo = "Piazza della Repubblica 4, Venaria Reale"
 coordinate = [45.1358, 7.6266]
-risposta = "Da Porta Nuova prendi il bus {11} fino a {fermata:2294|Stazione Venaria}: circa 45–55 minuti, poi 10 minuti a piedi fino alla Reggia. Da Porta Susa il bus {72} o {72/} fino a {fermata:2455|Trento} e circa 10 minuti a piedi."
-ultimo_controllo = 2026-12-03
+risposta = "Da Porta Susa il treno SFM fino alla stazione Venaria Reale Reggia: circa 15 minuti, poi 10 minuti a piedi. Da Porta Nuova il bus {11} fino a {fermata:2294|Stazione Venaria}, circa 45 minuti, poi 10 minuti a piedi."
+ultimo_controllo = 2026-12-04
 titolo_fermate = "Le fermate a Venaria"
 og_image = "og-reggia-di-venaria.jpg"
 og_alt = "Come arrivare alla Reggia di Venaria con i mezzi GTT: guida di arrivaTO con linee e tempi."
@@ -24,21 +24,20 @@ In giornate di grande affluenza (mostre, Giornate FAI, ponti) le corse verso Ven
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "45–55 minuti"
+tempo = "circa 55 minuti"
 passi = [
-  "Bus {11} dalla fermata {fermata:253} fino a {fermata:2294|Stazione Venaria}.",
+  "Bus {11} dalla fermata {fermata:253} fino a {fermata:2294|Stazione Venaria}, circa 43 minuti.",
   "A piedi fino alla Reggia, circa 10 minuti.",
 ]
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 50–55 minuti"
+tempo = "circa 30 minuti"
 passi = [
-  "A piedi fino a {fermata:1197|Porta Susa Cap}, pochi minuti.",
-  "Bus {72} o {72/} direzione Venaria fino a {fermata:2455|Trento}.",
+  "Treno SFM dalla stazione di Porta Susa fino a Venaria Reale Reggia, 13–18 minuti.",
   "A piedi fino alla Reggia, circa 10 minuti.",
 ]
-dopo = "Vicino a Trento passa anche il {VE1}."
+dopo = "In bus: {72} o {72/} da {fermata:1197|Porta Susa Cap} fino a {fermata:2455|Trento}, poi circa 10 minuti a piedi. Il bus ci mette più del treno."
 
 [[fermata]]
 codice = "2294"
@@ -49,13 +48,10 @@ codice = "2455"
 linee = ["72", "72/", "VE1", "VE2"]
 [[fermata]]
 codice = "2457"
-[[fermata]]
-codice = "2346"
-linee = ["32", "44", "76"]
 
 [[domanda]]
 d = "Come si arriva alla Reggia di Venaria con i mezzi GTT?"
-r = "Da Porta Nuova il bus 11 fino a Stazione Venaria, poi circa 10 minuti a piedi: 45–55 minuti in tutto. Da Porta Susa il bus 72 o 72/ fino a Trento, poi a piedi."
+r = "Da Porta Susa il treno SFM fino a Venaria Reale Reggia, poi 10 minuti a piedi: circa 30 minuti in tutto. Da Porta Nuova il bus 11 fino a Stazione Venaria, poi 10 minuti a piedi: circa 55 minuti."
 
 [[domanda]]
 d = "Quanto dista la fermata dalla Reggia?"
@@ -72,6 +68,6 @@ r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende big
 [riquadri]
 linee = ["11", "72", "72/"]
 fermata = "2294"
-da_porta_susa = "circa 50–55 minuti"
-da_porta_nuova = "45–55 minuti"
+da_porta_susa = "circa 30 minuti in treno"
+da_porta_nuova = "circa 55 minuti"
 +++
