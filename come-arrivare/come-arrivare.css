@@ -68,7 +68,7 @@ ul.stops-list .lines { grid-column:2 / -1; font-size:15px; color:var(--ink-soft)
 }
 
 .guide-main > .card { margin:0 0 20px; }
-.guide-main details, .guide-main .card > p { max-width:75ch; }
+.guide-main .card > p, .guide-main details > p { max-width:75ch; }
 details summary { padding:9px 0; }
 details { padding:4px 0; }
 
@@ -306,3 +306,4 @@ a.foglio:focus-visible { border-radius:12px; }
   .faq details > summary::after, details.conclusi > summary::after { transition:none; }
   .faq details[open] > summary ~ *, details.conclusi[open] > summary ~ * { animation:none; }
 }
+.wrap.wide .guide-main .card > details { max-width:none; }
