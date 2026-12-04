@@ -2,7 +2,7 @@
 # MODELLO DI SCHEDA EVENTO. Per creare un evento nuovo:
 # 1. Su GitHub apri la cartella schede/eventi, poi «Add file» › «Create new file».
 # 2. Nome del file: minuscolo con trattini e finisce con l'anno, per esempio concerto-vasco-2027.md.
-#    Diventa l'indirizzo https://arrivato.flbanca.it/eventi/concerto-vasco-2027.html e non si cambia più.
+#    Diventa l'indirizzo https://arriva-to.it/eventi/concerto-vasco-2027.html e non si cambia più.
 # 3. Il luogo dell'evento deve avere già la sua guida in schede/luoghi (vedi il campo «luogo»).
 # 4. Copia qui sotto tutto questo modello, compila e scegli «Create a new branch» › «Propose changes».
 # 5. I controlli sulla pull request ti dicono in italiano cosa manca o cosa non va.

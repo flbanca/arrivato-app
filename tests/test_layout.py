@@ -4,8 +4,8 @@ from motore.layout import head, testata, piede, con_arrivato, briciole, briciole
 
 class Layout(unittest.TestCase):
     def test_head_percorsi_assoluti(self):
-        h = head("T – arrivaTO", "D", "come-arrivare/musei/", "https://arrivato.flbanca.it/come-arrivare/og-index.jpg", "Alt", [])
-        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/musei/">', h)
+        h = head("T – arrivaTO", "D", "come-arrivare/musei/", "https://arriva-to.it/come-arrivare/og-index.jpg", "Alt", [])
+        self.assertIn('<link rel="canonical" href="https://arriva-to.it/come-arrivare/musei/">', h)
         self.assertIn('href="/style.css"', h)
         self.assertIn('href="/come-arrivare/come-arrivare.css"', h)
         self.assertNotIn("../", h)

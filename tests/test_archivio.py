@@ -16,7 +16,7 @@ M = replace(L, slug="museo-egizio", nome="Museo Egizio", h1="Come arrivare al Mu
 class Archivio(unittest.TestCase):
     def test_archivio(self):
         h = pagina_archivio([L, M], G)
-        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/">', h)
+        self.assertIn('<link rel="canonical" href="https://arriva-to.it/come-arrivare/">', h)
         self.assertIn('<label for="q">', h)
         self.assertIn('href="/come-arrivare/musei/"', h)
         self.assertIn('data-categoria="stadi-e-arene"', h)
@@ -89,7 +89,7 @@ class Archivio(unittest.TestCase):
 
     def test_categoria(self):
         h = pagina_categoria("musei", [L, M], G)
-        self.assertIn('href="https://arrivato.flbanca.it/come-arrivare/musei/"', h)
+        self.assertIn('href="https://arriva-to.it/come-arrivare/musei/"', h)
         self.assertIn("museo-egizio.html", h)
         self.assertNotIn("allianz-stadium.html", h)
         self.assertIn("<title>Come arrivare ai musei di Torino con i mezzi – arrivaTO</title>", h)
@@ -98,12 +98,12 @@ class Archivio(unittest.TestCase):
         self.assertIn("og-index.jpg", h)
         voci = jsonld(h, "BreadcrumbList")["itemListElement"]
         self.assertEqual([v["name"] for v in voci], ["arrivaTO", "Come arrivare", "Musei"])
-        self.assertEqual(voci[2]["item"], "https://arrivato.flbanca.it/come-arrivare/musei/")
+        self.assertEqual(voci[2]["item"], "https://arriva-to.it/come-arrivare/musei/")
         self.assertNotIn("cerca.js", h)
 
     def test_zona(self):
         h = pagina_zona("centro", [L, M], G)
-        self.assertIn('https://arrivato.flbanca.it/come-arrivare/zona/centro/', h)
+        self.assertIn('https://arriva-to.it/come-arrivare/zona/centro/', h)
         self.assertIn("museo-egizio.html", h)
         self.assertNotIn("allianz-stadium.html", h)
         self.assertIn("<title>Come arrivare con i mezzi in zona Centro e Crocetta, Torino – arrivaTO</title>", h)

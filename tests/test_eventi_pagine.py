@@ -31,9 +31,9 @@ class PaginaEvento(unittest.TestCase):
         self.html = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
 
     def test_head(self):
-        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/concerto-di-prova-2026.html">', self.html)
+        self.assertIn('<link rel="canonical" href="https://arriva-to.it/eventi/concerto-di-prova-2026.html">', self.html)
         self.assertIn("<title>Come arrivare a Concerto di prova con i mezzi – arrivaTO</title>", self.html)
-        self.assertIn('content="https://arrivato.flbanca.it/come-arrivare/og-allianz-stadium.jpg"', self.html)
+        self.assertIn('content="https://arriva-to.it/come-arrivare/og-allianz-stadium.jpg"', self.html)
 
     def test_jsonld_evento(self):
         ev = jsonld(self.html, "Event")
@@ -43,7 +43,7 @@ class PaginaEvento(unittest.TestCase):
         self.assertEqual(ev["location"]["address"], "Corso Scirea 50")
         self.assertEqual(ev["location"]["geo"]["latitude"], 45.1)
         self.assertEqual(ev["eventStatus"], "https://schema.org/EventScheduled")
-        self.assertEqual(ev["url"], "https://arrivato.flbanca.it/eventi/concerto-di-prova-2026.html")
+        self.assertEqual(ev["url"], "https://arriva-to.it/eventi/concerto-di-prova-2026.html")
         for campo in ("organizer", "offers", "performer"):
             self.assertNotIn(campo, ev)
         voci = jsonld(self.html, "BreadcrumbList")["itemListElement"]
@@ -112,7 +112,7 @@ class Calendario(unittest.TestCase):
         self.html = pagina_calendario(TUTTI, G, PRIMA)
 
     def test_head(self):
-        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/">', self.html)
+        self.assertIn('<link rel="canonical" href="https://arriva-to.it/eventi/">', self.html)
         self.assertIn("<title>Eventi a Torino e come arrivarci con i mezzi – arrivaTO</title>", self.html)
         self.assertIn('content="Concerti, mercatini, sport e manifestazioni a Torino: date e linee GTT per arrivarci."', self.html)
         self.assertIn("<h1>Eventi a Torino</h1>", self.html)
