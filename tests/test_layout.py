@@ -10,6 +10,12 @@ class Layout(unittest.TestCase):
         self.assertIn('href="/come-arrivare/come-arrivare.css"', h)
         self.assertNotIn("../", h)
 
+    def test_head_statistiche_senza_cookie(self):
+        h = head("T – arrivaTO", "D", "come-arrivare/", "https://example.org/og.jpg", "Alt", [])
+        self.assertIn("static.cloudflareinsights.com/beacon.min.js", h)
+        self.assertNotIn("googletagmanager", h)
+        self.assertLess(h.index("cloudflareinsights"), h.index("</head>"))
+
     def test_testata_attiva(self):
         self.assertIn('href="/come-arrivare/" aria-current="page"', testata("guide"))
         self.assertNotIn("aria-current", testata(None))
