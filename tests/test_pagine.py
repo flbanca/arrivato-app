@@ -81,10 +81,64 @@ class PaginaLuogo(unittest.TestCase):
         self.assertIn("<h2", sezione)
         self.assertIn("Prossimi eventi qui</h2>", sezione)
         self.assertIn('href="/eventi/concerto-di-prova-2026.html"', sezione)
-        self.assertIn("martedì 15 dicembre 2026, 21:00–23:30", sezione)
+        self.assertIn('aria-label="Concerto di prova, martedì 15 dicembre 2026, 21:00–23:30"', sezione)
         self.assertLess(h.index('class="facts"'), h.index('class="card prossimi-eventi"'))
         self.assertLess(h.index('class="card prossimi-eventi"'), h.index('class="story"'))
         self.assertNotIn("prossimi-eventi", pagina_luogo(L, G, [CONCERTO], DOPO))
+
+    def test_prossimi_eventi_una_card_per_artista(self):
+        from tests.test_eventi_pagine import evento, PRIMA
+        date = ("2026-12-11", "2026-12-12", "2026-12-14")
+        serate = [evento(f"cesare-cremonini-allianz-stadium-{g[-2:]}-dicembre-2026",
+                         nome=f'"Cesare Cremonini all\'Allianz Stadium, {int(g[-2:])} dicembre 2026"', inizio=g, fine=g)
+                  for g in reversed(date)]
+        altro = evento("anna-allianz-stadium-2026", nome='"Anna all\'Allianz Stadium, 13 dicembre 2026"',
+                       inizio="2026-12-13", fine="2026-12-13", orari='"porte alle 19:00"')
+        h = pagina_luogo(L, G, serate + [altro], PRIMA)
+        sezione = re.search(r'<section class="card prossimi-eventi"[^>]*>(.*)</section>', h, re.S).group(1)
+        card = re.findall(r'<li class="serie">(.*?)</ul>\n\s*</li>', sezione, re.S)
+        self.assertEqual(len(card), 2)
+        self.assertIn("<h3>Cesare Cremonini</h3>", card[0])
+        self.assertIn("<h3>Anna</h3>", card[1])
+        self.assertIn("Concerti · porte alle 19:00", card[1])
+        link = re.findall(r'<a class="foglio" href="([^"]+)"', card[0])
+        self.assertEqual(link, [f"/eventi/cesare-cremonini-allianz-stadium-{g[-2:]}-dicembre-2026.html" for g in date])
+        self.assertIn('aria-label="Cesare Cremonini, venerdì 11 dicembre 2026"', card[0])
+        self.assertIn('<span class="m">dic</span><span class="g">11</span><span class="w">ven</span>', card[0])
+        self.assertNotIn("In corso", sezione)
+
+    def test_prossimi_eventi_slider(self):
+        from tests.test_eventi_pagine import CONCERTO, DOPO, PRIMA
+        h = pagina_luogo(L, G, [CONCERTO], PRIMA)
+        self.assertIn('<ul class="eventi-qui" id="eventi-qui">', h)
+        self.assertIn('<div class="frecce" hidden>', h)
+        self.assertIn('aria-label="Eventi precedenti" aria-controls="eventi-qui"', h)
+        self.assertIn('aria-label="Eventi successivi" aria-controls="eventi-qui"', h)
+        script = '<script src="/come-arrivare/eventi-slider.js" defer></script>'
+        self.assertEqual(h.count(script), 1)
+        self.assertLess(h.index("</footer>"), h.index(script))
+        self.assertNotIn("eventi-slider.js", pagina_luogo(L, G, [CONCERTO], DOPO))
+        self.assertNotIn("eventi-slider.js", pagina_luogo(L, G))
+
+    def test_prossimi_eventi_in_corso(self):
+        from tests.test_eventi_pagine import evento, PRIMA
+        festa = evento("festa-2026", nome='"Festa d\'inverno"', inizio="2026-12-05", fine="2026-12-20")
+        h = pagina_luogo(L, G, [festa], PRIMA)
+        self.assertIn('<span class="ora">In corso</span>', h)
+        self.assertIn(", in corso\"", h)
+
+    def test_nome_breve(self):
+        from tests.test_eventi_pagine import evento
+        from motore.pagine import nome_breve
+        casi = {"Cesare Cremonini all'Allianz Stadium, 9 dicembre 2026": "Cesare Cremonini",
+                "Derby al Allianz Stadium": "Derby",
+                "Juventus-Inter, 3 gennaio 2027": "Juventus-Inter",
+                "Villaggio di Natale 2026": "Villaggio di Natale 2026",
+                "Festa all'allianz stadium": "Festa all'allianz stadium",
+                "All'Allianz Stadium, 9 dicembre 2026": "All'Allianz Stadium"}
+        for nome, atteso in casi.items():
+            ev = evento(nome=f'"{nome}"')
+            self.assertEqual(nome_breve(ev), atteso, nome)
 
     def test_eventi_di_altri_luoghi_non_compaiono(self):
         from dataclasses import replace

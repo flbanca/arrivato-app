@@ -232,14 +232,77 @@ details.conclusi summary { padding:10px 0; font-weight:700; font-size:18px; curs
 details.conclusi summary h2 { display:inline; margin:0; padding:0; font:inherit; }
 details.conclusi ul.cards { margin-top:8px; }
 
-/* «Prossimi eventi qui» nella guida del luogo. */
-.prossimi-eventi h2 { margin:0 0 12px; }
-ul.eventi-qui { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-ul.eventi-qui a { display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:10px 14px; border-radius:14px;
-  background:rgba(26,108,255,.06); border:1px solid rgba(26,108,255,.18); color:var(--ink); text-decoration:none; }
-ul.eventi-qui a:hover { border-color:var(--accent); }
-ul.eventi-qui a:hover .nome { text-decoration:underline; }
-ul.eventi-qui a:focus-visible { border-radius:14px; }
-ul.eventi-qui .ic { color:var(--accent-deep); width:22px; height:22px; margin-top:2px; }
-ul.eventi-qui .nome { display:block; font-weight:700; }
-ul.eventi-qui .quando { display:block; font-size:15px; color:var(--ink-soft); }
+/* «Prossimi eventi qui» nella guida del luogo: una fila che scorre a ogni larghezza, una card compatta
+   per artista o serie, un foglio di calendario per data. Le frecce le mostra eventi-slider.js (solo desktop). */
+.guide-main > .card.prossimi-eventi { padding:20px 24px 14px; }
+.slider-testa { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 4px; }
+.prossimi-eventi h2 { margin:0; }
+.frecce { display:flex; gap:8px; flex:none; }
+.frecce[hidden] { display:none; }
+button.freccia { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; cursor:pointer;
+  background:#fff; border:1px solid rgba(15,79,208,.28); color:var(--accent-deep); box-shadow:0 4px 12px rgba(16,32,64,.08); }
+button.freccia .ic { width:26px; height:26px; vertical-align:0; }
+button.freccia:hover { border-color:var(--accent); background:#f2f6ff; }
+button.freccia:focus-visible { border-radius:50%; }
+button.freccia.spenta { visibility:hidden; }
+.wrap.wide .prossimi-eventi.card > ul.eventi-qui, .wrap.wide .prossimi-eventi.card > .slider-testa { max-width:none; }
+ul.eventi-qui { list-style:none; display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scroll-padding-inline:4px; scroll-behavior:smooth;
+  /* Spazio per ombra e outline: overflow-x:auto altrimenti le ritaglia. */
+  padding:8px 4px 14px; margin:0 -4px; -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  /* Sfumatura a destra finché c'è altro da vedere (a sinistra quando si è già scorso); la toglie il JS alla fine. */
+  --sfuma-sx:0px; --sfuma-dx:40px;
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 var(--sfuma-sx), #000 calc(100% - var(--sfuma-dx)), transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0, #000 var(--sfuma-sx), #000 calc(100% - var(--sfuma-dx)), transparent 100%); }
+ul.eventi-qui.con-prima { --sfuma-sx:40px; }
+ul.eventi-qui.alla-fine { --sfuma-dx:0px; }
+li.serie { flex:0 0 272px; display:flex; flex-direction:column; min-width:0; padding:12px 14px 14px; border-radius:18px; scroll-snap-align:start;
+  background:rgba(255,255,255,.88); border:1px solid rgba(15,79,208,.16); box-shadow:0 4px 14px rgba(16,32,64,.07); }
+li.serie h3 { margin:0 0 2px; font-size:17px; line-height:1.25; overflow-wrap:break-word; }
+.serie-tag { margin:0 0 10px; font-size:13px; font-weight:600; line-height:1.35; color:var(--ink-soft); }
+ul.fogli { list-style:none; margin:auto 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+a.foglio { display:flex; flex-direction:column; align-items:stretch; width:52px; border-radius:12px; overflow:hidden; text-decoration:none;
+  background:#fff; border:1px solid rgba(15,79,208,.25); box-shadow:0 3px 8px rgba(16,32,64,.07); color:var(--ink);
+  transition:border-color .15s, transform .15s; }
+a.foglio time { display:flex; flex-direction:column; align-items:center; }
+a.foglio .m { align-self:stretch; padding:2px 0; background:var(--accent-deep); color:#fff; text-align:center;
+  font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+a.foglio .g { padding:5px 0 0; font-family:"Sora","Manrope",sans-serif; font-size:21px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+a.foglio .w { padding:2px 0 6px; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-mute); }
+a.foglio .ora { padding:2px; background:#fff4e5; border-top:1px solid rgba(180,83,9,.35); color:#7a3d00; text-align:center;
+  font-size:10px; font-weight:800; line-height:1.2; }
+a.foglio:hover { border-color:var(--accent); transform:translateY(-2px); }
+a.foglio:focus-visible { border-radius:12px; }
+@media (prefers-reduced-motion: reduce) {
+  ul.eventi-qui { scroll-behavior:auto; }
+  a.foglio { transition:none; }
+  a.foglio:hover { transform:none; }
+}
+@media (max-width: 720px) {
+  .guide-main > .card.prossimi-eventi { padding:18px 16px 10px; }
+  .frecce, .frecce[hidden] { display:none; }
+  ul.eventi-qui > li.serie { flex-basis:80%; }
+}
+
+/* Domande frequenti delle guide e «Eventi conclusi»: niente triangolo, un «+» disegnato a destra
+   che ruota fino a «×» quando la domanda è aperta. La home ha i suoi stili e resta com'è. */
+.faq details > summary, details.conclusi > summary {
+  list-style:none; position:relative; display:flex; align-items:center; min-height:44px;
+  padding:10px 44px 10px 0; cursor:pointer; }
+.faq details > summary::-webkit-details-marker, details.conclusi > summary::-webkit-details-marker { display:none; }
+.faq details > summary::after, details.conclusi > summary::after {
+  content:""; position:absolute; right:6px; top:50%; width:28px; height:28px; margin-top:-14px; border-radius:50%;
+  background:
+    linear-gradient(var(--accent-deep), var(--accent-deep)) center / 14px 2.5px no-repeat,
+    linear-gradient(var(--accent-deep), var(--accent-deep)) center / 2.5px 14px no-repeat,
+    rgba(26,108,255,.1);
+  transition:transform .2s ease; }
+.faq details[open] > summary::after, details.conclusi[open] > summary::after { transform:rotate(45deg); }
+.faq details > p { margin:4px 0 12px; }
+.faq details > summary:hover::after, details.conclusi > summary:hover::after { background-color:rgba(26,108,255,.18); }
+.faq details[open] > summary ~ *, details.conclusi[open] > summary ~ * { animation:domanda-apre .2s ease-out; }
+@keyframes domanda-apre { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .faq details > summary::after, details.conclusi > summary::after { transition:none; }
+  .faq details[open] > summary ~ *, details.conclusi[open] > summary ~ * { animation:none; }
+}
