@@ -6,6 +6,8 @@ import json
 BASE = "https://arriva-to.it/"
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
         "settembre", "ottobre", "novembre", "dicembre"]
+# Statistiche anonime senza cookie (Cloudflare Web Analytics), spiegate in privacy.html.
+ANALYTICS = '  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "47b66fd4a26644aebde4c6707370baa8"}\'></script>'
 APP_STORE = "https://apps.apple.com/it/app/arrivato/id6833643923"
 
 def e(s: str) -> str:
@@ -32,7 +34,7 @@ def head(titolo, descrizione, percorso, og_image_url, og_alt, extra, og_type="ar
              '  <link rel="icon" href="/icon.png" type="image/png">', '  <link rel="apple-touch-icon" href="/apple-touch-icon.png">',
              '  <meta name="apple-itunes-app" content="app-id=6833643923">',
              '  <link rel="stylesheet" href="/style.css">', '  <link rel="stylesheet" href="/come-arrivare/come-arrivare.css">',
-             *extra, "</head>"]
+             *extra, ANALYTICS, "</head>"]
     return "\n".join(righe)
 
 def testata(attiva):
