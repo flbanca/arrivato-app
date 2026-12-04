@@ -19,6 +19,8 @@ class Layout(unittest.TestCase):
         self.assertIn("arrivaTO è un'app non ufficiale", p)
         self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", p)
         self.assertIn("Francesca La Banca", p)
+        self.assertIn("https://www.instagram.com/arrivato.app/", p)
+        self.assertIn("https://www.facebook.com/people/Arrivatoapp/61596681000996/", p)
 
     def test_con_arrivato_linea(self):
         self.assertIn("Quando passa il prossimo 72?", con_arrivato("72"))
