@@ -52,6 +52,7 @@ def piede() -> str:
     return '''    <footer>
       <p class="unofficial">arrivaTO è un'app non ufficiale, non affiliata né approvata da GTT S.p.A. o 5T S.r.l.</p>
       <p>Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
+      <p class="social-links">Seguici su <a href="https://www.instagram.com/arrivato.app/" rel="noopener me">Instagram</a> · <a href="https://www.facebook.com/people/Arrivatoapp/61596681000996/" rel="noopener me">Facebook</a></p>
       <p>© 2026 Francesca La Banca · <a href="/">Home</a> · <a href="/come-arrivare/">Come arrivare</a> · <a href="/privacy.html">Privacy</a> · <a href="/accessibilita.html">Accessibilità</a></p>
     </footer>'''
 
