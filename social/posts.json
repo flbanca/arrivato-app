@@ -674,7 +674,8 @@
       ],
       "publish": "automatica",
       "approved": false,
-      "status": "scheduled"
+      "status": "skipped",
+      "error": "in ritardo, non pubblicato"
     },
     {
       "id": "2026-12-04-villaggio-natale-storia",
