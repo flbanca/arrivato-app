@@ -26,7 +26,7 @@ class Build(unittest.TestCase):
                       "come-arrivare/zona/centro/index.html", "come-arrivare/indice.json", "come-arrivare/cerca.js",
                       "icone/tram.svg"]:
                 self.assertTrue((out / p).exists(), p)
-            self.assertIn("https://arrivato.flbanca.it/come-arrivare/musei/", (out / "sitemap.xml").read_text())
+            self.assertIn("https://arriva-to.it/come-arrivare/musei/", (out / "sitemap.xml").read_text())
             for p in ["motore", "tests", "schede", "dati", ".github"]:
                 self.assertFalse((out / p).exists(), p)
             feed = json.loads((out / "consigli/feed.json").read_text())
@@ -120,11 +120,11 @@ class ConEventi(unittest.TestCase):
             for p in ["eventi/index.html", "eventi/villaggio-di-natale-2026.html", "eventi/mercatino-vecchio-2025.html"]:
                 self.assertTrue((out / p).exists(), p)
             sm = (out / "sitemap.xml").read_text()
-            self.assertIn("https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html", sm)
-            self.assertIn("https://arrivato.flbanca.it/eventi/</loc>", sm)
+            self.assertIn("https://arriva-to.it/eventi/villaggio-di-natale-2026.html", sm)
+            self.assertIn("https://arriva-to.it/eventi/</loc>", sm)
             self.assertNotIn("vecchia.html", sm)
             ponte = (out / "come-arrivare/vecchia.html").read_text()
-            self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn('<link rel="canonical" href="https://arriva-to.it/eventi/villaggio-di-natale-2026.html">', ponte)
             self.assertIn('<meta http-equiv="refresh" content="0; url=/eventi/villaggio-di-natale-2026.html">', ponte)
             self.assertNotIn("noindex", ponte)
             self.assertIn("Questa pagina si è spostata", ponte)
@@ -132,7 +132,7 @@ class ConEventi(unittest.TestCase):
             self.assertIn("sitebar", ponte)
             self.assertIn("unofficial", ponte)
             llms = (out / "llms.txt").read_text()
-            self.assertIn("https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html", llms)
+            self.assertIn("https://arriva-to.it/eventi/villaggio-di-natale-2026.html", llms)
             self.assertNotIn("mercatino-vecchio-2025", llms)
             feed = json.loads((out / "consigli/feed.json").read_text())
             self.assertIn("villaggio-di-natale-2026", [x["id"] for x in feed["tips"]])
@@ -188,7 +188,7 @@ class ConEventi(unittest.TestCase):
             out = Path(t) / "out"
             build(radice, out, ADESSO)
             ponte = (out / "vecchie" / "guida.html").read_text()
-            self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/eventi/villaggio-di-natale-2026.html">', ponte)
+            self.assertIn('<link rel="canonical" href="https://arriva-to.it/eventi/villaggio-di-natale-2026.html">', ponte)
             self.assertIn('content="0; url=/eventi/villaggio-di-natale-2026.html"', ponte)
             self.assertNotIn("noindex", ponte)
             self.assertNotIn("vecchie/guida.html", (out / "sitemap.xml").read_text())

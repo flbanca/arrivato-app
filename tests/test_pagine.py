@@ -37,9 +37,9 @@ class PaginaLuogo(unittest.TestCase):
         self.html = pagina_luogo(L, G)
 
     def test_head(self):
-        self.assertIn('<link rel="canonical" href="https://arrivato.flbanca.it/come-arrivare/allianz-stadium.html">', self.html)
+        self.assertIn('<link rel="canonical" href="https://arriva-to.it/come-arrivare/allianz-stadium.html">', self.html)
         self.assertIn("<title>Come arrivare all'Allianz Stadium – arrivaTO</title>", self.html)
-        self.assertIn('content="https://arrivato.flbanca.it/come-arrivare/og-allianz-stadium.jpg"', self.html)
+        self.assertIn('content="https://arriva-to.it/come-arrivare/og-allianz-stadium.jpg"', self.html)
 
     def test_jsonld(self):
         self.assertEqual(jsonld(self.html, "BreadcrumbList")["itemListElement"][2]["name"], "Allianz Stadium")
@@ -170,7 +170,7 @@ class PaginaLuogo(unittest.TestCase):
         self.assertEqual(j["name"], "Allianz Stadium")
         self.assertEqual(j["geo"]["latitude"], 45.1)
         self.assertEqual(j["address"], "Corso Scirea 50")
-        self.assertEqual(j["url"], "https://arrivato.flbanca.it/come-arrivare/allianz-stadium.html")
+        self.assertEqual(j["url"], "https://arriva-to.it/come-arrivare/allianz-stadium.html")
 
     def test_cta_con_linea(self):
         self.assertIn("Quando passa il prossimo 72?", pagina_luogo(L, G))

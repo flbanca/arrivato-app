@@ -3,7 +3,7 @@
 import html
 import json
 
-BASE = "https://arrivato.flbanca.it/"
+BASE = "https://arriva-to.it/"
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
         "settembre", "ottobre", "novembre", "dicembre"]
 APP_STORE = "https://apps.apple.com/it/app/arrivato/id6833643923"

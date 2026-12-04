@@ -2,7 +2,7 @@
 # MODELLO DI SCHEDA LUOGO. Per creare una guida nuova:
 # 1. Su GitHub apri la cartella schede/luoghi, poi «Add file» › «Create new file».
 # 2. Nome del file: minuscolo con trattini, per esempio museo-del-cinema.md. Diventa l'indirizzo
-#    https://arrivato.flbanca.it/come-arrivare/museo-del-cinema.html e non si cambia più.
+#    https://arriva-to.it/come-arrivare/museo-del-cinema.html e non si cambia più.
 # 3. Copia qui sotto tutto questo modello, compila e scegli «Create a new branch» › «Propose changes».
 # 4. I controlli sulla pull request ti dicono in italiano cosa manca o cosa non va.
 # Le righe che iniziano con # sono commenti: puoi lasciarle o cancellarle.

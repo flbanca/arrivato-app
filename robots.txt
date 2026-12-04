@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://arrivato.flbanca.it/sitemap.xml
+Sitemap: https://arriva-to.it/sitemap.xml

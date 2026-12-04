@@ -8,7 +8,7 @@ from motore import feed as b
 from motore.luogo import FermataVicina
 from tests.test_pagine import L
 
-BASE = "https://arrivato.flbanca.it/come-arrivare/"
+BASE = "https://arriva-to.it/come-arrivare/"
 
 
 def consiglio(**over):
@@ -86,7 +86,7 @@ class Valid(unittest.TestCase):
         tip = b.raccogli_tips([l], [])[0]
         self.assertEqual(tip["id"], "villaggio-natale-2026")
         self.assertEqual(tip["match"]["stopCodes"], ["1294"])
-        self.assertEqual(tip["url"], "https://arrivato.flbanca.it/come-arrivare/villaggio-di-natale.html")
+        self.assertEqual(tip["url"], "https://arriva-to.it/come-arrivare/villaggio-di-natale.html")
         self.assertEqual(tip["ctaLabel"], "Apri la guida")
         self.assertEqual(tip["endAt"], "2027-01-06T23:59:59+01:00")
 
@@ -228,7 +228,7 @@ class ConsigliDaEventi(unittest.TestCase):
         self.assertEqual(t["title"], "Come arrivare a Concerto di prova")
         self.assertEqual(t["body"], "Martedì 15 dicembre a Allianz Stadium: linee e fermate nella guida.")
         self.assertEqual(t["ctaLabel"], "Apri la guida")
-        self.assertEqual(t["url"], "https://arrivato.flbanca.it/eventi/concerto-di-prova-2026.html")
+        self.assertEqual(t["url"], "https://arriva-to.it/eventi/concerto-di-prova-2026.html")
         self.assertEqual(t["startAt"], "2026-12-12T00:00:00+01:00")
         self.assertEqual(t["endAt"], "2026-12-15T23:30:00+01:00")
         self.assertEqual(t["placements"], ["home", "stop", "nearby"])
