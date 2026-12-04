@@ -107,6 +107,19 @@ class PaginaLuogo(unittest.TestCase):
         self.assertIn('<span class="m">dic</span><span class="g">11</span><span class="w">ven</span>', card[0])
         self.assertNotIn("In corso", sezione)
 
+    def test_prossimi_eventi_slider(self):
+        from tests.test_eventi_pagine import CONCERTO, DOPO, PRIMA
+        h = pagina_luogo(L, G, [CONCERTO], PRIMA)
+        self.assertIn('<ul class="eventi-qui" id="eventi-qui">', h)
+        self.assertIn('<div class="frecce" hidden>', h)
+        self.assertIn('aria-label="Eventi precedenti" aria-controls="eventi-qui"', h)
+        self.assertIn('aria-label="Eventi successivi" aria-controls="eventi-qui"', h)
+        script = '<script src="/come-arrivare/eventi-slider.js" defer></script>'
+        self.assertEqual(h.count(script), 1)
+        self.assertLess(h.index("</footer>"), h.index(script))
+        self.assertNotIn("eventi-slider.js", pagina_luogo(L, G, [CONCERTO], DOPO))
+        self.assertNotIn("eventi-slider.js", pagina_luogo(L, G))
+
     def test_prossimi_eventi_in_corso(self):
         from tests.test_eventi_pagine import evento, PRIMA
         festa = evento("festa-2026", nome='"Festa d\'inverno"', inizio="2026-12-05", fine="2026-12-20")

@@ -140,9 +140,19 @@ def html_eventi_qui(l: Luogo, eventi: Iterable[Evento], adesso: datetime | None)
                     f'            <p class="serie-tag">{tag}</p>\n'
                     f'            <ul class="fogli">{fogli}</ul>\n'
                     f'          </li>')
+    # Le frecce nascono nascoste: le mostra eventi-slider.js. Senza JS la fila scorre lo stesso.
+    frecce = "".join(
+        f'<button type="button" class="freccia" data-verso="{verso}" aria-label="{etichetta}" '
+        f'aria-controls="eventi-qui">{icona(nome)}</button>'
+        for verso, etichetta, nome in (("-1", "Eventi precedenti", "chevron_left"), ("1", "Eventi successivi", "chevron_right")))
     return (f'      <section class="card prossimi-eventi" aria-labelledby="prossimi-eventi-h">\n'
-            f'        <h2 id="prossimi-eventi-h">Prossimi eventi qui</h2>\n'
-            f'        <ul class="eventi-qui">\n{chr(10).join(card)}\n        </ul>\n      </section>\n')
+            f'        <div class="slider-testa">\n'
+            f'          <h2 id="prossimi-eventi-h">Prossimi eventi qui</h2>\n'
+            f'          <div class="frecce" hidden>{frecce}</div>\n'
+            f'        </div>\n'
+            f'        <ul class="eventi-qui" id="eventi-qui">\n{chr(10).join(card)}\n        </ul>\n      </section>\n')
+
+SCRIPT_SLIDER = '  <script src="/come-arrivare/eventi-slider.js" defer></script>\n'
 
 def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None) -> str:
     url = f"{BASE}come-arrivare/{l.slug}.html"
@@ -171,6 +181,8 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
     if l.domande:
         faq = f'      <section class="card faq">\n        <h2>Domande frequenti</h2>\n{domande}\n      </section>\n'
     categoria, zona = CATEGORIE[l.categoria], ZONE[l.zona]
+    eventi_qui = html_eventi_qui(l, eventi, adesso)
+    script = SCRIPT_SLIDER if eventi_qui else ""
     crumbs = briciole([("Come arrivare", "/come-arrivare/"), (l.nome, None)])
 
     corpo = f'''<body>
@@ -185,7 +197,7 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
         <p class="meta">Ultimo controllo: <time datetime="{l.ultimo_controllo.isoformat()}">{data_lunga(l.ultimo_controllo)}</time>, su orari GTT e Muoversi a Torino. Prima di partire guarda gli avvisi GTT: deviazioni e scioperi cambiano i percorsi.</p>
       </header>
 {html_riquadri(l, gtfs)}
-{html_eventi_qui(l, eventi, adesso)}      <div class="story">
+{eventi_qui}      <div class="story">
       <div class="col">
 {html_partenze(l, gtfs)}
 {html_ritorno(l, gtfs)}
@@ -198,7 +210,7 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
     </main>
 {piede()}
   </div>
-</body>
+{script}</body>
 </html>
 '''
     og = f"{BASE}come-arrivare/{l.og_image}"

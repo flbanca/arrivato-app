@@ -5,7 +5,8 @@ from pathlib import Path
 
 CARTELLA = Path(__file__).resolve().parent.parent / "icone"
 ICONE = ("directions_walk", "directions_bus", "tram", "subway", "train", "schedule", "location_on", "search",
-         "stadium", "museum", "flight", "storefront", "theater_comedy", "park", "school", "arrow_forward", "help", "info", "event")
+         "stadium", "museum", "flight", "storefront", "theater_comedy", "park", "school", "arrow_forward", "help", "info", "event",
+         "chevron_left", "chevron_right")
 ICONA_CATEGORIA = {
     "stadi-e-arene": "stadium", "musei": "museum", "stazioni-e-aeroporto": "flight", "piazze-e-mercati": "storefront",
     "teatri-e-concerti": "theater_comedy", "parchi": "park", "universita-e-ospedali": "school",
