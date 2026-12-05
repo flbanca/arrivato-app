@@ -23,10 +23,10 @@ class Piede(unittest.TestCase):
                 inizio, fine = html.index("<footer"), html.index("</footer>") + len("</footer>")
                 self.assertEqual("\n".join(_righe(html[inizio:fine])), atteso)
 
-    def test_link_nuove_aperture_dopo_come_arrivare(self):
-        self.assertIn('<a href="/come-arrivare/">Come arrivare</a> · <a href="/aperture/">Nuove aperture</a> · ', piede())
+    def test_link_locali_dopo_come_arrivare(self):
+        self.assertIn('<a href="/come-arrivare/">Come arrivare</a> · <a href="/locali/">Locali del mese</a> · ', piede())
 
     def test_link_assoluti(self):
         # Lo stesso piede funziona dalla home, da /come-arrivare/ e da /eventi/.
-        for href in ('href="/come-arrivare/"', 'href="/aperture/"', 'href="/privacy.html"', 'href="/accessibilita.html"'):
+        for href in ('href="/come-arrivare/"', 'href="/locali/"', 'href="/privacy.html"', 'href="/accessibilita.html"'):
             self.assertIn(href, piede())

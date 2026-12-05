@@ -8,9 +8,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location("aperture_candidati", RADICE / "scripts" / "aperture_candidati.py")
+_spec = importlib.util.spec_from_file_location("locali_candidati", RADICE / "scripts" / "locali_candidati.py")
 ac = importlib.util.module_from_spec(_spec)
-sys.modules["aperture_candidati"] = ac  # serve alle dataclass del modulo
+sys.modules["locali_candidati"] = ac  # serve alle dataclass del modulo
 _spec.loader.exec_module(ac)
 
 RSS = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Prova</title>
@@ -65,7 +65,7 @@ class Filtro(unittest.TestCase):
 
 class Issue(unittest.TestCase):
     def test_titolo_e_testo(self):
-        self.assertEqual(ac.titolo_issue(ADESSO), "Aperture da verificare, settimana 50 del 2026")
+        self.assertEqual(ac.titolo_issue(ADESSO), "Locali da valutare, settimana 50 del 2026")
         trovati = ac.candidati(ac.leggi_feed(RSS), PROVA, ADESSO, set())
         testo = ac.testo_issue(trovati, ["Rotta"])
         self.assertIn("- [ ] A Torino apre un nuovo caffè in via Roma (Prova, 04/12): https://example.org/a\n", testo)
@@ -152,7 +152,7 @@ class Esegui(unittest.TestCase):
 class Fonti(unittest.TestCase):
     def test_file_delle_fonti(self):
         import tomllib
-        fonti = tomllib.loads((RADICE / "dati" / "fonti-aperture.toml").read_text(encoding="utf-8"))["fonte"]
+        fonti = tomllib.loads((RADICE / "dati" / "fonti-locali.toml").read_text(encoding="utf-8"))["fonte"]
         self.assertLessEqual(len(fonti), 5)
         for f in fonti:
             self.assertTrue(f["feed"].startswith("https://"), f)

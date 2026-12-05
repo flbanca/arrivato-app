@@ -1,9 +1,9 @@
 +++
-# Una nuova apertura: ristorante, bar, locale serale, pasticceria o gelateria a Torino.
-# Il file va in schede/aperture/ con un nome minuscolo con trattini: caffe-esempio.md (diventa /aperture/caffe-esempio.html).
+# Un locale di cui si parla: ristorante, bar, locale serale, pasticceria o gelateria a Torino.
+# Il file va in schede/locali/ con un nome minuscolo con trattini: caffe-esempio.md (diventa /locali/caffe-esempio.html).
 # I fatti (nome, indirizzo, data) vengono dalla fonte del locale: sito, profilo o comunicato. Un articolo serve
 # a scoprire il locale, non a scriverne la scheda.
-tipo = "apertura"
+tipo = "locale"
 # Nome del locale, testo semplice.
 nome = "Caffè Esempio"
 # Una tra: ristoranti, bar-e-caffe, locali-serali, pasticcerie-e-gelaterie.

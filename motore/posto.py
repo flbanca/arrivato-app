@@ -58,7 +58,7 @@ def carica_posto(testo: str, file: str, gtfs: Gtfs) -> Posto:
 
 def crea_posto(slug: str, nome: str, indirizzo: str, coordinate, fonte: str, ultimo_controllo: date,
                gtfs: Gtfs, file: str) -> Posto:
-    """Valida le coordinate e calcola le fermate vicine: la usano le schede posto e le schede apertura."""
+    """Valida le coordinate e calcola le fermate vicine: la usano le schede posto e le schede locale."""
     if not (isinstance(coordinate, list) and len(coordinate) == 2
             and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in coordinate)):
         raise SchedaError("servono [latitudine, longitudine], per esempio [45.0711, 7.6857]", file, "coordinate")

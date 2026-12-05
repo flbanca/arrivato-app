@@ -7,8 +7,8 @@ from pathlib import Path
 from .errori import SchedaError
 from .feed import build_feed, dumps, raccogli_tips, validate_feed
 from .gtfs import Gtfs
-from .apertura import Apertura, carica_apertura
-from .aperture_pagine import pagina_apertura, pagina_elenco_aperture
+from .locale import Locale, carica_locale
+from .locali_pagine import pagina_locale, pagina_elenco_locali
 from .evento import Evento, carica_evento
 from .eventi_pagine import pagina_calendario, pagina_evento
 from .indici import aggiorna_llms, sitemap
@@ -63,19 +63,19 @@ def carica_posti(radice: Path, gtfs: Gtfs) -> list[Posto]:
     return posti
 
 
-def carica_aperture(radice: Path, gtfs: Gtfs) -> list[Apertura]:
-    cartella = radice / "schede" / "aperture"
+def carica_locali(radice: Path, gtfs: Gtfs) -> list[Locale]:
+    cartella = radice / "schede" / "locali"
     if not cartella.is_dir():
         return []
-    aperture, errori = [], []
+    locali, errori = [], []
     for p in sorted(cartella.glob("*.md")):
         try:
-            aperture.append(carica_apertura(p.read_text(encoding="utf-8"), f"schede/aperture/{p.name}", gtfs))
+            locali.append(carica_locale(p.read_text(encoding="utf-8"), f"schede/locali/{p.name}", gtfs))
         except SchedaError as err:
             errori.append(str(err))
     if errori:
         raise SchedaError("\n".join(errori))
-    return aperture
+    return locali
 
 
 def carica_eventi(radice: Path, gtfs: Gtfs, luoghi: list[Luogo], posti: list[Posto] = ()) -> list[Evento]:
@@ -139,7 +139,7 @@ def controlla(radice: Path) -> list[str]:
     luoghi = carica_luoghi(radice, gtfs)
     posti = carica_posti(radice, gtfs)
     eventi = carica_eventi(radice, gtfs, luoghi, posti)
-    aperture = carica_aperture(radice, gtfs)
+    locali = carica_locali(radice, gtfs)
     carica_rimandi(radice)
     avvisi: list[str] = []
     raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
@@ -159,10 +159,10 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     luoghi = carica_luoghi(radice, gtfs)
     posti = carica_posti(radice, gtfs)
     eventi = carica_eventi(radice, gtfs, luoghi, posti)
-    aperture = carica_aperture(radice, gtfs)
+    locali = carica_locali(radice, gtfs)
     rimandi = carica_rimandi(radice)
     generate = {f"come-arrivare/{l.slug}.html" for l in luoghi} | {f"eventi/{ev.slug}.html" for ev in eventi}
-    generate |= {f"aperture/{a.slug}.html" for a in aperture} | {"aperture/index.html"}
+    generate |= {f"locali/{a.slug}.html" for a in locali} | {"locali/index.html"}
     for r in rimandi:
         for campo in ("da", "a"):
             percorso = r[campo]
@@ -185,7 +185,7 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
         if destinazione.exists():
             raise SchedaError(f"come-arrivare/{l.slug}.html esiste ancora come file a mano: cancellalo, ora lo genera la scheda")
         destinazione.write_text(pagina_luogo(l, gtfs, eventi, adesso), encoding="utf-8")
-    (uscita / "come-arrivare" / "index.html").write_text(pagina_archivio(luoghi, gtfs, eventi, adesso, aperture), encoding="utf-8")
+    (uscita / "come-arrivare" / "index.html").write_text(pagina_archivio(luoghi, gtfs, eventi, adesso, locali), encoding="utf-8")
     for c in categorie_usate(luoghi):
         d = uscita / "come-arrivare" / c
         d.mkdir(parents=True, exist_ok=True)
@@ -200,10 +200,10 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
         for ev in eventi:
             (uscita / "eventi" / f"{ev.slug}.html").write_text(pagina_evento(ev, gtfs, adesso, per_slug), encoding="utf-8")
         (uscita / "eventi" / "index.html").write_text(pagina_calendario(eventi, gtfs, adesso), encoding="utf-8")
-    (uscita / "aperture").mkdir(exist_ok=True)
-    for a in aperture:
-        (uscita / "aperture" / f"{a.slug}.html").write_text(pagina_apertura(a, gtfs, adesso), encoding="utf-8")
-    (uscita / "aperture" / "index.html").write_text(pagina_elenco_aperture(aperture, gtfs, adesso), encoding="utf-8")
+    (uscita / "locali").mkdir(exist_ok=True)
+    for a in locali:
+        (uscita / "locali" / f"{a.slug}.html").write_text(pagina_locale(a, gtfs, adesso), encoding="utf-8")
+    (uscita / "locali" / "index.html").write_text(pagina_elenco_locali(locali, gtfs, adesso), encoding="utf-8")
     for r in rimandi:
         ponte = (uscita / r["da"]).resolve()
         if not ponte.is_relative_to(uscita):
@@ -214,8 +214,8 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
         ponte.write_text(pagina_ponte(r["a"]), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")
     statiche = tomllib.loads((radice / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
-    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, aperture), encoding="utf-8")
-    (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso, aperture), encoding="utf-8")
+    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali), encoding="utf-8")
+    (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso, locali), encoding="utf-8")
     (uscita / "consigli").mkdir(exist_ok=True)
     (uscita / "consigli" / "feed.json").write_text(dumps(feed), encoding="utf-8")
     return avvisi

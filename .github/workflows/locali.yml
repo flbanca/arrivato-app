@@ -1,7 +1,7 @@
-name: Aperture
+name: Locali
 
-# Ogni lunedì legge i feed di dati/fonti-aperture.toml e apre una issue «Aperture da verificare» con i
-# titoli che parlano di nuove aperture. Non scrive schede, non tocca il repository né social/.
+# Ogni lunedì legge i feed di dati/fonti-locali.toml e apre una issue «Locali da valutare» con i
+# titoli che parlano di locali del mese. Non scrive schede, non tocca il repository né social/.
 on:
   schedule:
     # 06:00 UTC = 07 a Torino d'inverno, 08 d'estate.
@@ -13,7 +13,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: aperture
+  group: locali
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Leggi i feed e apri la issue
-        run: python scripts/aperture_candidati.py
+        run: python scripts/locali_candidati.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}

@@ -62,12 +62,12 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         run: TZ=America/New_York node --test .github/scripts/social-promemoria.test.mjs
 
-      - name: Elenco delle pagine di eventi e aperture
+      - name: Elenco delle pagine di eventi e locali
         if: steps.ora.outputs.salta != 'true'
         id: eventi
         run: |
           shopt -s nullglob
-          pagine=(_site/eventi/*.html _site/aperture/*.html)
+          pagine=(_site/eventi/*.html _site/locali/*.html)
           echo "pagine=${pagine[*]}" >> "$GITHUB_OUTPUT"
 
       - name: HTML valido (regole di accessibilità comprese)

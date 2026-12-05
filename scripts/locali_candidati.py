@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Raccolta settimanale dei candidati per le nuove aperture (spec 2026-12-05-nuove-aperture-design.md).
+"""Raccolta settimanale dei candidati per i locali del mese (spec 2026-12-05-nuove-aperture-design.md).
 
-Legge i feed di dati/fonti-aperture.toml, tiene i titoli degli ultimi 14 giorni che parlano di aperture,
-salta i link già presenti nelle issue con etichetta «aperture» e apre una issue. Non scrive schede e non
+Legge i feed di dati/fonti-locali.toml, tiene i titoli degli ultimi 14 giorni che parlano di aperture,
+salta i link già presenti nelle issue con etichetta «locali» e apre una issue. Non scrive schede e non
 tocca il repository. Solo libreria standard.
-    python3 scripts/aperture_candidati.py --prova   # stampa la issue invece di aprirla
+    python3 scripts/locali_candidati.py --prova   # stampa la issue invece di aprirla
 """
 import argparse
 import email.utils
@@ -25,17 +25,17 @@ from zoneinfo import ZoneInfo
 
 RADICE = Path(__file__).resolve().parent.parent
 ROMA = ZoneInfo("Europe/Rome")
-USER_AGENT = "arrivaTO-sito (+https://arriva-to.it; unofficial; aperture)"
+USER_AGENT = "arrivaTO-sito (+https://arriva-to.it; unofficial; locali)"
 GIORNI = 14
 MAX_FONTI = 5
-ETICHETTA = "aperture"
+ETICHETTA = "locali"
 ATOM = "{http://www.w3.org/2005/Atom}"
 PAROLE = re.compile(r"\b(apre|aprono|aprire|aprirlo|aprirla|riapre|apertura|aperture|inaugura|inaugurazione"
                     r"|ha aperto|hanno aperto|nuovo locale|nuovo ristorante|nuovo bar)\b")
 LINK = re.compile(r"https?://[^\s)>\]]+")
 ISTRUZIONI = ("Candidati trovati nei feed della settimana. Per ognuno cerca la fonte del locale (sito, profilo, "
               "comunicato): se il locale è a Torino e ha fermate GTT entro 400 m, scrivi la scheda in "
-              "`schede/aperture/` e apri una PR. Chiudi questa issue dicendo cosa è diventato scheda e cosa no.")
+              "`schede/locali/` e apri una PR. Chiudi questa issue dicendo cosa è diventato scheda e cosa no.")
 
 
 @dataclass
@@ -106,7 +106,7 @@ def candidati(voci: list[Voce], fonte: dict, adesso: datetime, visti: set[str]) 
 
 def titolo_issue(adesso: datetime) -> str:
     anno, settimana, _ = adesso.astimezone(ROMA).isocalendar()
-    return f"Aperture da verificare, settimana {settimana} del {anno}"
+    return f"Locali da valutare, settimana {settimana} del {anno}"
 
 
 def testo_issue(trovati: list[Voce], mancate: list[str]) -> str:
@@ -167,10 +167,10 @@ def visti_nelle_issue(repo: str) -> set[str]:
 
 
 def main(argv=None) -> int:
-    opzioni = argparse.ArgumentParser(description="Candidati della settimana per le nuove aperture.")
+    opzioni = argparse.ArgumentParser(description="Candidati della settimana per i locali del mese.")
     opzioni.add_argument("--prova", action="store_true", help="stampa la issue invece di aprirla")
     prova = opzioni.parse_args(argv).prova
-    fonti = tomllib.loads((RADICE / "dati" / "fonti-aperture.toml").read_text(encoding="utf-8"))["fonte"]
+    fonti = tomllib.loads((RADICE / "dati" / "fonti-locali.toml").read_text(encoding="utf-8"))["fonte"]
     adesso = datetime.now(timezone.utc)
     if prova:
         return esegui(fonti, scarica, set(), lambda t, c: print(f"{t}\n\n{c}"), adesso)

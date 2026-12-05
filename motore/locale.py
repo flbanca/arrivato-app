@@ -1,9 +1,9 @@
-# motore/apertura.py
-# Una nuova apertura (ristorante, bar, locale): i campi del locale più un Posto con le fermate vicine.
+# motore/locale.py
+# Un locale di cui si parla (ristorante, bar, locale): i campi del locale più un Posto con le fermate vicine.
 # Spec: 2026-12-05-nuove-aperture-design.md.
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from .elenchi import CATEGORIE_APERTURA
+from .elenchi import CATEGORIE_LOCALE
 from .errori import SchedaError
 from .gtfs import Gtfs
 from .luogo import SLUG, _etichetta, _stringa
@@ -16,7 +16,7 @@ NOTI = {"tipo", "nome", "categoria", "indirizzo", "coordinate", "apertura", "fon
 
 
 @dataclass
-class Apertura:
+class Locale:
     slug: str
     nome: str
     categoria: str
@@ -41,15 +41,15 @@ def _https(valore, file: str, campo: str) -> str:
     return testo
 
 
-def carica_apertura(testo: str, file: str, gtfs: Gtfs) -> Apertura:
+def carica_locale(testo: str, file: str, gtfs: Gtfs) -> Locale:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
         raise SchedaError("il nome del file deve essere minuscolo con trattini, per esempio caffe-esempio.md", file)
     if slug == "index":
-        raise SchedaError("index.md non è ammesso: aperture/index.html è l'elenco; usa il nome del locale", file)
+        raise SchedaError("index.md non è ammesso: locali/index.html è l'elenco; usa il nome del locale", file)
     c, corpo = leggi_scheda(testo, file)
-    if c.get("tipo") != "apertura":
-        raise SchedaError('in schede/aperture/ serve tipo = "apertura"', file, "tipo")
+    if c.get("tipo") != "locale":
+        raise SchedaError('in schede/locali/ serve tipo = "locale"', file, "tipo")
     sconosciuti = set(c) - NOTI
     if sconosciuti:
         raise SchedaError(f"campi non previsti: {', '.join(sorted(sconosciuti))}", file)
@@ -58,8 +58,8 @@ def carica_apertura(testo: str, file: str, gtfs: Gtfs) -> Apertura:
 
     nome = _etichetta(c.get("nome"), file, "nome")
     categoria = _stringa(c.get("categoria"), file, "categoria")
-    if categoria not in CATEGORIE_APERTURA:
-        raise SchedaError(f"categoria non ammessa; scegli tra: {', '.join(CATEGORIE_APERTURA)}", file, "categoria")
+    if categoria not in CATEGORIE_LOCALE:
+        raise SchedaError(f"categoria non ammessa; scegli tra: {', '.join(CATEGORIE_LOCALE)}", file, "categoria")
     indirizzo = _etichetta(c.get("indirizzo"), file, "indirizzo")
     fonte = _https(c.get("fonte"), file, "fonte")
     sito = _https(c["sito"], file, "sito") if "sito" in c else None
@@ -72,5 +72,5 @@ def carica_apertura(testo: str, file: str, gtfs: Gtfs) -> Apertura:
         raise SchedaError(f"l'apertura è più di {GIORNI_IN_ANTICIPO} giorni dopo l'ultimo controllo: aggiungi la scheda più avanti",
                           file, "apertura")
     posto = crea_posto(slug, nome, indirizzo, c.get("coordinate"), fonte, ultimo, gtfs, file)
-    return Apertura(slug=slug, nome=nome, categoria=categoria, apertura=apertura, fonte=fonte, sito=sito,
+    return Locale(slug=slug, nome=nome, categoria=categoria, apertura=apertura, fonte=fonte, sito=sito,
                     descrizione=descrizione, ultimo_controllo=ultimo, posto=posto)

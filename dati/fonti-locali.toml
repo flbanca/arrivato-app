@@ -1,4 +1,4 @@
-# Fonti per la raccolta settimanale delle nuove aperture (scripts/aperture_candidati.py), al massimo 5.
+# Fonti per la raccolta settimanale dei locali del mese (scripts/locali_candidati.py), al massimo 5.
 # Solo feed RSS o Atom pubblici, con il percorso del feed permesso da robots.txt per il nostro User-Agent
 # (controllato il 2026-12-05 con urllib.robotparser). solo_torino = true: tiene solo i titoli con «Torino».
 [[fonte]]
