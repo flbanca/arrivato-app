@@ -5,6 +5,7 @@ from datetime import date, datetime
 from .elenchi import CATEGORIE_EVENTO, STATI_EVENTO
 from .errori import SchedaError
 from .gtfs import Gtfs
+from .posto import Posto
 from .luogo import Luogo, SLUG, _controlla_consiglio, _etichetta, _stringa, _testo
 from .scheda import leggi_scheda
 from .tempo import ErroreTempo, rome_datetime
@@ -21,7 +22,7 @@ class Evento:
     slug: str
     nome: str
     categoria: str
-    luogo: Luogo
+    luogo: Luogo | Posto
     inizio: datetime
     fine: datetime
     tutto_il_giorno: bool
@@ -60,7 +61,7 @@ def _https(c: dict, file: str, campo: str) -> str | None:
         raise SchedaError("serve un indirizzo che inizia con https://", file, campo)
     return valore
 
-def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo]) -> Evento:
+def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo | Posto]) -> Evento:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
         raise SchedaError("il nome del file deve essere minuscolo con trattini, per esempio villaggio-di-natale-2026.md", file)
@@ -86,7 +87,7 @@ def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo]) -
     slug_luogo = _stringa(c.get("luogo"), file, "luogo")
     luogo = luoghi.get(slug_luogo)
     if luogo is None:
-        raise SchedaError(f"il luogo {slug_luogo!r} non esiste; luoghi disponibili: {', '.join(sorted(luoghi))}", file, "luogo")
+        raise SchedaError(f"il luogo {slug_luogo!r} non esiste in schede/luoghi/ né in schede/posti/; disponibili: {', '.join(sorted(luoghi))}", file, "luogo")
 
     inizio = _data(c.get("inizio"), False, file, "inizio")
     fine = _data(c.get("fine"), True, file, "fine")

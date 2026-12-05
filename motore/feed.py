@@ -11,6 +11,7 @@ import re
 from datetime import date, datetime, time, timedelta
 
 from .pagine import BASE
+from .posto import Posto
 from .tempo import ROME, ErroreTempo, iso, rome_datetime as _rome_datetime  # noqa: F401
 URL_PREFIX = BASE + "come-arrivare/"
 URL_PREFIXES = (URL_PREFIX, BASE + "eventi/")
@@ -21,7 +22,7 @@ TITLE_MAX = 60
 BODY_MAX = 120
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STOP_RE = re.compile(r"^[0-9]+$")
-LINE_RE = re.compile(r"^[0-9A-Za-z]+(?:[ /][0-9A-Za-z]*)*/?$")
+LINE_RE = re.compile(r"^[0-9A-Za-z]+(?:[ /][0-9A-Za-z]+)*[/+]?$")
 # Pictographic emoji ranges: the app's UI copy never uses emoji.
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
@@ -269,18 +270,20 @@ def tip_da_evento(ev, avvisi: list[str], adesso: datetime | None = None, *, gtfs
         raise FeedError(f"{ev.slug}: attivo deve essere true o false")
     if not attivo:
         return None
+    su_posto = isinstance(ev.luogo, Posto)
     inizio_default = datetime.combine(ev.inizio.astimezone(ROME).date() - timedelta(days=3), time(0, 0), tzinfo=ROME)
     meta = {
         "consiglio_id": c.get("id", ev.slug), "consiglio_enabled": True,
         "consiglio_priority": c.get("priorita", 60),
         "consiglio_title": c.get("titolo", f"Come arrivare a {ev.nome}"),
-        "consiglio_body": c.get("testo", f"{_quando_breve(ev)} a {ev.luogo.nome}: linee e fermate nella guida."),
+        "consiglio_body": c.get("testo", f"{_quando_breve(ev)} a {ev.luogo.nome}: "
+                                         + ("fermate vicine nella pagina." if su_posto else "linee e fermate nella guida.")),
         "consiglio_cta": c.get("cta", "Apri la guida"),
         "consiglio_start": c.get("inizio", inizio_default),
         "consiglio_end": c.get("fine", ev.fine),
         "consiglio_placements": c.get("posizioni", list(PLACEMENTS)),
         "consiglio_stop_codes": c.get("fermate", [f.codice for f in ev.luogo.fermate]),
-        "consiglio_line_ids": c.get("linee", _linee_mostrate(ev.luogo, gtfs)),
+        "consiglio_line_ids": c.get("linee", [] if su_posto else _linee_mostrate(ev.luogo, gtfs)),
         "consiglio_icon": c.get("icona"),
     }
     try:

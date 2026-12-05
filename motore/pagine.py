@@ -9,10 +9,11 @@ from .elenchi import CATEGORIE, CATEGORIE_EVENTO, ZONE
 from .icone import ICONA_CATEGORIA, ICONA_MODO, icona
 from .layout import BASE, APP_STORE, MESI, e, data_lunga, jsonld, head, testata, piede, con_arrivato, briciole  # noqa: F401
 from .luogo import Luogo
+from .posto import LINEE_RIQUADRO, Posto
 from .tempo import iso
 from .testo import blocchi, in_linea, testo_semplice
 
-def fermate_righe(l: Luogo, gtfs: Gtfs) -> list[tuple[str, str, str]]:
+def fermate_righe(l: Luogo | Posto, gtfs: Gtfs) -> list[tuple[str, str, str]]:
     righe = []
     for fv in l.fermate:
         f = gtfs.fermata(fv.codice)
@@ -82,6 +83,34 @@ def html_ritorno(l: Luogo, gtfs: Gtfs) -> str:
         <h2>Il ritorno</h2>
         {blocchi(l.ritorno, gtfs)}
       </section>'''
+
+def html_riquadri_posto(p: Posto, gtfs: Gtfs) -> str:
+    """I quattro riquadri «In breve» per un evento su un posto: niente tempi da Porta Susa o Porta Nuova."""
+    prima = gtfs.fermata(p.fermate[0].codice)
+    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in p.linee[:LINEE_RIQUADRO])
+    fatti = "\n".join([
+        _fatto("directions_bus", "Linee", chip),
+        _fatto("location_on", "Fermata più vicina", f'{e(prima.nome)} <span class="code">{e(prima.codice)}</span>'),
+        _fatto("directions_walk", "Distanza", e(f"circa {p.distanze[prima.codice]} m in linea d'aria")),
+        _fatto("location_on", "Indirizzo", e(p.indirizzo)),
+    ])
+    return f'''      <section class="facts" aria-label="In breve">
+{fatti}
+      </section>'''
+
+
+def html_fermate_posto(p: Posto, gtfs: Gtfs) -> str:
+    """Le fermate calcolate, con la distanza; il titolo lo mette chi chiama."""
+    voci = "\n".join(
+        f'          <li data-codice="{e(c)}">{icona("location_on")}<span class="name">{e(n)}</span>'
+        f'<span class="code"><span class="sr">codice </span>{e(c)}</span><span class="lines">{linee}</span>'
+        f'<span class="dist">circa {p.distanze[c]} m</span></li>'
+        for n, c, linee in fermate_righe(p, gtfs))
+    return f'''        <ul class="stops-list">
+{voci}
+        </ul>
+        <p class="meta">Il codice è scritto sul cartello della fermata: in arrivaTO lo cerchi per vedere i passaggi in tempo reale.</p>'''
+
 
 def html_fermate(l: Luogo, gtfs: Gtfs) -> str:
     fermate = "\n".join(

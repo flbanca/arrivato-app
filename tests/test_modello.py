@@ -3,6 +3,7 @@ from pathlib import Path
 from motore.gtfs import Gtfs
 from motore.evento import carica_evento
 from motore.luogo import carica_luogo
+from motore.posto import carica_posto
 
 RADICE = Path(__file__).resolve().parent.parent
 
@@ -17,3 +18,8 @@ class Modello(unittest.TestCase):
         ev = carica_evento((RADICE / "schede/_modelli/evento.md").read_text(encoding="utf-8"), "schede/eventi/concerto-di-esempio-2027.md", g, luoghi)
         self.assertEqual(ev.luogo.slug, "inalpi-arena")
         self.assertFalse(ev.tutto_il_giorno)
+
+    def test_il_modello_posto_e_una_scheda_valida(self):
+        g = Gtfs.da_file(RADICE / "dati" / "fermate.json")
+        p = carica_posto((RADICE / "schede/_modelli/posto.md").read_text(encoding="utf-8"), "schede/posti/piazza-castello.md", g)
+        self.assertEqual(p.fermate[0].codice, "472")

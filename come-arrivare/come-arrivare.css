@@ -27,8 +27,8 @@
 .cover .tag .ic { width:22px; height:22px; }
 .cover .tag a, .cover .crumbs a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
 .cover .tag a { white-space:nowrap; }
-.cover .tag a.sep { white-space:normal; min-width:0; line-height:1.3; }
-.cover .tag a.sep span::before { content:"·\a0"; content:"·\a0" / ""; }
+.cover .tag .sep { white-space:normal; min-width:0; line-height:1.3; }
+.cover .tag .sep span::before { content:"·\a0"; content:"·\a0" / ""; }
 .cover .tag a:hover, .cover .crumbs a:hover { text-decoration:underline; }
 nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 
@@ -60,6 +60,7 @@ ul.stops-list .ic { color:var(--accent-deep); width:22px; height:22px; }
 ul.stops-list .name { font-weight:700; min-width:0; overflow-wrap:break-word; }
 ul.stops-list .code { font-weight:800; font-variant-numeric:tabular-nums; background:rgba(12,18,32,.06); border-radius:8px; padding:2px 8px; }
 ul.stops-list .lines { grid-column:2 / -1; font-size:15px; color:var(--ink-soft); line-height:1.8; }
+ul.stops-list .dist { grid-column:2 / -1; font-size:14px; color:var(--ink-mute); }
 .stops > .meta { margin:12px 0 0; }
 
 /* Sui grandi schermi: partenze e ritorno a sinistra, fermate a destra. */

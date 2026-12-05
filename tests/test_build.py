@@ -106,7 +106,7 @@ Il racconto.
 
 
 class ConEventi(unittest.TestCase):
-    def repo(self, t, eventi: dict, rimandi: str | None = None):
+    def repo(self, t, eventi: dict, rimandi: str | None = None, posti: dict | None = None):
         radice = Path(t) / "repo"
         shutil.copytree(RADICE, radice, ignore=shutil.ignore_patterns(".git", "_site", "__pycache__", ".superpowers"))
         (radice / "schede" / "eventi").mkdir(exist_ok=True)
@@ -114,6 +114,10 @@ class ConEventi(unittest.TestCase):
             (radice / "schede" / "eventi" / nome).write_text(testo, encoding="utf-8")
         if rimandi is not None:
             (radice / "dati" / "rimandi.toml").write_text(rimandi, encoding="utf-8")
+        if posti:
+            (radice / "schede" / "posti").mkdir(exist_ok=True)
+            for nome, testo in posti.items():
+                (radice / "schede" / "posti" / nome).write_text(testo, encoding="utf-8")
         return radice
 
     def due(self):
@@ -209,6 +213,46 @@ class ConEventi(unittest.TestCase):
                 with self.assertRaises(SchedaError) as e:
                     build(self.repo(t, self.due(), f'[[rimando]]\nda = "{da}"\na = "{a}"\n'), Path(t) / "out", ADESSO)
                 self.assertIn(".html", str(e.exception))
+
+
+    POSTO_CASTELLO = ('+++\ntipo = "posto"\nnome = "Piazza Castello"\nindirizzo = "Piazza Castello, Torino"\n'
+                      'coordinate = [45.0711, 7.6857]\nfonte = "https://www.openstreetmap.org/?mlat=45.0711&mlon=7.6857"\n'
+                      'ultimo_controllo = 2026-12-05\n+++\n')
+
+    def test_evento_su_un_posto(self):
+        evento = SCHEDA_EVENTO.format(nome="Festa in piazza", inizio="2026-12-20", fine="2026-12-20", stato="confermato", extra="").replace(
+            'luogo = "piazza-solferino"', 'luogo = "piazza-castello"')
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {"festa-in-piazza-2026.md": evento}, posti={"piazza-castello.md": self.POSTO_CASTELLO})
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            html = (out / "eventi/festa-in-piazza-2026.html").read_text()
+            self.assertIn("Le fermate vicine a Piazza Castello", html)
+            self.assertIn('<li data-codice="472">', html)
+            self.assertFalse((out / "come-arrivare/piazza-castello.html").exists())
+            self.assertFalse((out / "schede").exists())
+            self.assertIn("Festa in piazza", (out / "eventi/index.html").read_text())
+            feed = json.loads((out / "consigli/feed.json").read_text())
+            tip = next(x for x in feed["tips"] if x["id"] == "festa-in-piazza-2026")
+            self.assertEqual(tip["match"]["stopCodes"][:3], ["472", "471", "245"])
+            self.assertEqual(tip["match"]["lineIds"], [])
+
+    def test_slug_doppio_tra_luogo_e_posto(self):
+        doppio = self.POSTO_CASTELLO.replace("Piazza Castello", "Piazza Solferino")
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, posti={"piazza-solferino.md": doppio})
+            with self.assertRaises(SchedaError) as e:
+                build(radice, Path(t) / "out", ADESSO)
+            self.assertIn("piazza-solferino", str(e.exception))
+            self.assertIn("sia una guida luogo sia un posto", str(e.exception))
+
+    def test_errore_nella_scheda_posto(self):
+        rotto = self.POSTO_CASTELLO.replace("[45.0711, 7.6857]", "[44.0, 8.0]")
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, posti={"piazza-castello.md": rotto})
+            with self.assertRaises(SchedaError) as e:
+                build(radice, Path(t) / "out", ADESSO)
+            self.assertIn("schede/posti/piazza-castello.md: coordinate: nessuna fermata GTT entro 400 m", str(e.exception))
 
 
 class LineaDiComando(unittest.TestCase):
