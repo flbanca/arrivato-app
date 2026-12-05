@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Raccolta settimanale dei candidati per le nuove aperture (spec 2026-12-05-nuove-aperture-design.md).
+
+Legge i feed di dati/fonti-aperture.toml, tiene i titoli degli ultimi 14 giorni che parlano di aperture,
+salta i link già presenti nelle issue con etichetta «aperture» e apre una issue. Non scrive schede e non
+tocca il repository. Solo libreria standard.
+    python3 scripts/aperture_candidati.py --prova   # stampa la issue invece di aprirla
+"""
+import argparse
+import email.utils
+import html
+import json
+import os
+import re
+import sys
+import tomllib
+import unicodedata
+import urllib.request
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+RADICE = Path(__file__).resolve().parent.parent
+ROMA = ZoneInfo("Europe/Rome")
+USER_AGENT = "arrivaTO-sito (+https://arriva-to.it; unofficial; aperture)"
+GIORNI = 14
+MAX_FONTI = 5
+ETICHETTA = "aperture"
+ATOM = "{http://www.w3.org/2005/Atom}"
+PAROLE = re.compile(r"\b(apre|aprono|aprire|aprirlo|aprirla|riapre|apertura|aperture|inaugura|inaugurazione"
+                    r"|ha aperto|hanno aperto|nuovo locale|nuovo ristorante|nuovo bar)\b")
+LINK = re.compile(r"https?://[^\s)>\]]+")
+ISTRUZIONI = ("Candidati trovati nei feed della settimana. Per ognuno cerca la fonte del locale (sito, profilo, "
+              "comunicato): se il locale è a Torino e ha fermate GTT entro 400 m, scrivi la scheda in "
+              "`schede/aperture/` e apri una PR. Chiudi questa issue dicendo cosa è diventato scheda e cosa no.")
+
+
+@dataclass
+class Voce:
+    titolo: str
+    link: str
+    data: datetime | None
+    fonte: str = ""
+
+
+def normalizza(testo: str) -> str:
+    scomposto = unicodedata.normalize("NFKD", testo)
+    return "".join(c for c in scomposto if not unicodedata.combining(c)).lower()
+
+
+def _aware(d: datetime) -> datetime:
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _data_rss(testo: str) -> datetime | None:
+    try:
+        return _aware(email.utils.parsedate_to_datetime(testo.strip()))
+    except (TypeError, ValueError):
+        return None
+
+
+def _data_atom(testo: str) -> datetime | None:
+    try:
+        return _aware(datetime.fromisoformat(testo.strip().replace("Z", "+00:00")))
+    except ValueError:
+        return None
+
+
+def leggi_feed(dati: bytes) -> list[Voce]:
+    radice = ET.fromstring(dati)
+    voci = []
+    for item in radice.iter("item"):
+        titolo = html.unescape((item.findtext("title") or "").strip())
+        link = (item.findtext("link") or "").strip()
+        if titolo and link:
+            voci.append(Voce(titolo, link, _data_rss(item.findtext("pubDate") or "")))
+    for entry in radice.iter(f"{ATOM}entry"):
+        titolo = html.unescape((entry.findtext(f"{ATOM}title") or "").strip())
+        link = next((l.get("href") for l in entry.findall(f"{ATOM}link")
+                     if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
+        data = _data_atom(entry.findtext(f"{ATOM}published") or entry.findtext(f"{ATOM}updated") or "")
+        if titolo and link:
+            voci.append(Voce(titolo, link, data))
+    return voci
+
+
+def candidati(voci: list[Voce], fonte: dict, adesso: datetime, visti: set[str]) -> list[Voce]:
+    limite = adesso - timedelta(days=GIORNI)
+    trovati = []
+    for v in voci:
+        titolo = normalizza(v.titolo)
+        if not PAROLE.search(titolo):
+            continue
+        if fonte.get("solo_torino") and "torino" not in titolo:
+            continue
+        if v.data is not None and v.data < limite:
+            continue
+        if v.link in visti:
+            continue
+        trovati.append(Voce(v.titolo, v.link, v.data, fonte["nome"]))
+    return trovati
+
+
+def titolo_issue(adesso: datetime) -> str:
+    anno, settimana, _ = adesso.astimezone(ROMA).isocalendar()
+    return f"Aperture da verificare, settimana {settimana} del {anno}"
+
+
+def testo_issue(trovati: list[Voce], mancate: list[str]) -> str:
+    righe = [ISTRUZIONI, ""]
+    for v in trovati:
+        quando = v.data.astimezone(ROMA).strftime("%d/%m") if v.data else "data non indicata"
+        righe.append(f"- [ ] {v.titolo} ({v.fonte}, {quando}): {v.link}")
+    if mancate:
+        righe += ["", f"Fonti che non hanno risposto: {', '.join(mancate)}."]
+    return "\n".join(righe) + "\n"
+
+
+def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: datetime) -> int:
+    """0 = fatto (anche senza candidati); 1 = nessuna fonte ha risposto."""
+    fonti = fonti[:MAX_FONTI]
+    gia = set(visti)
+    trovati, mancate = [], []
+    for f in fonti:
+        try:
+            voci = leggi_feed(scarica(f["feed"]))
+        except (OSError, ET.ParseError, ValueError) as err:
+            mancate.append(f["nome"])
+            print(f"{f['nome']}: {err}", file=sys.stderr)
+            continue
+        for v in candidati(voci, f, adesso, gia):
+            gia.add(v.link)
+            trovati.append(v)
+    if fonti and len(mancate) == len(fonti):
+        print("nessuna fonte ha risposto", file=sys.stderr)
+        return 1
+    if not trovati:
+        print("nessun candidato questa settimana")
+        return 0
+    apri_issue(titolo_issue(adesso), testo_issue(trovati, mancate))
+    return 0
+
+
+def scarica(url: str) -> bytes:
+    richiesta = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(richiesta, timeout=20) as risposta:
+        return risposta.read()
+
+
+def _github(metodo: str, percorso: str, corpo: dict | None = None):
+    richiesta = urllib.request.Request(
+        f"https://api.github.com{percorso}", method=metodo,
+        data=None if corpo is None else json.dumps(corpo).encode("utf-8"),
+        headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json",
+                 "User-Agent": USER_AGENT})
+    with urllib.request.urlopen(richiesta, timeout=20) as risposta:
+        return json.load(risposta)
+
+
+def visti_nelle_issue(repo: str) -> set[str]:
+    issues = _github("GET", f"/repos/{repo}/issues?labels={ETICHETTA}&state=all&per_page=100")
+    return {link for i in issues for link in LINK.findall(i.get("body") or "")}
+
+
+def main(argv=None) -> int:
+    opzioni = argparse.ArgumentParser(description="Candidati della settimana per le nuove aperture.")
+    opzioni.add_argument("--prova", action="store_true", help="stampa la issue invece di aprirla")
+    prova = opzioni.parse_args(argv).prova
+    fonti = tomllib.loads((RADICE / "dati" / "fonti-aperture.toml").read_text(encoding="utf-8"))["fonte"]
+    adesso = datetime.now(timezone.utc)
+    if prova:
+        return esegui(fonti, scarica, set(), lambda t, c: print(f"{t}\n\n{c}"), adesso)
+    repo = os.environ["GITHUB_REPOSITORY"]
+    apri = lambda t, c: _github("POST", f"/repos/{repo}/issues", {"title": t, "body": c, "labels": [ETICHETTA]})
+    return esegui(fonti, scarica, visti_nelle_issue(repo), apri, adesso)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

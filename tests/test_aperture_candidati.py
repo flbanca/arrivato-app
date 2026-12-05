@@ -1,0 +1,126 @@
+import importlib.util
+import sys
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+RADICE = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("aperture_candidati", RADICE / "scripts" / "aperture_candidati.py")
+ac = importlib.util.module_from_spec(_spec)
+sys.modules["aperture_candidati"] = ac  # serve alle dataclass del modulo
+_spec.loader.exec_module(ac)
+
+RSS = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Prova</title>
+<item><title><![CDATA[A Torino apre un nuovo caffè in via Roma]]></title><link>https://example.org/a</link><pubDate>Fri, 04 Dec 2026 10:00:00 +0100</pubDate></item>
+<item><title>Inaugurazione del ristorante Esempio</title><link>https://example.org/b</link><pubDate>Thu, 03 Dec 2026 10:00:00 +0100</pubDate></item>
+<item><title>Truffa agli anziani</title><link>https://example.org/c</link><pubDate>Fri, 04 Dec 2026 10:00:00 +0100</pubDate></item>
+<item><title>Il bar ha aperto a Milano</title><link>https://example.org/d</link><pubDate>Mon, 02 Nov 2026 10:00:00 +0100</pubDate></item>
+<item><title>Quattro amiche decidono di aprirlo a Torino &amp;amp; altro</title><link>https://example.org/e</link></item>
+</channel></rss>""".encode("utf-8")
+ATOM = b"""<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Prova</title>
+<entry><title>Nuovo ristorante in Vanchiglia</title><link rel="alternate" href="https://example.org/f"/><updated>2026-12-04T09:00:00Z</updated></entry>
+<entry><title>Notizia qualsiasi</title><link href="https://example.org/g"/><updated>2026-12-04T09:00:00Z</updated></entry>
+</feed>"""
+ADESSO = datetime(2026, 12, 7, 6, 0, tzinfo=timezone.utc)
+PROVA = {"nome": "Prova", "feed": "https://example.org/rss"}
+
+
+class Lettura(unittest.TestCase):
+    def test_rss(self):
+        voci = ac.leggi_feed(RSS)
+        self.assertEqual(len(voci), 5)
+        self.assertEqual(voci[0].titolo, "A Torino apre un nuovo caffè in via Roma")
+        self.assertEqual(voci[4].titolo, "Quattro amiche decidono di aprirlo a Torino & altro")
+        self.assertIsNone(voci[4].data)
+        self.assertEqual(voci[0].data, datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc))
+
+    def test_atom(self):
+        voci = ac.leggi_feed(ATOM)
+        self.assertEqual([v.link for v in voci], ["https://example.org/f", "https://example.org/g"])
+        self.assertEqual(voci[0].data, datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc))
+
+    def test_normalizza(self):
+        self.assertEqual(ac.normalizza("Caffè INAUGURA"), "caffe inaugura")
+
+
+class Filtro(unittest.TestCase):
+    def test_parole_finestra_e_senza_data(self):
+        links = [v.link for v in ac.candidati(ac.leggi_feed(RSS), PROVA, ADESSO, set())]
+        self.assertEqual(links, ["https://example.org/a", "https://example.org/b", "https://example.org/e"])
+        self.assertEqual([v.link for v in ac.candidati(ac.leggi_feed(ATOM), PROVA, ADESSO, set())], ["https://example.org/f"])
+
+    def test_solo_torino(self):
+        fonte = dict(PROVA, solo_torino=True)
+        self.assertEqual([v.link for v in ac.candidati(ac.leggi_feed(RSS), fonte, ADESSO, set())],
+                         ["https://example.org/a", "https://example.org/e"])
+
+    def test_visti_e_nome_fonte(self):
+        trovati = ac.candidati(ac.leggi_feed(RSS), PROVA, ADESSO, {"https://example.org/a"})
+        self.assertNotIn("https://example.org/a", [v.link for v in trovati])
+        self.assertEqual({v.fonte for v in trovati}, {"Prova"})
+
+
+class Issue(unittest.TestCase):
+    def test_titolo_e_testo(self):
+        self.assertEqual(ac.titolo_issue(ADESSO), "Aperture da verificare, settimana 50 del 2026")
+        trovati = ac.candidati(ac.leggi_feed(RSS), PROVA, ADESSO, set())
+        testo = ac.testo_issue(trovati, ["Rotta"])
+        self.assertIn("- [ ] A Torino apre un nuovo caffè in via Roma (Prova, 04/12): https://example.org/a\n", testo)
+        self.assertIn("(Prova, data non indicata): https://example.org/e", testo)
+        self.assertIn("Fonti che non hanno risposto: Rotta.", testo)
+        self.assertIn("fonte del locale", testo)
+
+
+class Esegui(unittest.TestCase):
+    def fonti(self):
+        return [PROVA, {"nome": "Atom", "feed": "https://example.org/atom"}, {"nome": "Rotta", "feed": "https://example.org/x"},
+                {"nome": "Doppia", "feed": "https://example.org/rss2"}]
+
+    def scarica(self, url):
+        dati = {"https://example.org/rss": RSS, "https://example.org/atom": ATOM, "https://example.org/rss2": RSS}
+        if url not in dati:
+            raise OSError("non raggiungibile")
+        return dati[url]
+
+    def test_apre_una_issue_senza_doppioni(self):
+        aperte = []
+        codice = ac.esegui(self.fonti(), self.scarica, set(), lambda t, c: aperte.append((t, c)), ADESSO)
+        self.assertEqual(codice, 0)
+        self.assertEqual(len(aperte), 1)
+        titolo, testo = aperte[0]
+        self.assertEqual(testo.count("https://example.org/a"), 1)
+        self.assertIn("https://example.org/f", testo)
+        self.assertIn("Fonti che non hanno risposto: Rotta.", testo)
+
+    def test_nessun_candidato_nessuna_issue(self):
+        aperte = []
+        visti = {f"https://example.org/{x}" for x in "abef"}
+        self.assertEqual(ac.esegui(self.fonti(), self.scarica, visti, lambda t, c: aperte.append(t), ADESSO), 0)
+        self.assertEqual(aperte, [])
+
+    def test_tutte_le_fonti_giu(self):
+        aperte = []
+        rotte = [{"nome": "Rotta", "feed": "https://example.org/x"}]
+        self.assertEqual(ac.esegui(rotte, self.scarica, set(), lambda t, c: aperte.append(t), ADESSO), 1)
+        self.assertEqual(aperte, [])
+
+    def test_xml_rotto_conta_come_fonte_giu(self):
+        aperte = []
+        codice = ac.esegui([PROVA], lambda u: b"<rss><channel>", set(), lambda t, c: aperte.append(t), ADESSO)
+        self.assertEqual(codice, 1)
+
+    def test_al_massimo_cinque_fonti(self):
+        chiamate = []
+        fonti = [{"nome": f"F{i}", "feed": f"https://example.org/{i}"} for i in range(7)]
+        ac.esegui(fonti, lambda u: chiamate.append(u) or ATOM, set(), lambda t, c: None, ADESSO)
+        self.assertEqual(len(chiamate), 5)
+
+
+class Fonti(unittest.TestCase):
+    def test_file_delle_fonti(self):
+        import tomllib
+        fonti = tomllib.loads((RADICE / "dati" / "fonti-aperture.toml").read_text(encoding="utf-8"))["fonte"]
+        self.assertLessEqual(len(fonti), 5)
+        for f in fonti:
+            self.assertTrue(f["feed"].startswith("https://"), f)
+            self.assertEqual(set(f) - {"nome", "feed", "solo_torino"}, set(), f)
