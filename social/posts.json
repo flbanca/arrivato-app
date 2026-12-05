@@ -758,7 +758,8 @@
         "cremagliera 79 in servizio domenica 6/12 (orari MaTO: da Sassi 10:12–17:32 ogni 40 minuti, ultima discesa 17:20)"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-07-festivo",
