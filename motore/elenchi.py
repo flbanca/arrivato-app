@@ -27,3 +27,16 @@ CATEGORIE_EVENTO = {
     "manifestazioni-e-cortei": "Manifestazioni e cortei",
 }
 STATI_EVENTO = ("confermato", "anticipato dalla stampa")
+CATEGORIE_APERTURA = {
+    "ristoranti": "Ristoranti",
+    "bar-e-caffe": "Bar e caffè",
+    "locali-serali": "Locali serali",
+    "pasticcerie-e-gelaterie": "Pasticcerie e gelaterie",
+}
+# Tipo schema.org per categoria: solo nome, indirizzo, coordinate e sito; mai orari, prezzi o valutazioni.
+SCHEMA_APERTURA = {
+    "ristoranti": "Restaurant",
+    "bar-e-caffe": "CafeOrCoffeeShop",
+    "locali-serali": "BarOrPub",
+    "pasticcerie-e-gelaterie": "FoodEstablishment",
+}
