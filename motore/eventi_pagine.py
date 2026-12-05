@@ -40,7 +40,32 @@ def _jsonld_evento(ev: Evento, gtfs: Gtfs, url: str) -> dict:
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
             "location": {"@type": "Place", "name": l.nome, "address": testo_semplice(l.indirizzo, gtfs),
                          "geo": {"@type": "GeoCoordinates", "latitude": l.coordinate[0], "longitude": l.coordinate[1]}},
-            "url": url, "description": ev.descrizione}
+            "image": [f"{BASE}come-arrivare/{l.og_image}"],
+            "url": url, "description": ev.descrizione, **_dalla_fonte(ev)}
+
+
+def _dalla_fonte(ev: Evento) -> dict:
+    """Artista, organizzatore e biglietti: solo se la scheda li riporta dalla fonte ufficiale. Niente prezzi."""
+    out = {}
+    if ev.artista:
+        out["performer"] = {"@type": "MusicGroup" if ev.categoria == "concerti" else "PerformingGroup", "name": ev.artista}
+    if ev.organizzatore:
+        out["organizer"] = {"@type": "Organization", "name": ev.organizzatore}
+        if ev.organizzatore_url:
+            out["organizer"]["url"] = ev.organizzatore_url
+    if ev.biglietti:
+        out["offers"] = {"@type": "Offer", "url": ev.biglietti}
+    return out
+
+
+def _riga_fonte(ev: Evento) -> str:
+    parti = []
+    if ev.organizzatore:
+        nome = e(ev.organizzatore)
+        parti.append("Organizza: " + (f'<a href="{e(ev.organizzatore_url)}" rel="noopener">{nome}</a>' if ev.organizzatore_url else nome))
+    if ev.biglietti:
+        parti.append(f'<a href="{e(ev.biglietti)}" rel="noopener">Biglietti</a>')
+    return "".join(f" · {p}" for p in parti)
 
 
 def _avviso_concluso(ev: Evento, eventi_per_slug: dict[str, Evento]) -> str:
@@ -79,7 +104,7 @@ def pagina_evento(ev: Evento, gtfs: Gtfs, adesso: datetime, eventi_per_slug: dic
         <h1>{e(ev.h1)}</h1>
         <p class="when">{icona("schedule")}<span><time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time>{orari}</span></p>
         <p class="stato stato-{classe_stato}">{ic_stato}{e(STATI[ev.stato])}</p>
-        <p class="meta">Ultimo controllo: <time datetime="{ev.ultimo_controllo.isoformat()}">{data_lunga(ev.ultimo_controllo)}</time>. <a href="{e(ev.fonte)}" rel="noopener">Fonte</a></p>
+        <p class="meta">Ultimo controllo: <time datetime="{ev.ultimo_controllo.isoformat()}">{data_lunga(ev.ultimo_controllo)}</time>. <a href="{e(ev.fonte)}" rel="noopener">Fonte</a>{_riga_fonte(ev)}</p>
       </header>
 {html_riquadri(l, gtfs)}
 {effetti}{racconto}      <section class="arrivare" aria-labelledby="arrivare-h">

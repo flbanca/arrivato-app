@@ -11,6 +11,9 @@ fine = 2026-12-21
 orari = "inizio ore 21:00, porte alle 19:00"
 stato = "confermato"
 fonte = "https://www.inalpiarena.it/eventi/irama-tickets-ae1513194"
+artista = "Irama"
+organizzatore = "Vivo Concerti"
+organizzatore_url = "https://www.vivoconcerti.com/"
 ultimo_controllo = 2026-12-03
 
 [consiglio]

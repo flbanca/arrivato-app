@@ -10,6 +10,8 @@ inizio = 2026-12-12
 fine = 2026-12-12
 stato = "confermato"
 fonte = "https://www.inalpiarena.it/eventi/cesare-cremonini-tickets-ae211034"
+artista = "Cesare Cremonini"
+biglietti = "https://www.ticketmaster.it/artist/cesare-cremonini-biglietti/1012807"
 ultimo_controllo = 2026-12-03
 
 [consiglio]
