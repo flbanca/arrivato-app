@@ -693,7 +693,7 @@
     {
       "id": "2026-12-04-weekend",
       "type": "carousel",
-      "publish_at": "2026-12-04T18:15:00+01:00",
+      "publish_at": "2026-12-05T11:00:00+01:00",
       "images": [
         "img/weekend-5-dicembre-01.jpg",
         "img/weekend-5-dicembre-02.jpg",
@@ -701,7 +701,7 @@
         "img/weekend-5-dicembre-04.jpg",
         "img/weekend-5-dicembre-05.jpg"
       ],
-      "caption": "Weekend a Torino: 3 cose da fare sabato e domenica, e la fermata per arrivarci.\n\n1. Sabato il Balon, il mercato delle pulci di Borgo Dora. Fermata Borgo Dora, linee 4, 11, 51 e 92.\n2. Sabato e domenica Natale è Reale @{{profilo Natale è Reale}}, il mercatino di Natale nella Palazzina di Caccia di Stupinigi. Fermata Stupinigi, linee 41 e 48.\n3. Domenica Il Libro Ritrovato @illibroritrovatomercato: libri antichi e usati in piazza Carlo Felice. Fermata Carlo Felice, linee 6, 35 e 68+, oppure metro Porta Nuova.\n\nOrari sui siti degli organizzatori: ricontrollali prima di uscire. E in arrivaTO guarda quando passa il prossimo.\n\nSalva il post: il weekend a Torino torna ogni venerdì.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #weekendtorino #mercatinidinatale #eventitorino #bustorino",
+      "caption": "Weekend a Torino: 3 cose da fare sabato e domenica, e la fermata per arrivarci.\n\n1. Sabato il Balon, il mercato delle pulci di Borgo Dora. Fermata Borgo Dora, linee 4, 11, 51 e 92.\n2. Sabato e domenica Natale è Reale @natale.reale, il mercatino di Natale nella Palazzina di Caccia di Stupinigi. Fermata Stupinigi, linee 41 e 48.\n3. Domenica Il Libro Ritrovato @illibroritrovatomercato: libri antichi e usati in piazza Carlo Felice. Fermata Carlo Felice, linee 6, 35 e 68+, oppure metro Porta Nuova.\n\nOrari sui siti degli organizzatori: ricontrollali prima di uscire. E in arrivaTO guarda quando passa il prossimo.\n\nSalva il post: il weekend a Torino torna ogni venerdì.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #weekendtorino #mercatinidinatale #eventitorino #bustorino",
       "alt_texts": [
         "Copertina su sfondo chiaro azzurro e lilla, in stile tipografico: «Tre cose da fare, e la fermata per arrivarci». Tre righe con le date in grande: 5.12 il Balon a Borgo Dora, sabato, fermata Borgo Dora; 5·6 Natale è Reale a Stupinigi, sabato e domenica, fermata Stupinigi; 6.12 Il Libro Ritrovato, domenica, fermata Carlo Felice.",
         "Sabato a Borgo Dora: il Balon, il mercato delle pulci di Torino. Vintage, libri, dischi e cose che non sapevi di cercare, tutto il sabato. Firma arrivaTO: fermata Borgo Dora a 2 minuti, linee 4, 11, 51 e 92.",
@@ -715,8 +715,8 @@
         "date 2026 confermate (Libro Ritrovato il 6/12, Natale è Reale)"
       ],
       "publish": "automatica",
-      "status": "skipped",
-      "error": "in ritardo, non pubblicato"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-06-musei-reali",
