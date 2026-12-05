@@ -4,6 +4,7 @@ from motore.gtfs import Gtfs
 from motore.evento import carica_evento
 from motore.luogo import carica_luogo
 from motore.posto import carica_posto
+from motore.apertura import carica_apertura
 
 RADICE = Path(__file__).resolve().parent.parent
 
@@ -23,3 +24,8 @@ class Modello(unittest.TestCase):
         g = Gtfs.da_file(RADICE / "dati" / "fermate.json")
         p = carica_posto((RADICE / "schede/_modelli/posto.md").read_text(encoding="utf-8"), "schede/posti/piazza-castello.md", g)
         self.assertEqual(p.fermate[0].codice, "472")
+
+    def test_il_modello_apertura_e_una_scheda_valida(self):
+        g = Gtfs.da_file(RADICE / "dati" / "fermate.json")
+        a = carica_apertura((RADICE / "schede/_modelli/apertura.md").read_text(encoding="utf-8"), "schede/aperture/caffe-esempio.md", g)
+        self.assertEqual(a.categoria, "bar-e-caffe")
