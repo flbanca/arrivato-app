@@ -1,0 +1,33 @@
+name: Aperture
+
+# Ogni lunedì legge i feed di dati/fonti-aperture.toml e apre una issue «Aperture da verificare» con i
+# titoli che parlano di nuove aperture. Non scrive schede, non tocca il repository né social/.
+on:
+  schedule:
+    # 06:00 UTC = 07 a Torino d'inverno, 08 d'estate.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: aperture
+  cancel-in-progress: false
+
+jobs:
+  candidati:
+    name: Candidati della settimana
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Leggi i feed e apri la issue
+        run: python scripts/aperture_candidati.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
