@@ -19,7 +19,7 @@ Pubblicato con GitHub Pages dal branch `main`.
 
 ## Guide e motore
 
-Le guide «Come arrivare», il calendario eventi e il feed dei consigli per le app (`consigli/feed.json`) si generano dalle schede in `schede/luoghi/*.md` e `schede/eventi/*.md`. Non si scrivono più a mano le pagine `come-arrivare/*.html`, `eventi/*.html` né `consigli/feed.json`: il motore le costruisce dalle schede.
+Le guide «Come arrivare», il calendario eventi e il feed dei consigli per le app (`consigli/feed.json`) si generano dalle schede in `schede/luoghi/*.md`, `schede/posti/*.md` e `schede/eventi/*.md`. Non si scrivono più a mano le pagine `come-arrivare/*.html`, `eventi/*.html` né `consigli/feed.json`: il motore le costruisce dalle schede.
 
 Nell'archivio `/come-arrivare/`, la sezione «Questa settimana» mostra le card degli eventi in corso o in arrivo nella settimana corrente: su schermi ≤720px è un carousel orizzontale con scroll-snap (una card quasi a tutta larghezza e peek della successiva); da desktop resta una griglia.
 
@@ -29,6 +29,8 @@ Per aggiungere una guida dal browser (il modello commentato è in `schede/_model
 2. Dai al file un nome minuscolo con trattini, per esempio `museo-del-cinema.md`: diventa l'indirizzo della pagina e non si cambia più.
 3. Copia il modello, compila i campi e scegli «Create a new branch» › «Propose changes».
 4. I controlli sulla pull request dicono in italiano cosa manca o cosa non va.
+
+Un evento in un posto che non ha una guida (una piazza, un locale, un indirizzo qualsiasi) si aggancia a una scheda **posto** in `schede/posti/` (modello in `schede/_modelli/posto.md`): nome, indirizzo, coordinate e fonte. Il motore trova da solo le fermate GTT entro 400 m in linea d'aria, senza rete, dalla copia delle fermate in `dati/fermate.json`. La pagina dell'evento mostra quelle fermate e rimanda ad arrivaTO per il percorso: niente «Da dove parti», perché i percorsi vengono solo da GTT e MaTO. Quando un posto torna spesso e merita partenze, domande e ritorno, diventa una guida in `schede/luoghi/`.
 
 Per provare in locale (serve Python 3.11 o più recente; su un Mac con Python 3.9 usa quello installato con Homebrew, per esempio `/opt/homebrew/opt/python@3.12/bin/python3.12`):
 
