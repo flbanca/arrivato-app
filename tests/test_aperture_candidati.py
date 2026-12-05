@@ -1,4 +1,6 @@
+import contextlib
 import http.client
+import io
 import importlib.util
 import sys
 import unittest
@@ -123,8 +125,11 @@ class Esegui(unittest.TestCase):
     def test_nessun_candidato_nessuna_issue(self):
         aperte = []
         visti = {f"https://example.org/{x}" for x in "abef"}
-        self.assertEqual(ac.esegui(self.fonti(), self.scarica, visti, lambda t, c: aperte.append(t), ADESSO), 0)
+        uscita = io.StringIO()
+        with contextlib.redirect_stdout(uscita):
+            self.assertEqual(ac.esegui(self.fonti(), self.scarica, visti, lambda t, c: aperte.append(t), ADESSO), 0)
         self.assertEqual(aperte, [])
+        self.assertIn("nessun candidato", uscita.getvalue())
 
     def test_tutte_le_fonti_giu(self):
         aperte = []
