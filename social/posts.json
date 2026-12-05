@@ -743,6 +743,36 @@
       "approved": true
     },
     {
+      "id": "2026-12-06-gita-15-superga",
+      "type": "carousel",
+      "publish_at": "2026-12-06T11:30:00+01:00",
+      "images": [
+        "img/gita-15-superga-01.jpg",
+        "img/gita-15-superga-02.jpg",
+        "img/gita-15-superga-03.jpg",
+        "img/gita-15-superga-04.jpg",
+        "img/gita-15-superga-05.jpg",
+        "img/gita-15-superga-06.jpg"
+      ],
+      "caption": "Gita in tram della domenica: il 15 da piazza Castello fino a Sassi, poi su a Superga in cremagliera.\n\n1. Oggi in piazza Castello, dalle 10 alle 18, c’è il Torino Trolley Festival: i tram storici in piazza, e si può salire a bordo. Poi sali sul 15 alla fermata Castello, davanti a Palazzo Madama, direzione Sassi.\n2. Una ventina di minuti lungo il Po e scendi a Sassi-Superga, 15 fermate dopo.\n3. A due passi parte la cremagliera, la linea 79: oggi sale da Sassi ogni 40 minuti, dalle 10:12 alle 17:32, e in 12 minuti sei in cima.\n4. A Superga c’è la basilica, e nelle giornate limpide vedi Torino e le Alpi.\n\nPer scendere l’ultima cremagliera parte alle 17:20, poi il 15 ti riporta in centro.\n\nPrima di uscire guarda in arrivaTO quando passa il 15: la domenica passa ogni 20 minuti circa.\n\nSalva il post: ogni domenica una gita con una linea diversa.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #gitaintram #tramtorino #domenicaatorino #superga",
+      "alt_texts": [
+        "Copertina con lo sfondo azzurro e lilla dell’app: Gita in tram della domenica. Il 15 fino a Sassi, poi su a Superga in cremagliera. Quattro tappe: Castello, con i tram storici in piazza; Sassi-Superga, 15 fermate lungo il Po; la cremagliera, 12 minuti di salita; Superga, la basilica e Torino dall’alto.",
+        "Tappa 1, piazza Castello: fino alle 18 ci sono i tram storici del Torino Trolley Festival. Poi si prende il 15 alla fermata Castello, numero 471, davanti a Palazzo Madama, direzione Sassi, ogni 20 minuti circa.",
+        "Tappa 2, Sassi: fermata Sassi-Superga, numero 589, 15 fermate dopo Castello, accanto alla stazione della cremagliera.",
+        "Tappa 3, la cremagliera: linea 79 dalla fermata Sassi Cap, numero 2685. Domenica parte ogni 40 minuti dalle 10:12 alle 17:32, 12 minuti fino a Superga.",
+        "Tappa 4, Superga: fermata Basilica di Superga, numero 2691. In cima la basilica e, nelle giornate limpide, Torino e le Alpi. Ultima discesa alle 17:20.",
+        "Prima di partire: guarda quando passa il 15. Esempio di arrivi alla fermata Castello. Salva il post, ogni domenica una gita con una linea diversa."
+      ],
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "cremagliera 79 in servizio domenica 6/12 (orari MaTO: da Sassi 10:12–17:32 ogni 40 minuti, ultima discesa 17:20)"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
       "id": "2026-12-07-festivo",
       "n": 12,
       "type": "story",
