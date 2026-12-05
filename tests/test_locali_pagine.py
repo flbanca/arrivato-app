@@ -65,6 +65,7 @@ class PaginaLocale(unittest.TestCase):
         self.assertIn('href="https://caffe-di-prova.example/" rel="noopener">Sito del locale', h)
         self.assertNotIn("Sito del locale", pagina_locale(replace(L0, sito=None), GP, ADESSO))
         self.assertNotIn(">Fonte<", h)
+        self.assertIn('<a href="/locali/#come-li-scegliamo">Come li scegliamo</a>', h)
 
     def test_riquadri_descrizione_fermate(self):
         self.assertIn('<span class="k">Fermata più vicina</span>', self.html)

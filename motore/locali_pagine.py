@@ -98,7 +98,7 @@ def pagina_locale(a: Locale, gtfs: Gtfs, adesso: datetime) -> str:
         {briciole([("Locali del mese", "/locali/"), (a.nome, None)])}
         <h1>{e(h1)}</h1>
         <p class="when">{icona("event")}<span>{e(a.etichetta)} · {e(nome_mese(a.mese))}</span></p>
-        {data_html}<p class="meta">Ultimo controllo: <time datetime="{a.ultimo_controllo.isoformat()}">{data_lunga(a.ultimo_controllo)}</time>.{sito}</p>
+        {data_html}<p class="meta">Ultimo controllo: <time datetime="{a.ultimo_controllo.isoformat()}">{data_lunga(a.ultimo_controllo)}</time>.{sito}{" ·" if a.sito else ""} <a href="/locali/#come-li-scegliamo">Come li scegliamo</a></p>
       </header>
 {html_riquadri_posto(a.posto, gtfs)}
       <div class="card racconto">
@@ -154,7 +154,7 @@ def pagina_elenco_locali(locali, gtfs: Gtfs, adesso: datetime) -> str:
         <p class="lede">{e(ELENCO_LEDE)}</p>
       </div>
       <div class="card criterio">
-        <h2>{e(CRITERIO_TITOLO)}</h2>
+        <h2 id="come-li-scegliamo">{e(CRITERIO_TITOLO)}</h2>
         <p>{e(CRITERIO)}</p>
       </div>
 {chr(10).join(sezioni)}
