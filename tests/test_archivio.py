@@ -5,7 +5,7 @@ from dataclasses import replace
 from motore.archivio import (TITOLI_CATEGORIA, TITOLI_ZONA, categorie_usate, indice_ricerca, pagina_archivio,
                              pagina_categoria, pagina_zona, zone_usate)
 from motore.elenchi import CATEGORIE, ZONE
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from tests.test_pagine import L, G, jsonld
 from tests.test_eventi_pagine import CONCERTO, CORTEO, GENNAIO, PRIMA, TUTTI, VILLAGGIO
@@ -15,7 +15,8 @@ M = replace(L, slug="museo-egizio", nome="Museo Egizio", h1="Come arrivare al Mu
 
 class Archivio(unittest.TestCase):
     def test_link_locali_solo_se_elenco_non_vuoto(self):
-        from tests.test_locale import L0
+        from tests.test_locale import L0 as L0_SENZA_DATA
+        L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
         from motore.tempo import ROME
         adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
         # Il piè di pagina ha sempre il link: si guarda solo la parte prima del <footer>.

@@ -31,14 +31,16 @@ def giorno(d: date) -> str:
 
 
 def riga_data(a: Locale, oggi: date) -> str:
+    if a.apertura is None:  # provvisorio: il Task 3 riscrive le pagine
+        return ""
     return f"Apre il {giorno(a.apertura)}" if a.apertura > oggi else f"Aperto dal {giorno(a.apertura)}"
 
 
 def in_elenco(locali, oggi: date) -> tuple[list[Locale], list[Locale]]:
     """«In arrivo» dalla più vicina; «Aperti da poco» (ultimi 90 giorni) dalla più recente."""
     limite = oggi - timedelta(days=GIORNI_IN_ELENCO)
-    arrivo = sorted((a for a in locali if a.apertura > oggi), key=lambda a: (a.apertura, a.slug))
-    recenti = sorted((a for a in locali if limite <= a.apertura <= oggi), key=lambda a: (-a.apertura.toordinal(), a.slug))
+    arrivo = sorted((a for a in locali if a.apertura and a.apertura > oggi), key=lambda a: (a.apertura, a.slug))
+    recenti = sorted((a for a in locali if a.apertura and limite <= a.apertura <= oggi), key=lambda a: (-a.apertura.toordinal(), a.slug))
     return arrivo, recenti
 
 
@@ -70,8 +72,8 @@ def pagina_locale(a: Locale, gtfs: Gtfs, adesso: datetime) -> str:
         <p class="tag">{icona("storefront")}<span>{e(CATEGORIE_LOCALE[a.categoria])}</span></p>
         {briciole([("Nuove aperture", "/locali/"), (a.nome, None)])}
         <h1>{e(h1)}</h1>
-        <p class="when">{icona("schedule")}<span><time datetime="{a.apertura.isoformat()}">{e(riga_data(a, oggi))}</time></span></p>
-        <p class="meta">Ultimo controllo: <time datetime="{a.ultimo_controllo.isoformat()}">{data_lunga(a.ultimo_controllo)}</time>. <a href="{e(a.fonte)}" rel="noopener">Fonte</a>{sito}</p>
+        <p class="when">{icona("schedule")}<span><time datetime="{(a.apertura or a.ultimo_controllo).isoformat()}">{e(riga_data(a, oggi))}</time></span></p>
+        <p class="meta">Ultimo controllo: <time datetime="{a.ultimo_controllo.isoformat()}">{data_lunga(a.ultimo_controllo)}</time>. <a href="{e(a.sito or a.ne_parlano[0].url)}" rel="noopener">Fonte</a>{sito}</p>
       </header>
 {html_riquadri_posto(a.posto, gtfs)}
       <div class="card racconto">
@@ -96,7 +98,7 @@ def card_locale(a: Locale, oggi: date, rientro: str = "        ") -> str:
             f'{i}  <div class="card-body">\n'
             f'{i}    <h3><a href="{url_locale(a)}">{e(a.nome)}</a></h3>\n'
             f'{i}    <p class="card-tag">{e(CATEGORIE_LOCALE[a.categoria])} · {e(a.posto.indirizzo)}</p>\n'
-            f'{i}    <p class="card-when"><time datetime="{a.apertura.isoformat()}">{e(riga_data(a, oggi))}</time></p>\n'
+            f'{i}    <p class="card-when"><time datetime="{(a.apertura or a.ultimo_controllo).isoformat()}">{e(riga_data(a, oggi))}</time></p>\n'
             f'{i}    <p class="card-lines"><span class="sr">Linee: </span>{chip}</p>\n'
             f'{i}  </div>\n'
             f'{i}</li>')

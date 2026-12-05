@@ -126,7 +126,10 @@ class ConEventi(unittest.TestCase):
 
     LOCALE = ('+++\ntipo = "locale"\nnome = "Caffè di prova"\ncategoria = "bar-e-caffe"\n'
                 'indirizzo = "Piazza Castello, Torino"\ncoordinate = [45.0711, 7.6857]\napertura = 2026-12-01\n'
-                'fonte = "https://caffe-di-prova.example/"\ndescrizione = "Caffetteria di prova."\n'
+                'etichetta = "Il caffè del mese"\nmese = "2026-12"\n'
+                'ne_parlano = [{ testata = "Testata uno", url = "https://uno.example/a", data = 2026-12-01 }, '
+                '{ testata = "Testata due", url = "https://due.example/b", data = 2026-11-20 }]\n'
+                'descrizione = "Caffetteria di prova."\n'
                 'ultimo_controllo = 2026-12-02\n+++\n')
 
     def test_locali_nel_sito(self):

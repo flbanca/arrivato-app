@@ -4,17 +4,18 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from motore.locale import carica_locale
 from motore.locali_pagine import (giorno, in_elenco, pagina_locale, pagina_elenco_locali, riga_data)
-from tests.test_locale import L0, SCHEDA_LOCALE
+from tests.test_locale import L0 as L0_SENZA_DATA, SCHEDA_LOCALE
 from tests.test_pagine import jsonld
 from tests.test_posto import GP
 
 R = ZoneInfo("Europe/Rome")
 ADESSO = datetime(2026, 12, 7, 9, 0, tzinfo=R)
 OGGI = date(2026, 12, 7)
+L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
 
 
 def locale(slug, **campi):
-    return carica_locale(SCHEDA_LOCALE(**campi), f"schede/locali/{slug}.md", GP)
+    return carica_locale(SCHEDA_LOCALE(**{"apertura": "2026-12-01", **campi}), f"schede/locali/{slug}.md", GP)
 
 
 class Date(unittest.TestCase):

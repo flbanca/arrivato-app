@@ -13,10 +13,17 @@ indirizzo = "Piazza Castello, Torino"
 # [latitudine, longitudine] da openstreetmap.org (tasto destro sul punto › «Mostra indirizzo»).
 # Il motore trova da solo le fermate GTT entro 400 m.
 coordinate = [45.0711, 7.6857]
-# Giorno di apertura; se è nel futuro la pagina dice «Apre il …» (al massimo 60 giorni dopo ultimo_controllo).
-apertura = 2026-12-01
-# Da dove vengono i fatti: il sito, il profilo o il comunicato del locale.
-fonte = "https://www.esempio.it/"
+# Titolo breve della scheda, al massimo 40 caratteri.
+etichetta = "Il caffè del mese"
+# Mese della segnalazione, AAAA-MM (non dopo il mese di ultimo_controllo).
+mese = "2026-12"
+# Almeno due testate diverse che ne parlano; ogni articolo degli ultimi 60 giorni prima di ultimo_controllo.
+ne_parlano = [
+  { testata = "Testata uno", url = "https://www.esempio.it/articolo-uno", data = 2026-12-02 },
+  { testata = "Testata due", url = "https://www.esempio.it/articolo-due", data = 2026-11-20 },
+]
+# Facoltativo: giorno di apertura (al massimo 60 giorni dopo ultimo_controllo).
+# apertura = 2026-12-01
 # Facoltativo: il sito del locale.
 # sito = "https://www.esempio.it/"
 # Una o due frasi scritte da noi, al massimo 160 caratteri: cosa si trova, senza giudizi.

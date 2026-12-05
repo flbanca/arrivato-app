@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from datetime import date, datetime
 from motore.tempo import ROME
 from motore.errori import SchedaError
@@ -68,7 +69,8 @@ class Indici(unittest.TestCase):
         self.assertIn('<p class="lede">Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino.</p>', h)
 
     def test_sitemap_locali(self):
-        from tests.test_locale import L0
+        from tests.test_locale import L0 as L0_SENZA_DATA
+        L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
         xml = sitemap([L], [], date(2026, 12, 7), [], [L0])
         self.assertIn("<loc>https://arriva-to.it/locali/</loc><lastmod>2026-12-05</lastmod>", xml)
         self.assertIn("<loc>https://arriva-to.it/locali/caffe-di-prova.html</loc>", xml)
@@ -77,7 +79,8 @@ class Indici(unittest.TestCase):
         self.assertNotIn("/locali/", sitemap([L], [], date(2026, 12, 7)))
 
     def test_llms_locali(self):
-        from tests.test_locale import L0
+        from tests.test_locale import L0 as L0_SENZA_DATA
+        L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
         base = ("<!-- guide:inizio -->\n<!-- guide:fine -->\n<!-- eventi:inizio -->\n<!-- eventi:fine -->\n"
                 "<!-- locali:inizio -->\n<!-- locali:fine -->\n")
         adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
