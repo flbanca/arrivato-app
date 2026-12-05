@@ -713,8 +713,19 @@
         "date 2026 confermate (Libro Ritrovato il 6/12, Natale è Reale)"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18123356359996081",
+          "url": "https://www.instagram.com/p/DgkBHZ6jHkW/"
+        },
+        "fb": {
+          "id": "1441718615691796_122110943187556033",
+          "url": "https://www.facebook.com/1441718615691796_122110943187556033"
+        }
+      },
+      "published_at": "2026-12-05T10:02:01.750Z"
     },
     {
       "id": "2026-12-06-musei-reali",
