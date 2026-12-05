@@ -32,7 +32,14 @@ Per aggiungere una guida dal browser (il modello commentato è in `schede/_model
 
 Un evento in un posto che non ha una guida (una piazza, un locale, un indirizzo qualsiasi) si aggancia a una scheda **posto** in `schede/posti/` (modello in `schede/_modelli/posto.md`): nome, indirizzo, coordinate e fonte. Il motore trova da solo le fermate GTT entro 400 m in linea d'aria, senza rete, dalla copia delle fermate in `dati/fermate.json`. La pagina dell'evento mostra quelle fermate e rimanda ad arrivaTO per il percorso: niente «Da dove parti», perché i percorsi vengono solo da GTT e MaTO. Quando un posto torna spesso e merita partenze, domande e ritorno, diventa una guida in `schede/luoghi/`. Il consiglio in app di un evento su un posto, se la scheda non scrive `linee`, vale solo per le fermate vicine: le linee vanno scritte a mano.
 
-I **locali del mese** (ristoranti, bar e caffè, locali serali, pasticcerie e gelaterie) stanno in `schede/locali/` (modello in `schede/_modelli/locale.md`) e diventano le pagine `/locali/`. Ogni lunedì il workflow «Locali» legge i feed in `dati/fonti-locali.toml` e apre una issue con etichetta `locali` e i titoli che parlano di locali: è solo un elenco di cose da controllare. Una scheda si scrive solo dopo aver trovato la fonte del locale (sito, profilo, comunicato), mai copiando un articolo; la descrizione è nostra e senza giudizi. Il locale esce dall'elenco dopo 90 giorni ma la pagina resta; se chiude, si cancella la scheda e si aggiunge un rimando in `dati/rimandi.toml` verso `locali/index.html`. Per provare la raccolta senza aprire issue: `python3.12 scripts/locali_candidati.py --prova`.
+## Locali del mese
+
+I **locali del mese** (ristoranti, bar e caffè, locali serali, pasticcerie e gelaterie) stanno in `schede/locali/` (modello in `schede/_modelli/locale.md`) e diventano le pagine `/locali/`.
+
+- **Criterio:** un locale entra solo se ne parlano almeno due testate o guide diverse, in articoli degli ultimi 60 giorni; la scheda cita testate, link e date (`ne_parlano`).
+- **Come si scrive:** la descrizione è nostra, al massimo 160 caratteri, senza giudizi («il migliore», «imperdibile»), prezzi, orari o voti: non li abbiamo provati. Indirizzo e coordinate si controllano sul sito o sul profilo del locale oppure su OpenStreetMap, mai copiando un articolo.
+- **Raccolta del lunedì:** il workflow «Locali» esegue `scripts/locali_candidati.py`, legge i feed in `dati/fonti-locali.toml` e apre una issue con etichetta `locali` e i titoli che parlano di locali: è solo un elenco di cose da controllare. Per provarla senza aprire issue: `python3.12 scripts/locali_candidati.py --prova`.
+- **Elenco e chiusure:** l'elenco mostra il mese in corso e i due precedenti, poi la pagina resta. Se un locale chiude, si cancella la scheda e si aggiunge un rimando in `dati/rimandi.toml` verso `locali/index.html`.
 
 Per provare in locale (serve Python 3.11 o più recente; su un Mac con Python 3.9 usa quello installato con Homebrew, per esempio `/opt/homebrew/opt/python@3.12/bin/python3.12`):
 

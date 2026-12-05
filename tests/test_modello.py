@@ -27,5 +27,6 @@ class Modello(unittest.TestCase):
 
     def test_il_modello_locale_e_una_scheda_valida(self):
         g = Gtfs.da_file(RADICE / "dati" / "fermate.json")
-        a = carica_locale((RADICE / "schede/_modelli/locale.md").read_text(encoding="utf-8"), "schede/locali/caffe-esempio.md", g)
-        self.assertEqual(a.categoria, "bar-e-caffe")
+        a = carica_locale((RADICE / "schede/_modelli/locale.md").read_text(encoding="utf-8"), "schede/locali/trattoria-esempio.md", g)
+        self.assertEqual(a.categoria, "ristoranti")
+        self.assertEqual(len(a.ne_parlano), 2)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Raccolta settimanale dei candidati per i locali del mese (spec 2026-12-05-nuove-aperture-design.md).
 
-Legge i feed di dati/fonti-locali.toml, tiene i titoli degli ultimi 14 giorni che parlano di aperture,
+Legge i feed di dati/fonti-locali.toml, tiene i titoli degli ultimi 14 giorni che parlano di locali,
 salta i link già presenti nelle issue con etichetta «locali» e apre una issue. Non scrive schede e non
 tocca il repository. Solo libreria standard.
     python3 scripts/locali_candidati.py --prova   # stampa la issue invece di aprirla
@@ -31,11 +31,13 @@ MAX_FONTI = 5
 ETICHETTA = "locali"
 ATOM = "{http://www.w3.org/2005/Atom}"
 PAROLE = re.compile(r"\b(apre|aprono|aprire|aprirlo|aprirla|riapre|apertura|aperture|inaugura|inaugurazione"
-                    r"|ha aperto|hanno aperto|nuovo locale|nuovo ristorante|nuovo bar)\b")
+                    r"|ha aperto|hanno aperto|nuovo locale|nuovo ristorante|nuovo bar"
+                    r"|ristorante|trattoria|cocktail bar|pasticceria|gelateria|pizzeria)\b")
 LINK = re.compile(r"https?://[^\s)>\]]+")
-ISTRUZIONI = ("Candidati trovati nei feed della settimana. Per ognuno cerca la fonte del locale (sito, profilo, "
-              "comunicato): se il locale è a Torino e ha fermate GTT entro 400 m, scrivi la scheda in "
-              "`schede/locali/` e apri una PR. Chiudi questa issue dicendo cosa è diventato scheda e cosa no.")
+ISTRUZIONI = ("Candidati trovati nei feed della settimana. Un locale entra nei locali del mese se ne parlano "
+              "almeno due testate diverse negli ultimi 60 giorni: segna testate, link e date, controlla indirizzo e "
+              "fermate GTT entro 400 m, scrivi la scheda in `schede/locali/` e apri una PR. Chiudi questa issue "
+              "dicendo cosa è diventato scheda e cosa no.")
 
 
 @dataclass

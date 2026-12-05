@@ -63,6 +63,14 @@ class Filtro(unittest.TestCase):
         self.assertEqual({v.fonte for v in trovati}, {"Prova"})
 
 
+class Parole(unittest.TestCase):
+    def test_locali_di_cui_si_parla(self):
+        titoli = ["Nuova trattoria a Torino", "Il cocktail bar di cui si parla", "Lavori in corso Francia"]
+        voci = [ac.Voce(t, f"https://example.org/p{i}", None) for i, t in enumerate(titoli)]
+        trovati = ac.candidati(voci, PROVA, ADESSO, set())
+        self.assertEqual([v.titolo for v in trovati], titoli[:2])
+
+
 class Issue(unittest.TestCase):
     def test_titolo_e_testo(self):
         self.assertEqual(ac.titolo_issue(ADESSO), "Locali da valutare, settimana 50 del 2026")
@@ -71,7 +79,7 @@ class Issue(unittest.TestCase):
         self.assertIn("- [ ] A Torino apre un nuovo caffè in via Roma (Prova, 04/12): https://example.org/a\n", testo)
         self.assertIn("(Prova, data non indicata): https://example.org/e", testo)
         self.assertIn("Fonti che non hanno risposto: Rotta.", testo)
-        self.assertIn("fonte del locale", testo)
+        self.assertIn("almeno due testate", testo)
 
 
 class Sicurezza(unittest.TestCase):

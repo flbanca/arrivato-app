@@ -1,34 +1,33 @@
 +++
 # Un locale di cui si parla: ristorante, bar, locale serale, pasticceria o gelateria a Torino.
-# Il file va in schede/locali/ con un nome minuscolo con trattini: caffe-esempio.md (diventa /locali/caffe-esempio.html).
-# I fatti (nome, indirizzo, data) vengono dalla fonte del locale: sito, profilo o comunicato. Un articolo serve
-# a scoprire il locale, non a scriverne la scheda.
+# Il file va in schede/locali/ con un nome minuscolo con trattini: trattoria-esempio.md (diventa /locali/trattoria-esempio.html).
+# Criterio: ne parlano almeno due testate o guide diverse, in articoli degli ultimi 60 giorni.
+# Non scrivere giudizi («il migliore», «imperdibile», «il più buono»), prezzi, orari o voti: non li abbiamo provati.
 tipo = "locale"
 # Nome del locale, testo semplice.
-nome = "Caffè Esempio"
+nome = "Trattoria Esempio"
 # Una tra: ristoranti, bar-e-caffe, locali-serali, pasticcerie-e-gelaterie.
-categoria = "bar-e-caffe"
-# Indirizzo leggibile, testo semplice.
+categoria = "ristoranti"
+# Perché è qui questo mese, al massimo 40 caratteri: «L'apertura del mese», «Il cinese del mese», «Il ritorno del mese».
+etichetta = "L'apertura del mese"
+# Il mese della segnalazione, AAAA-MM.
+mese = "2026-12"
+# Indirizzo leggibile, controllato sul profilo o sul sito del locale oppure su OpenStreetMap.
 indirizzo = "Piazza Castello, Torino"
 # [latitudine, longitudine] da openstreetmap.org (tasto destro sul punto › «Mostra indirizzo»).
 # Il motore trova da solo le fermate GTT entro 400 m.
 coordinate = [45.0711, 7.6857]
-# Titolo breve della scheda, al massimo 40 caratteri.
-etichetta = "Il caffè del mese"
-# Mese della segnalazione, AAAA-MM (non dopo il mese di ultimo_controllo).
-mese = "2026-12"
-# Almeno due testate diverse che ne parlano; ogni articolo degli ultimi 60 giorni prima di ultimo_controllo.
+# Le testate che ne parlano: almeno due diverse, con il link all'articolo e la data dell'articolo.
 ne_parlano = [
   { testata = "Testata uno", url = "https://www.esempio.it/articolo-uno", data = 2026-12-02 },
-  { testata = "Testata due", url = "https://www.esempio.it/articolo-due", data = 2026-11-20 },
+  { testata = "Testata due", url = "https://www.esempio.org/articolo-due", data = 2026-11-20 },
 ]
-# Facoltativo: giorno di apertura (al massimo 60 giorni dopo ultimo_controllo).
+# Facoltativo: giorno di apertura, solo se lo dice una delle testate citate o il locale.
 # apertura = 2026-12-01
-# Facoltativo: il sito del locale.
+# Facoltativo: il sito o il profilo del locale.
 # sito = "https://www.esempio.it/"
 # Una o due frasi scritte da noi, al massimo 160 caratteri: cosa si trova, senza giudizi.
-# Non si scrive «il migliore», «imperdibile», «il più buono»; niente prezzi né orari.
-descrizione = "Caffetteria con colazioni e pranzi veloci."
-# Quando hai controllato la fonte.
+descrizione = "Cucina piemontese con piatti da condividere."
+# Quando hai controllato i link e l'indirizzo.
 ultimo_controllo = 2026-12-05
 +++
