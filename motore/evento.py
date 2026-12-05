@@ -12,7 +12,8 @@ from .testo import blocchi
 
 SLUG_ANNO = re.compile(r"-\d{4}$")
 OBBLIGATORI = ("nome", "categoria", "luogo", "inizio", "fine", "stato", "fonte", "ultimo_controllo")
-FACOLTATIVI = ("orari", "edizione_precedente", "effetti_mezzi", "titolo", "h1", "descrizione", "consiglio")
+FACOLTATIVI = ("orari", "edizione_precedente", "effetti_mezzi", "titolo", "h1", "descrizione", "consiglio",
+               "artista", "organizzatore", "organizzatore_url", "biglietti")
 NOTI = {"tipo"} | set(OBBLIGATORI) | set(FACOLTATIVI)
 
 @dataclass
@@ -35,6 +36,11 @@ class Evento:
     ultimo_controllo: date
     consiglio: dict | None
     corpo: str
+    # Dalla fonte ufficiale, solo se c'è: vanno nei dati strutturati per Google e si vedono nella pagina.
+    artista: str | None = None
+    organizzatore: str | None = None
+    organizzatore_url: str | None = None
+    biglietti: str | None = None
 
 def _data(valore, fine: bool, file: str, campo: str) -> datetime:
     if valore is None:
@@ -45,6 +51,14 @@ def _data(valore, fine: bool, file: str, campo: str) -> datetime:
         return rome_datetime(valore, end=fine)
     except ErroreTempo as e:
         raise SchedaError(str(e), file, campo) from None
+
+def _https(c: dict, file: str, campo: str) -> str | None:
+    if campo not in c:
+        return None
+    valore = _stringa(c[campo], file, campo)
+    if not valore.startswith("https://"):
+        raise SchedaError("serve un indirizzo che inizia con https://", file, campo)
+    return valore
 
 def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo]) -> Evento:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
@@ -106,7 +120,15 @@ def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo]) -
         except SchedaError as e:
             raise SchedaError(e.messaggio, file, "corpo") from None
 
+    artista = _etichetta(c["artista"], file, "artista") if "artista" in c else None
+    organizzatore = _etichetta(c["organizzatore"], file, "organizzatore") if "organizzatore" in c else None
+    organizzatore_url = _https(c, file, "organizzatore_url")
+    if organizzatore_url and not organizzatore:
+        raise SchedaError("serve anche il campo organizzatore, con il nome", file, "organizzatore_url")
+    biglietti = _https(c, file, "biglietti")
+
     return Evento(slug=slug, nome=nome, categoria=categoria, luogo=luogo, inizio=inizio, fine=fine,
                   tutto_il_giorno=tutto, orari=orari, stato=stato, fonte=fonte, edizione_precedente=precedente,
                   effetti_mezzi=effetti, titolo=titolo, h1=h1, descrizione=descrizione,
-                  ultimo_controllo=ultimo, consiglio=consiglio, corpo=corpo)
+                  ultimo_controllo=ultimo, consiglio=consiglio, corpo=corpo, artista=artista,
+                  organizzatore=organizzatore, organizzatore_url=organizzatore_url, biglietti=biglietti)

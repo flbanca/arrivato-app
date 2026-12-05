@@ -61,6 +61,16 @@ fonte = "https://example.org/concerto-di-esempio"
 # Data dell'ultimo controllo della fonte, AAAA-MM-GG.
 ultimo_controllo = 2026-12-03
 
+# PER GOOGLE (facoltativi): vanno nei dati strutturati dell'evento e si vedono sotto la fonte.
+# Scrivili SOLO se la pagina ufficiale li riporta. Niente prezzi: solo il link alla biglietteria.
+# Artista o gruppo che si esibisce, come lo scrive la fonte.
+artista = "Artista di esempio"
+# Chi organizza o produce l'evento (il promoter), e il suo sito (facoltativo, https://).
+organizzatore = "Promoter di esempio"
+organizzatore_url = "https://example.org/"
+# Pagina ufficiale dove si comprano i biglietti (https://).
+biglietti = "https://example.org/biglietti"
+
 # Edizione precedente (facoltativo): il nome del file di un altro evento, senza .md. Collega le edizioni di anno in anno.
 # edizione_precedente = "concerto-di-esempio-2026"
 

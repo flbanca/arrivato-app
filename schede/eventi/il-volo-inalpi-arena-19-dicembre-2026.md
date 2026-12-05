@@ -10,6 +10,10 @@ inizio = 2026-12-19
 fine = 2026-12-19
 stato = "confermato"
 fonte = "https://www.inalpiarena.it/eventi/il-volo-tickets-ae230708"
+artista = "Il Volo"
+organizzatore = "Friends & Partners"
+organizzatore_url = "https://www.friendsandpartners.it/"
+biglietti = "https://www.ticketone.it/artist/il-volo/"
 ultimo_controllo = 2026-12-03
 
 [consiglio]

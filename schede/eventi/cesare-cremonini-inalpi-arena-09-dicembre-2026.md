@@ -10,6 +10,8 @@ inizio = 2026-12-09
 fine = 2026-12-09
 stato = "confermato"
 fonte = "https://www.inalpiarena.it/eventi/cesare-cremonini-tickets-ae211034"
+artista = "Cesare Cremonini"
+biglietti = "https://www.ticketmaster.it/biglietti/cesare-cremonini-amatour-torino-09-12-2026/event/j01cujsym9pq"
 ultimo_controllo = 2026-12-03
 
 [consiglio]

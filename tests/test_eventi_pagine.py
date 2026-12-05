@@ -44,8 +44,33 @@ class PaginaEvento(unittest.TestCase):
         self.assertEqual(ev["location"]["geo"]["latitude"], 45.1)
         self.assertEqual(ev["eventStatus"], "https://schema.org/EventScheduled")
         self.assertEqual(ev["url"], "https://arriva-to.it/eventi/concerto-di-prova-2026.html")
+        # Senza i campi facoltativi nella scheda: niente organizer, offers, performer.
         for campo in ("organizer", "offers", "performer"):
             self.assertNotIn(campo, ev)
+        # L'immagine è sempre quella del luogo, nostra.
+        self.assertEqual(ev["image"], ["https://arriva-to.it/come-arrivare/og-allianz-stadium.jpg"])
+
+    def test_jsonld_campi_dalla_fonte_ufficiale(self):
+        ev = evento(artista='"Gruppo di prova"', organizzatore='"Promoter di prova"',
+                    organizzatore_url='"https://promoter.example.org/"', biglietti='"https://biglietti.example.org/concerto"')
+        html = pagina_evento(ev, G, PRIMA, {ev.slug: ev})
+        j = jsonld(html, "Event")
+        self.assertEqual(j["performer"], {"@type": "MusicGroup", "name": "Gruppo di prova"})
+        self.assertEqual(j["organizer"], {"@type": "Organization", "name": "Promoter di prova", "url": "https://promoter.example.org/"})
+        self.assertEqual(j["offers"], {"@type": "Offer", "url": "https://biglietti.example.org/concerto"})
+        # Quello che è nei dati strutturati si vede anche nella pagina.
+        self.assertIn('Organizza: <a href="https://promoter.example.org/" rel="noopener">Promoter di prova</a>', html)
+        self.assertIn('<a href="https://biglietti.example.org/concerto" rel="noopener">Biglietti</a>', html)
+
+    def test_artista_fuori_dai_concerti(self):
+        ev = evento(categoria='"sport"', artista='"Squadra di prova"')
+        self.assertEqual(jsonld(pagina_evento(ev, G, PRIMA, {}), "Event")["performer"]["@type"], "PerformingGroup")
+
+    def test_organizzatore_senza_sito(self):
+        ev = evento(organizzatore='"Promoter di prova"')
+        html = pagina_evento(ev, G, PRIMA, {})
+        self.assertEqual(jsonld(html, "Event")["organizer"], {"@type": "Organization", "name": "Promoter di prova"})
+        self.assertIn("Organizza: Promoter di prova", html)
         voci = jsonld(self.html, "BreadcrumbList")["itemListElement"]
         self.assertEqual([v["name"] for v in voci], ["arrivaTO", "Eventi", "Concerto di prova"])
 

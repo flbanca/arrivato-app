@@ -10,6 +10,10 @@ inizio = 2026-12-15
 fine = 2026-12-15
 stato = "confermato"
 fonte = "https://www.inalpiarena.it/eventi/anna-tickets-ae1359976"
+artista = "ANNA"
+organizzatore = "Vivo Concerti"
+organizzatore_url = "https://www.vivoconcerti.com/"
+biglietti = "https://www.ticketone.it/event/anna-million-dollar-babe-tour-2026-inalpi-arena-21867404/"
 ultimo_controllo = 2026-12-03
 
 [consiglio]

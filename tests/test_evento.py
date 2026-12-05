@@ -67,3 +67,24 @@ class CaricaEvento(unittest.TestCase):
     def test_scostamento_sbagliato(self):
         with self.assertRaises(SchedaError):
             carica_evento(scheda(inizio="2026-07-01T21:00:00+01:00", fine="2026-07-01T23:00:00"), "x-2026.md", G, LUOGHI)
+
+    def test_campi_della_fonte_ufficiale(self):
+        ev = carica_evento(scheda(artista='"Gruppo"', organizzatore='"Promoter"', organizzatore_url='"https://p.example.org/"',
+                                  biglietti='"https://b.example.org/"'), "x-2026.md", G, LUOGHI)
+        self.assertEqual((ev.artista, ev.organizzatore, ev.organizzatore_url, ev.biglietti),
+                         ("Gruppo", "Promoter", "https://p.example.org/", "https://b.example.org/"))
+        ev = carica_evento(scheda(), "x-2026.md", G, LUOGHI)
+        self.assertEqual((ev.artista, ev.organizzatore, ev.organizzatore_url, ev.biglietti), (None, None, None, None))
+
+    def test_link_dei_campi_nuovi_in_https(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(biglietti='"http://b.example.org/"'), "x-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "biglietti")
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(organizzatore='"P"', organizzatore_url='"www.p.it"'), "x-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "organizzatore_url")
+
+    def test_sito_senza_organizzatore(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(organizzatore_url='"https://p.example.org/"'), "x-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "organizzatore_url")
