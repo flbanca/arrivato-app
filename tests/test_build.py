@@ -149,6 +149,7 @@ class ConEventi(unittest.TestCase):
     def test_elenco_locali_sempre_presente(self):
         with tempfile.TemporaryDirectory() as t:
             radice = self.repo(t, {})
+            shutil.rmtree(radice / "schede" / "locali", ignore_errors=True)  # le schede vere non contano qui
             out = Path(t) / "out"
             build(radice, out, ADESSO)
             self.assertIn("Per ora non ci sono segnalazioni.", (out / "locali/index.html").read_text())
