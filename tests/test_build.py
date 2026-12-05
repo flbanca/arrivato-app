@@ -30,7 +30,15 @@ class Build(unittest.TestCase):
             for p in ["motore", "tests", "schede", "dati", ".github"]:
                 self.assertFalse((out / p).exists(), p)
             feed = json.loads((out / "consigli/feed.json").read_text())
-            self.assertEqual([t["id"] for t in feed["tips"]], ["villaggio-natale-2026"])
+            self.assertEqual([t["id"] for t in feed["tips"]], [
+                "anna-inalpi-arena-15-dicembre-2026",
+                "cesare-cremonini-inalpi-arena-09-dicembre-2026",
+                "cesare-cremonini-inalpi-arena-10-dicembre-2026",
+                "cesare-cremonini-inalpi-arena-12-dicembre-2026",
+                "il-volo-inalpi-arena-19-dicembre-2026",
+                "irama-inalpi-arena-21-dicembre-2026",
+                "villaggio-natale-2026",
+            ])
             self.assertEqual(feed["updatedAt"], "2026-12-03T05:00:00+01:00")
             for pagina in out.rglob("*.html"):
                 testo = pagina.read_text(encoding="utf-8")
