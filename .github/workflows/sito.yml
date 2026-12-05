@@ -58,6 +58,10 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Test dei promemoria social
+        if: steps.ora.outputs.salta != 'true'
+        run: TZ=America/New_York node --test .github/scripts/social-promemoria.test.mjs
+
       - name: Elenco delle pagine degli eventi (solo se ci sono)
         if: steps.ora.outputs.salta != 'true'
         id: eventi
