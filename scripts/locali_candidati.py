@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Raccolta settimanale dei candidati per i locali del mese (spec 2026-12-05-nuove-aperture-design.md).
 
-Legge i feed di dati/fonti-locali.toml, tiene i titoli degli ultimi 14 giorni che parlano di locali,
+Legge i feed di dati/fonti-locali.toml, tiene i titoli degli ultimi 14 giorni che nominano un locale (non di cronaca),
 salta i link già presenti nelle issue con etichetta «locali» e apre una issue. Non scrive schede e non
 tocca il repository. Solo libreria standard.
     python3 scripts/locali_candidati.py --prova   # stampa la issue invece di aprirla
@@ -30,9 +30,15 @@ GIORNI = 14
 MAX_FONTI = 5
 ETICHETTA = "locali"
 ATOM = "{http://www.w3.org/2005/Atom}"
-PAROLE = re.compile(r"\b(apre|aprono|aprire|aprirlo|aprirla|riapre|apertura|aperture|inaugura|inaugurazione"
-                    r"|ha aperto|hanno aperto|nuovo locale|nuovo ristorante|nuovo bar"
-                    r"|ristorante|trattoria|cocktail bar|pasticceria|gelateria|pizzeria)\b")
+# Un titolo è un candidato se nomina un tipo di locale e non è cronaca. «Apre» da solo non basta:
+# nella prima raccolta (issue #66) pescava supermercati, ospedali, spettacoli e musei.
+LOCALE = re.compile(r"\b(ristorante|ristoranti|trattoria|trattorie|osteria|osterie|pizzeria|pizzerie|bistrot"
+                    r"|bar|cocktail|enoteca|vineria|birreria|pasticceria|gelateria|panetteria|panificio|bakery"
+                    r"|caffe|caffetteria|piola|nuovo locale|nuovi locali|chef|brunch|sushi|ramen)\b")
+CRONACA = re.compile(r"\b(rapina|rapinato|furto|ladri|spaccata|incendio|rissa|aggressione|aggredito|accoltellato"
+                     r"|sequestro|sequestrato|chiuso|chiude|chiusura|multa|multato|morto|morta|arrestato|arresti|truffa"
+                     r"|spari|sparatoria|omicidio|licenza|revoca|revocata|polizia|carabinieri|riaprira)\b")
+LE_STRADE = "https://le-strade.com/torino/le-nuove-aperture-a-torino/"
 LINK = re.compile(r"https?://[^\s)>\]]+")
 ISTRUZIONI = ("Candidati trovati nei feed della settimana. Un locale entra nei locali del mese se ne parlano "
               "almeno due testate diverse negli ultimi 60 giorni: segna testate, link e date, controlla indirizzo e "
@@ -94,7 +100,7 @@ def candidati(voci: list[Voce], fonte: dict, adesso: datetime, visti: set[str]) 
     trovati = []
     for v in voci:
         titolo = normalizza(v.titolo)
-        if not PAROLE.search(titolo):
+        if not LOCALE.search(titolo) or CRONACA.search(titolo):
             continue
         if fonte.get("solo_torino") and "torino" not in titolo:
             continue
@@ -111,8 +117,15 @@ def titolo_issue(adesso: datetime) -> str:
     return f"Locali da valutare, settimana {settimana} del {anno}"
 
 
-def testo_issue(trovati: list[Voce], mancate: list[str]) -> str:
+def inizio_mese(adesso: datetime) -> bool:
+    """La raccolta gira il lunedì: il giorno 1-7 è il primo lunedì del mese, quando Le Strade ha già pubblicato."""
+    return adesso.astimezone(ROMA).day <= 7
+
+
+def testo_issue(trovati: list[Voce], mancate: list[str], adesso: datetime | None = None) -> str:
     righe = [ISTRUZIONI, ""]
+    if adesso is not None and inizio_mese(adesso):
+        righe += [f"Primo lunedì del mese: guarda anche le aperture del mese di Le Strade, {LE_STRADE}", ""]
     for v in trovati:
         quando = v.data.astimezone(ROMA).strftime("%d/%m") if v.data else "data non indicata"
         titolo = re.sub(r"@(?=\w)", "@\u200b", v.titolo)
@@ -140,10 +153,10 @@ def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: date
     if fonti and len(mancate) == len(fonti):
         print("nessuna fonte ha risposto", file=sys.stderr)
         return 1
-    if not trovati:
+    if not trovati and not inizio_mese(adesso):
         print("nessun candidato questa settimana")
         return 0
-    apri_issue(titolo_issue(adesso), testo_issue(trovati, mancate))
+    apri_issue(titolo_issue(adesso), testo_issue(trovati, mancate, adesso))
     return 0
 
 

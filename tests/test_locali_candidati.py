@@ -18,13 +18,14 @@ RSS = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><titl
 <item><title>Inaugurazione del ristorante Esempio</title><link>https://example.org/b</link><pubDate>Thu, 03 Dec 2026 10:00:00 +0100</pubDate></item>
 <item><title>Truffa agli anziani</title><link>https://example.org/c</link><pubDate>Fri, 04 Dec 2026 10:00:00 +0100</pubDate></item>
 <item><title>Il bar ha aperto a Milano</title><link>https://example.org/d</link><pubDate>Mon, 02 Nov 2026 10:00:00 +0100</pubDate></item>
-<item><title>Quattro amiche decidono di aprirlo a Torino &amp;amp; altro</title><link>https://example.org/e</link></item>
+<item><title>Quattro amiche decidono di aprirlo a Torino: un bistrot &amp;amp; altro</title><link>https://example.org/e</link></item>
 </channel></rss>""".encode("utf-8")
 ATOM = b"""<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Prova</title>
 <entry><title>Nuovo ristorante in Vanchiglia</title><link rel="alternate" href="https://example.org/f"/><updated>2026-12-04T09:00:00Z</updated></entry>
 <entry><title>Notizia qualsiasi</title><link href="https://example.org/g"/><updated>2026-12-04T09:00:00Z</updated></entry>
 </feed>"""
 ADESSO = datetime(2026, 12, 7, 6, 0, tzinfo=timezone.utc)
+METÀ_MESE = datetime(2026, 12, 14, 6, 0, tzinfo=timezone.utc)
 PROVA = {"nome": "Prova", "feed": "https://example.org/rss"}
 
 
@@ -33,7 +34,7 @@ class Lettura(unittest.TestCase):
         voci = ac.leggi_feed(RSS)
         self.assertEqual(len(voci), 5)
         self.assertEqual(voci[0].titolo, "A Torino apre un nuovo caffè in via Roma")
-        self.assertEqual(voci[4].titolo, "Quattro amiche decidono di aprirlo a Torino & altro")
+        self.assertEqual(voci[4].titolo, "Quattro amiche decidono di aprirlo a Torino: un bistrot & altro")
         self.assertIsNone(voci[4].data)
         self.assertEqual(voci[0].data, datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc))
 
@@ -70,6 +71,24 @@ class Parole(unittest.TestCase):
         trovati = ac.candidati(voci, PROVA, ADESSO, set())
         self.assertEqual([v.titolo for v in trovati], titoli[:2])
 
+    def test_fuori_tema_della_66(self):
+        # Prima raccolta (issue #66): «apre» da solo pescava supermercati, ospedali, spettacoli e musei.
+        titoli = ["Lidl apre a Caselle Torinese: 10 assunzioni, 120 posti auto e 1.400 metri quadri di superficie",
+                  "Il Poli apre sui posti letto ma resta il nodo difesa",
+                  "Bolle & Friends aprono il mese della danza",
+                  "A Torino apre il museo dei biscotti e delle caramelle che hanno fatto la storia",
+                  "Polizia locale, nuovi controlli in centro"]
+        voci = [ac.Voce(t, f"https://example.org/n{i}", None) for i, t in enumerate(titoli)]
+        self.assertEqual(ac.candidati(voci, PROVA, ADESSO, set()), [])
+
+    def test_cronaca_nei_locali_fuori(self):
+        titoli = ["Rapina in un bar di via Nizza", "Incendio nella pizzeria di Barriera",
+                  "Torino, il bar degli spari in via Pescatore non riaprirà più: il sindaco revoca la licenza",
+                  "Baby Shot, revocata la licenza dopo la sparatoria: il bar non riaprirà",
+                  "Apre una vineria in Vanchiglia"]
+        voci = [ac.Voce(t, f"https://example.org/c{i}", None) for i, t in enumerate(titoli)]
+        self.assertEqual([v.titolo for v in ac.candidati(voci, PROVA, ADESSO, set())], titoli[-1:])
+
 
 class Issue(unittest.TestCase):
     def test_titolo_e_testo(self):
@@ -80,6 +99,13 @@ class Issue(unittest.TestCase):
         self.assertIn("(Prova, data non indicata): https://example.org/e", testo)
         self.assertIn("Fonti che non hanno risposto: Rotta.", testo)
         self.assertIn("almeno due testate", testo)
+        self.assertNotIn("Le Strade", testo)
+
+    def test_promemoria_le_strade_a_inizio_mese(self):
+        primo_lunedi = datetime(2027, 1, 4, 6, 0, tzinfo=timezone.utc)
+        testo = ac.testo_issue([], [], primo_lunedi)
+        self.assertIn("https://le-strade.com/torino/le-nuove-aperture-a-torino/", testo)
+        self.assertNotIn("Le Strade", ac.testo_issue([], [], METÀ_MESE))
 
 
 class Sicurezza(unittest.TestCase):
@@ -135,9 +161,17 @@ class Esegui(unittest.TestCase):
         visti = {f"https://example.org/{x}" for x in "abef"}
         uscita = io.StringIO()
         with contextlib.redirect_stdout(uscita):
-            self.assertEqual(ac.esegui(self.fonti(), self.scarica, visti, lambda t, c: aperte.append(t), ADESSO), 0)
+            self.assertEqual(ac.esegui(self.fonti(), self.scarica, visti, lambda t, c: aperte.append(t), METÀ_MESE), 0)
         self.assertEqual(aperte, [])
         self.assertIn("nessun candidato", uscita.getvalue())
+
+    def test_inizio_mese_issue_anche_senza_candidati(self):
+        aperte = []
+        visti = {f"https://example.org/{x}" for x in "abef"}
+        self.assertEqual(ac.esegui(self.fonti(), self.scarica, visti, lambda t, c: aperte.append(c), ADESSO), 0)
+        self.assertEqual(len(aperte), 1)
+        self.assertIn(ac.LE_STRADE, aperte[0])
+        self.assertNotIn("- [ ]", aperte[0])
 
     def test_tutte_le_fonti_giu(self):
         aperte = []
