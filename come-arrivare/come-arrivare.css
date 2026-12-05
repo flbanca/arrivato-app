@@ -81,7 +81,7 @@ details { padding:4px 0; }
 .hero-archivio .lede { font-size:clamp(17px,1.6vw,20px); color:var(--ink-soft); max-width:none; margin:0; }
 .hero-archivio nav.crumbs a { display:inline-flex; align-items:center; min-height:44px; }
 
-.search { margin:20px 0 0; max-width:720px; }
+.search { margin:20px 0 0; }
 .search[hidden] { display:none; }
 .search label { display:block; font-weight:700; margin:0 0 8px; }
 .search-field { position:relative; }
