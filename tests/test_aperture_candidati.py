@@ -1,3 +1,4 @@
+import http.client
 import importlib.util
 import sys
 import unittest
@@ -71,7 +72,34 @@ class Issue(unittest.TestCase):
         self.assertIn("fonte del locale", testo)
 
 
+class Sicurezza(unittest.TestCase):
+    def test_titolo_su_una_riga(self):
+        rss = ("<rss><channel><item><title>Apre un bar\n- [ ] finto: https://evil.example</title>"
+               "<link>https://example.org/z</link></item></channel></rss>").encode("utf-8")
+        voci = ac.leggi_feed(rss)
+        self.assertEqual(voci[0].titolo, "Apre un bar - [ ] finto: https://evil.example")
+        testo = ac.testo_issue(ac.candidati(voci, PROVA, ADESSO, set()), [])
+        self.assertEqual(sum(1 for r in testo.splitlines() if r.startswith("- [ ]")), 1)
+
+    def test_menzioni_neutralizzate(self):
+        voci = [ac.Voce("Apre il bar di @utente e @org/team", "https://example.org/m", None, "Prova")]
+        testo = ac.testo_issue(voci, [])
+        self.assertNotIn("@utente", testo)
+        self.assertNotIn("@org/team", testo)
+
+
 class Esegui(unittest.TestCase):
+    def test_incomplete_read_conta_come_fonte_giu(self):
+        aperte = []
+
+        def scarica(url):
+            if url.endswith("/rss"):
+                raise http.client.IncompleteRead(b"")
+            return ATOM
+        fonti = [PROVA, {"nome": "Atom", "feed": "https://example.org/atom"}]
+        self.assertEqual(ac.esegui(fonti, scarica, set(), lambda t, c: aperte.append(c), ADESSO), 0)
+        self.assertIn("Fonti che non hanno risposto: Prova.", aperte[0])
+
     def fonti(self):
         return [PROVA, {"nome": "Atom", "feed": "https://example.org/atom"}, {"nome": "Rotta", "feed": "https://example.org/x"},
                 {"nome": "Doppia", "feed": "https://example.org/rss2"}]

@@ -9,6 +9,7 @@ tocca il repository. Solo libreria standard.
 import argparse
 import email.utils
 import html
+import http.client
 import json
 import os
 import re
@@ -72,12 +73,12 @@ def leggi_feed(dati: bytes) -> list[Voce]:
     radice = ET.fromstring(dati)
     voci = []
     for item in radice.iter("item"):
-        titolo = html.unescape((item.findtext("title") or "").strip())
+        titolo = " ".join(html.unescape(item.findtext("title") or "").split())
         link = (item.findtext("link") or "").strip()
         if titolo and link:
             voci.append(Voce(titolo, link, _data_rss(item.findtext("pubDate") or "")))
     for entry in radice.iter(f"{ATOM}entry"):
-        titolo = html.unescape((entry.findtext(f"{ATOM}title") or "").strip())
+        titolo = " ".join(html.unescape(entry.findtext(f"{ATOM}title") or "").split())
         link = next((l.get("href") for l in entry.findall(f"{ATOM}link")
                      if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
         data = _data_atom(entry.findtext(f"{ATOM}published") or entry.findtext(f"{ATOM}updated") or "")
@@ -112,7 +113,8 @@ def testo_issue(trovati: list[Voce], mancate: list[str]) -> str:
     righe = [ISTRUZIONI, ""]
     for v in trovati:
         quando = v.data.astimezone(ROMA).strftime("%d/%m") if v.data else "data non indicata"
-        righe.append(f"- [ ] {v.titolo} ({v.fonte}, {quando}): {v.link}")
+        titolo = re.sub(r"@(?=\w)", "@\u200b", v.titolo)
+        righe.append(f"- [ ] {titolo} ({v.fonte}, {quando}): {v.link}")
     if mancate:
         righe += ["", f"Fonti che non hanno risposto: {', '.join(mancate)}."]
     return "\n".join(righe) + "\n"
@@ -126,7 +128,7 @@ def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: date
     for f in fonti:
         try:
             voci = leggi_feed(scarica(f["feed"]))
-        except (OSError, ET.ParseError, ValueError) as err:
+        except (OSError, http.client.HTTPException, ET.ParseError, ValueError) as err:
             mancate.append(f["nome"])
             print(f"{f['nome']}: {err}", file=sys.stderr)
             continue
