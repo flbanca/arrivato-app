@@ -3,15 +3,15 @@ tipo = "evento"
 nome = "Villaggio di Natale 2026"
 titolo = "Come arrivare al Villaggio di Natale in piazza Solferino – arrivaTO"
 h1 = "Come arrivare al Villaggio di Natale con i mezzi"
-descrizione = "Villaggio di Natale in piazza Solferino a Torino, dal 4 dicembre 2026 al 6 gennaio 2027: come arrivare con i bus 11, 14, 29, 59, 63 e 67, fermate e ritorno."
+descrizione = "Villaggio di Natale in piazza Solferino a Torino, dall'8 dicembre 2026 al 6 gennaio 2027: come arrivare con i bus 11, 14, 29, 59, 63 e 67, fermate e ritorno."
 categoria = "mercatini-e-feste"
 luogo = "piazza-solferino"
-inizio = 2026-12-04
+inizio = 2026-12-08
 fine = 2027-01-06
 orari = "Pista di pattinaggio aperta tutti i giorni dalle 10 alle 24"
 stato = "confermato"
-fonte = "https://www.torinogiovani.it/vivere-a-torino/cosa-fare-a-torino/musica-ed-eventi/natale-a-torino"
-ultimo_controllo = 2026-12-03
+fonte = "https://eventi.comune.torino.it/calendario/villaggio-di-natale/"
+ultimo_controllo = 2026-12-05
 
 [consiglio]
 id = "villaggio-natale-2026"
@@ -27,4 +27,4 @@ linee = ["11", "14", "29", "59", "59/", "63", "67"]
 +++
 Il Villaggio di Natale si tiene in piazza Solferino con la pista di pattinaggio sul ghiaccio, il Mercatino di Natale, la casa di Babbo Natale e il borgo degli Elfi. L'edizione è dedicata al tema della meraviglia e comincia con la fiaba dello Schiaccianoci.
 
-> Il Villaggio sarà inaugurato martedì 8 dicembre alle 16:45. Le date indicate dalla Città vanno dal 4 dicembre 2026 al 6 gennaio 2027: prima di andare controlla gli orari aggiornati.
+> Il Villaggio si inaugura martedì 8 dicembre alle 16:45 e resta aperto fino al 6 gennaio 2027. Orari del Villaggio secondo la Città: lunedì, mercoledì, giovedì e venerdì 12–21, martedì e domenica 10–21, sabato 10–23; la pista di pattinaggio tutti i giorni 10–24.
