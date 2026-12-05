@@ -41,7 +41,8 @@ CRONACA = re.compile(r"\b(rapina|rapinato|furto|ladri|spaccata|incendio|rissa|ag
 LE_STRADE = "https://le-strade.com/torino/le-nuove-aperture-a-torino/"
 LINK = re.compile(r"https?://[^\s)>\]]+")
 ISTRUZIONI = ("Candidati trovati nei feed della settimana. Un locale entra nei locali del mese se ne parlano "
-              "almeno due testate diverse negli ultimi 60 giorni: segna testate, link e date, controlla indirizzo e "
+              "almeno due voci diverse negli ultimi 60 giorni (testate o profili di dati/profili-locali.toml, "
+              "post sponsorizzati esclusi): segna voci, link e date, controlla indirizzo e "
               "fermate GTT entro 400 m, scrivi la scheda in `schede/locali/` e apri una PR. Chiudi questa issue "
               "dicendo cosa è diventato scheda e cosa no.")
 
@@ -122,10 +123,14 @@ def inizio_mese(adesso: datetime) -> bool:
     return adesso.astimezone(ROMA).day <= 7
 
 
-def testo_issue(trovati: list[Voce], mancate: list[str], adesso: datetime | None = None) -> str:
+def testo_issue(trovati: list[Voce], mancate: list[str], adesso: datetime | None = None,
+                profili: list[str] = ()) -> str:
     righe = [ISTRUZIONI, ""]
     if adesso is not None and inizio_mese(adesso):
         righe += [f"Primo lunedì del mese: guarda anche le aperture del mese di Le Strade, {LE_STRADE}", ""]
+    if profili:
+        elenco = ", ".join(f"@\u200b{p}" for p in profili)
+        righe += [f"Profili da guardare su Instagram: {elenco}.", ""]
     for v in trovati:
         quando = v.data.astimezone(ROMA).strftime("%d/%m") if v.data else "data non indicata"
         titolo = re.sub(r"@(?=\w)", "@\u200b", v.titolo)
@@ -135,7 +140,7 @@ def testo_issue(trovati: list[Voce], mancate: list[str], adesso: datetime | None
     return "\n".join(righe) + "\n"
 
 
-def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: datetime) -> int:
+def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: datetime, profili: list[str] = ()) -> int:
     """0 = fatto (anche senza candidati); 1 = nessuna fonte ha risposto."""
     fonti = fonti[:MAX_FONTI]
     gia = set(visti)
@@ -156,7 +161,7 @@ def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: date
     if not trovati and not inizio_mese(adesso):
         print("nessun candidato questa settimana")
         return 0
-    apri_issue(titolo_issue(adesso), testo_issue(trovati, mancate, adesso))
+    apri_issue(titolo_issue(adesso), testo_issue(trovati, mancate, adesso, profili))
     return 0
 
 
@@ -186,12 +191,15 @@ def main(argv=None) -> int:
     opzioni.add_argument("--prova", action="store_true", help="stampa la issue invece di aprirla")
     prova = opzioni.parse_args(argv).prova
     fonti = tomllib.loads((RADICE / "dati" / "fonti-locali.toml").read_text(encoding="utf-8"))["fonte"]
+    file_profili = RADICE / "dati" / "profili-locali.toml"
+    profili = [p["nome"] for p in tomllib.loads(file_profili.read_text(encoding="utf-8")).get("profilo", [])] \
+        if file_profili.is_file() else []
     adesso = datetime.now(timezone.utc)
     if prova:
-        return esegui(fonti, scarica, set(), lambda t, c: print(f"{t}\n\n{c}"), adesso)
+        return esegui(fonti, scarica, set(), lambda t, c: print(f"{t}\n\n{c}"), adesso, profili)
     repo = os.environ["GITHUB_REPOSITORY"]
     apri = lambda t, c: _github("POST", f"/repos/{repo}/issues", {"title": t, "body": c, "labels": [ETICHETTA]})
-    return esegui(fonti, scarica, visti_nelle_issue(repo), apri, adesso)
+    return esegui(fonti, scarica, visti_nelle_issue(repo), apri, adesso, profili)
 
 
 if __name__ == "__main__":

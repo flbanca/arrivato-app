@@ -1,0 +1,11 @@
+# Profili Instagram ammessi come voci nei locali del mese (spec 2026-12-05-nuove-aperture-design.md,
+# «Profili Instagram»). Li sceglie la proprietaria: chi racconta il cibo a Torino in modo continuativo.
+# nome: senza @, minuscolo. testata: facoltativa, la testata a cui il profilo appartiene; profilo e
+# testata contano come una voce sola. I post sponsorizzati (#adv, «collaborazione a pagamento») non contano.
+[[profilo]]
+nome = "lestradeditorino"
+testata = "Le Strade"
+
+[[profilo]]
+nome = "guidatorino"
+testata = "Guida Torino"

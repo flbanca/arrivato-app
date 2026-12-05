@@ -101,7 +101,7 @@ class Elenco(unittest.TestCase):
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/locali/">', h)
         self.assertIn("<h1>Locali di cui si parla a Torino</h1>", h)
         self.assertIn("Come li scegliamo", h)
-        self.assertIn("Segnaliamo un locale quando ne parlano almeno due testate o guide. Non li abbiamo provati e nessuno paga per esserci.", h)
+        self.assertIn("Segnaliamo un locale quando ne parlano almeno due testate o profili che raccontano il cibo a Torino. Non li abbiamo provati, nessuno paga per esserci e i post sponsorizzati non contano.", h)
         self.assertLess(h.index(">Dicembre 2026<"), h.index(">Novembre 2026<"))
         self.assertIn("Ne parlano: Testata uno, Testata due", h)
         self.assertIn("Il caffè del mese", h)

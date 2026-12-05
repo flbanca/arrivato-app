@@ -36,7 +36,7 @@ Un evento in un posto che non ha una guida (una piazza, un locale, un indirizzo 
 
 I **locali del mese** (ristoranti, bar e caffè, locali serali, pasticcerie e gelaterie) stanno in `schede/locali/` (modello in `schede/_modelli/locale.md`) e diventano le pagine `/locali/`.
 
-- **Criterio:** un locale entra solo se ne parlano almeno due testate o guide diverse, in articoli degli ultimi 60 giorni; la scheda cita testate, link e date (`ne_parlano`).
+- **Criterio:** un locale entra solo se ne parlano almeno due voci diverse negli ultimi 60 giorni: testate, oppure post Instagram dei profili in `dati/profili-locali.toml` (li sceglie la proprietaria; un profilo e la sua testata contano una volta; i post sponsorizzati non contano). La scheda cita voci, link e date (`ne_parlano`).
 - **Come si scrive:** la descrizione è nostra, al massimo 160 caratteri, senza giudizi («il migliore», «imperdibile»), prezzi, orari o voti: non li abbiamo provati. Indirizzo e coordinate si controllano sul sito o sul profilo del locale oppure su OpenStreetMap, mai copiando un articolo.
 - **Raccolta del lunedì:** il workflow «Locali» esegue `scripts/locali_candidati.py`, legge i feed in `dati/fonti-locali.toml` e apre una issue con etichetta `locali` e i titoli che parlano di locali: è solo un elenco di cose da controllare. Per provarla senza aprire issue: `python3.12 scripts/locali_candidati.py --prova`.
 - **Elenco e chiusure:** l'elenco mostra il mese in corso e i due precedenti, poi la pagina resta. Se un locale chiude, si cancella la scheda e si aggiunge un rimando in `dati/rimandi.toml` verso `locali/index.html`.

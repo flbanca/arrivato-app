@@ -2,6 +2,7 @@
 # Un locale di cui si parla (ristorante, bar, locale): i campi del locale più un Posto con le fermate vicine.
 # Spec: 2026-12-05-nuove-aperture-design.md.
 import re
+import tomllib
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from .elenchi import CATEGORIE_LOCALE
@@ -16,6 +17,11 @@ DESCRIZIONE_MAX = 160
 GIORNI_IN_ANTICIPO = 60
 GIORNI_FONTI = 60
 TESTATE_MIN = 2
+# Una voce di ne_parlano è un articolo di una testata o un post Instagram di un profilo in dati/profili-locali.toml.
+POST_INSTAGRAM = re.compile(r"^https://(www\.)?instagram\.com/(p|reel)/[A-Za-z0-9_-]+/?$")
+INSTAGRAM = re.compile(r"^https://(www\.)?instagram\.com/")
+PROFILO = re.compile(r"^[a-z0-9._]{1,30}$")
+FILE_PROFILI = "dati/profili-locali.toml"
 MESE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 NOTI = {"tipo", "nome", "categoria", "etichetta", "mese", "indirizzo", "coordinate", "ne_parlano", "apertura",
         "sito", "descrizione", "ultimo_controllo"}
@@ -67,11 +73,46 @@ def _mese(valore, ultimo: date, file: str) -> tuple[int, int]:
     return mese
 
 
-def _ne_parlano(valore, ultimo: date, file: str) -> list[Citazione]:
+def leggi_profili(testo: str, file: str = FILE_PROFILI) -> dict[str, str | None]:
+    """Profili Instagram ammessi come voci: nome (senza @) -> testata a cui appartiene, o None."""
+    try:
+        voci = tomllib.loads(testo).get("profilo", [])
+    except tomllib.TOMLDecodeError as err:
+        raise SchedaError(f"TOML non valido: {err}", file) from err
+    profili = {}
+    for v in voci:
+        if not isinstance(v, dict) or not set(v) <= {"nome", "testata"} or "nome" not in v:
+            raise SchedaError("ogni [[profilo]] vuole nome e, se serve, testata", file, "profilo")
+        nome = v["nome"]
+        if not isinstance(nome, str) or not PROFILO.match(nome):
+            raise SchedaError(f"nome del profilo non valido: {nome!r} (minuscolo, senza @)", file, "profilo")
+        if nome in profili:
+            raise SchedaError(f"profilo ripetuto: {nome}", file, "profilo")
+        profili[nome] = _etichetta(v["testata"], file, "profilo") if "testata" in v else None
+    return profili
+
+
+def _voce(testata: str, url: str, profili: dict[str, str | None], file: str) -> str:
+    """La chiave che dice se due citazioni sono la stessa voce: un profilo e la sua testata contano una volta."""
+    campo = "ne_parlano"
+    if INSTAGRAM.match(url):
+        if not POST_INSTAGRAM.match(url):
+            raise SchedaError(f"per {testata} serve il link a un post o a un reel Instagram, non al profilo", file, campo)
+        nome = testata.removeprefix("@")
+        if not testata.startswith("@") or nome not in profili:
+            raise SchedaError(f"{testata}: un post Instagram conta solo se è di un profilo in {FILE_PROFILI}, "
+                              "scritto come @nome", file, campo)
+        return (profili[nome] or testata).casefold()
+    if testata.startswith("@"):
+        raise SchedaError(f"{testata}: un nome con @ vuole il link a un post Instagram", file, campo)
+    return testata.casefold()
+
+
+def _ne_parlano(valore, ultimo: date, file: str, profili: dict[str, str | None]) -> list[Citazione]:
     campo = "ne_parlano"
     if not isinstance(valore, list) or not all(isinstance(v, dict) for v in valore):
         raise SchedaError('serve un elenco di { testata = "…", url = "https://…", data = AAAA-MM-GG }', file, campo)
-    citazioni = []
+    citazioni, voci = [], set()
     for v in valore:
         if set(v) != CAMPI_CITAZIONE:
             raise SchedaError("ogni voce vuole solo testata, url e data", file, campo)
@@ -81,13 +122,15 @@ def _ne_parlano(valore, ultimo: date, file: str) -> list[Citazione]:
         if not (ultimo - timedelta(days=GIORNI_FONTI) <= data <= ultimo):
             raise SchedaError(f"l'articolo di {testata} deve essere degli ultimi {GIORNI_FONTI} giorni prima dell'ultimo controllo",
                               file, campo)
+        voci.add(_voce(testata, url, profili, file))
         citazioni.append(Citazione(testata, url, data))
-    if len({c.testata.casefold() for c in citazioni}) < TESTATE_MIN:
-        raise SchedaError(f"servono almeno {TESTATE_MIN} testate diverse che ne parlano", file, campo)
+    if len(voci) < TESTATE_MIN:
+        raise SchedaError(f"servono almeno {TESTATE_MIN} voci diverse che ne parlano: testate o profili di {FILE_PROFILI}",
+                          file, campo)
     return citazioni
 
 
-def carica_locale(testo: str, file: str, gtfs: Gtfs) -> Locale:
+def carica_locale(testo: str, file: str, gtfs: Gtfs, profili: dict[str, str | None] | None = None) -> Locale:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
         raise SchedaError("il nome del file deve essere minuscolo con trattini, per esempio caffe-esempio.md", file)
@@ -116,7 +159,7 @@ def carica_locale(testo: str, file: str, gtfs: Gtfs) -> Locale:
         raise SchedaError(f"al massimo {DESCRIZIONE_MAX} caratteri (ora {len(descrizione)})", file, "descrizione")
     ultimo = _data(c.get("ultimo_controllo"), file, "ultimo_controllo", "2026-12-05")
     mese = _mese(c.get("mese"), ultimo, file)
-    ne_parlano = _ne_parlano(c.get("ne_parlano"), ultimo, file)
+    ne_parlano = _ne_parlano(c.get("ne_parlano"), ultimo, file, profili or {})
     apertura = None
     if "apertura" in c:
         apertura = _data(c["apertura"], file, "apertura", "2026-12-01")

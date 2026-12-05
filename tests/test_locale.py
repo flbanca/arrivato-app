@@ -1,6 +1,7 @@
 import unittest
+from pathlib import Path
 from datetime import date
-from motore.locale import carica_locale
+from motore.locale import carica_locale, leggi_profili
 from motore.errori import SchedaError
 from tests.test_posto import GP
 
@@ -93,6 +94,61 @@ class CaricaLocale(unittest.TestCase):
         limite = ('[{ testata = "Testata uno", url = "https://uno.example/a", data = 2026-10-06 }, '
                   '{ testata = "Testata due", url = "https://due.example/b", data = 2026-12-05 }]')
         self.assertEqual(len(carica_locale(SCHEDA_LOCALE(ne_parlano=limite), "schede/locali/x.md", GP).ne_parlano), 2)
+
+    def test_profili_instagram(self):
+        profili = {"lestradeditorino": "Le Strade", "assaggi.torino": None}
+        def ne(*voci):
+            return "[" + ", ".join(f'{{ testata = "{t}", url = "{u}", data = 2026-12-01 }}' for t, u in voci) + "]"
+        post = "https://www.instagram.com/p/AbC_123-x/"
+        reel = "https://www.instagram.com/reel/XyZ987/"
+        due_profili = ne(("@lestradeditorino", post), ("@assaggi.torino", reel))
+        l = carica_locale(SCHEDA_LOCALE(ne_parlano=due_profili), "schede/locali/x.md", GP, profili)
+        self.assertEqual([c.testata for c in l.ne_parlano], ["@lestradeditorino", "@assaggi.torino"])
+        misto = ne(("Testata uno", "https://uno.example/a"), ("@assaggi.torino", post))
+        self.assertEqual(len(carica_locale(SCHEDA_LOCALE(ne_parlano=misto), "schede/locali/x.md", GP, profili).ne_parlano), 2)
+        sbagliati = [
+            ne(("Le Strade", "https://le-strade.com/a"), ("@lestradeditorino", post)),   # stessa voce
+            ne(("Testata uno", "https://uno.example/a"), ("@sconosciuto", post)),        # fuori elenco
+            ne(("Testata uno", "https://uno.example/a"), ("Assaggi", post)),             # serve @nome
+            ne(("Testata uno", "https://uno.example/a"), ("@assaggi.torino", "https://www.instagram.com/assaggi.torino/")),  # profilo, non post
+            ne(("Testata uno", "https://uno.example/a"), ("@assaggi.torino", "https://uno.example/b")),  # @ senza post
+        ]
+        for v in sbagliati:
+            with self.assertRaises(SchedaError) as e:
+                carica_locale(SCHEDA_LOCALE(ne_parlano=v), "schede/locali/x.md", GP, profili)
+            self.assertEqual(e.exception.campo, "ne_parlano", v)
+        with self.assertRaises(SchedaError):  # senza elenco nessun profilo vale
+            carica_locale(SCHEDA_LOCALE(ne_parlano=due_profili), "schede/locali/x.md", GP)
+
+    def test_leggi_profili(self):
+        testo = '[[profilo]]\nnome = "lestradeditorino"\ntestata = "Le Strade"\n[[profilo]]\nnome = "assaggi.torino"\n'
+        self.assertEqual(leggi_profili(testo), {"lestradeditorino": "Le Strade", "assaggi.torino": None})
+        for male in ('[[profilo]]\nnome = "@lestrade"\n', '[[profilo]]\nnome = "Maiuscolo"\n',
+                     '[[profilo]]\nnome = "x"\nvoto = 5\n', '[[profilo]]\nnome = "x"\n[[profilo]]\nnome = "x"\n'):
+            with self.assertRaises(SchedaError):
+                leggi_profili(male)
+
+    def test_file_dei_profili(self):
+        from pathlib import Path
+        testo = (Path(__file__).resolve().parent.parent / "dati" / "profili-locali.toml").read_text(encoding="utf-8")
+        profili = leggi_profili(testo)
+        self.assertEqual(profili["lestradeditorino"], "Le Strade")
+        self.assertEqual(profili["guidatorino"], "Guida Torino")
+
+    def test_build_legge_i_profili(self):
+        import tempfile
+        from motore.build import carica_locali
+        voci = ('[{ testata = "@assaggi.torino", url = "https://www.instagram.com/p/Abc1/", data = 2026-12-01 }, '
+                '{ testata = "Testata uno", url = "https://uno.example/a", data = 2026-12-02 }]')
+        with tempfile.TemporaryDirectory() as d:
+            radice = Path(d)
+            (radice / "schede" / "locali").mkdir(parents=True)
+            (radice / "schede" / "locali" / "x.md").write_text(SCHEDA_LOCALE(ne_parlano=voci), encoding="utf-8")
+            with self.assertRaises(SchedaError):
+                carica_locali(radice, GP)
+            (radice / "dati").mkdir()
+            (radice / "dati" / "profili-locali.toml").write_text('[[profilo]]\nnome = "assaggi.torino"\n', encoding="utf-8")
+            self.assertEqual(len(carica_locali(radice, GP)), 1)
 
     def test_fonte_non_piu_ammessa(self):
         self.assertIn("fonte", str(self.errore(SCHEDA_LOCALE(fonte='"https://x.example/"'))))
