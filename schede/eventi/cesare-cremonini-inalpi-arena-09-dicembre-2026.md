@@ -18,13 +18,13 @@ ultimo_controllo = 2026-12-03
 id = "cesare-cremonini-inalpi-arena-09-dicembre-2026"
 attivo = true
 priorita = 50
-titolo = "Cesare Cremonini all'Inalpi Arena: come arrivare"
-testo = "Mercoledì 9 dicembre. All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
-inizio = 2026-12-06
+titolo = "Oggi Cesare Cremonini all'Inalpi Arena"
+testo = "Se ci vai, qui trovi come arrivare e tornare con i mezzi."
+inizio = 2026-12-09
 fine = 2026-12-09
 posizioni = ["home", "stop", "nearby"]
 fermate = ["390", "391"]
-linee = ["10"]
+linee = []
 +++
 Cesare Cremonini suona all'Inalpi Arena, in corso Sebastopoli 123, mercoledì 9 dicembre 2026. Il tour «AMATOUR» ha tre date a Torino: 9, 10 e 12 dicembre 2026.
 

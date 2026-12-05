@@ -39,3 +39,10 @@ python3 -m http.server -d _site            # lo apre su http://localhost:8000
 ```
 
 L'id di un consiglio già pubblicato non si cambia mai: le app ricordano su quello chi l'ha nascosto. Le date sono in ora di Torino.
+
+Che consiglio scrivere per un evento (blocco `[consiglio]` della scheda):
+
+- **Evento a pagamento o con posti limitati** (concerti, partite, spettacoli): senza biglietto non ci si va, quindi il consiglio è un avviso per chi è già lì, non un invito a tutta la linea. Solo le fermate del luogo e `linee = []`; `inizio` e `fine` nel giorno dell'evento; titolo «Oggi …», per esempio «Oggi Cesare Cremonini all'Inalpi Arena».
+- **Evento aperto a tutti** (mercatini, feste, luci, villaggi): è un invito. Può valere anche per le linee e durare tutto il periodo dell'evento, come il Villaggio di Natale.
+
+Se nel blocco manca la riga `linee`, il motore usa le linee del luogo: per non averne serve `linee = []`.

@@ -20,13 +20,13 @@ ultimo_controllo = 2026-12-03
 id = "il-volo-inalpi-arena-19-dicembre-2026"
 attivo = true
 priorita = 50
-titolo = "Il Volo all'Inalpi Arena: come arrivare"
-testo = "Sabato 19 dicembre. All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
-inizio = 2026-12-16
+titolo = "Oggi Il Volo all'Inalpi Arena"
+testo = "Se ci vai, qui trovi come arrivare e tornare con i mezzi."
+inizio = 2026-12-19
 fine = 2026-12-19
 posizioni = ["home", "stop", "nearby"]
 fermate = ["390", "391"]
-linee = ["10"]
+linee = []
 +++
 Il Volo suona all'Inalpi Arena, in corso Sebastopoli 123, sabato 19 dicembre 2026, con i «Christmas Nights».
 
