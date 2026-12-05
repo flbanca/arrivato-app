@@ -773,6 +773,36 @@
       "approved": true
     },
     {
+      "id": "2026-12-13-gita-4-balon",
+      "type": "carousel",
+      "publish_at": "2026-12-13T11:30:00+01:00",
+      "images": [
+        "img/gita-4-balon-01.jpg",
+        "img/gita-4-balon-02.jpg",
+        "img/gita-4-balon-03.jpg",
+        "img/gita-4-balon-04.jpg",
+        "img/gita-4-balon-05.jpg",
+        "img/gita-4-balon-06.jpg"
+      ],
+      "caption": "Gita in tram della domenica: il 4 da Porta Nuova fino a Borgo Dora, dove oggi c’è il Gran Balôn.\n\n1. Sali sul 4 alla fermata Porta Nuova, accanto alla stazione, direzione Falchera. Oggi passa ogni 16 minuti circa la mattina e ogni 13 il pomeriggio.\n2. Quattro fermate e sei a Duomo - Musei Reali, in via XX Settembre: a due passi il Duomo e i Musei Reali. Se vuoi, scendi qui e fai il resto a piedi.\n3. Due fermate dopo, a Borgo Dora, c’è il Gran Balôn, il mercato delle pulci della seconda domenica del mese: dalle 8 alle 18 tra Borgo Dora e il Cortile del Maglio, ingresso libero. Da Porta Nuova sono 12 minuti.\n4. Per tornare prendi il 4 alla fermata Borgo Dora in corso Giulio Cesare 13, direzione Lepanto: 7 fermate e sei di nuovo a Porta Nuova.\n\nPrima di uscire guarda in arrivaTO quando passa il 4.\n\nSalva il post: ogni domenica una gita con una linea diversa.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #gitaintram #tramtorino #domenicaatorino #balon",
+      "alt_texts": [
+        "Copertina con lo sfondo azzurro e lilla dell’app: Gita in tram della domenica. Il 4 da Porta Nuova fino al Gran Balôn di Borgo Dora. Quattro tappe: Porta Nuova, dove si sale sul 4 verso Falchera; Duomo - Musei Reali, 4 fermate, il centro storico; Borgo Dora, il Gran Balôn dalle 8 alle 18; il ritorno, con il 4 verso Lepanto.",
+        "Tappa 1, Porta Nuova: si sale sul 4 alla fermata Porta Nuova, numero 253, accanto alla stazione, direzione Falchera. La domenica passa ogni 16 minuti circa la mattina e ogni 13 il pomeriggio.",
+        "Tappa 2, Duomo: fermata Duomo - Musei Reali, numero 243, in via XX Settembre angolo piazza San Giovanni, 4 fermate dopo Porta Nuova. A due passi il Duomo e i Musei Reali.",
+        "Tappa 3, Borgo Dora: fermata Borgo Dora, numero 241, 12 minuti da Porta Nuova. La seconda domenica del mese c’è il Gran Balôn, il mercato delle pulci, dalle 8 alle 18 tra Borgo Dora e il Cortile del Maglio.",
+        "Tappa 4, il ritorno: fermata Borgo Dora, numero 240, in corso Giulio Cesare 13. Il 4 direzione Lepanto riporta a Porta Nuova in 7 fermate; il pomeriggio passa ogni 13 minuti circa.",
+        "Prima di partire: guarda quando passa il 4. Esempio di arrivi alla fermata Porta Nuova. Salva il post, ogni domenica una gita con una linea diversa."
+      ],
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "Gran Balôn domenica 13/12 confermato su balon.it (la regola è «ogni seconda domenica del mese», dalle 8 alle 18; la data del 13/12 non è scritta da nessuna parte)",
+        "nessun avviso GTT sul 4 per domenica 13/12 (t.me/s/gttavvisi): deviazioni tra Porta Nuova e Borgo Dora o scioperi"
+      ],
+      "publish": "automatica",
+      "status": "scheduled"
+    },
+    {
       "id": "2026-12-07-festivo",
       "n": 12,
       "type": "story",
