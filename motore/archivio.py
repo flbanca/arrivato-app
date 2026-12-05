@@ -11,6 +11,8 @@ from .icone import ICONA_CATEGORIA, icona
 from .layout import BASE, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 from .luogo import Luogo
 from .eventi_pagine import card_evento
+from .locali_pagine import mesi_in_elenco
+from .tempo import ROME
 from .testo import testo_semplice
 
 # Testi del sito live: title, description, og e BreadcrumbList dell'archivio non cambiano.
@@ -157,6 +159,15 @@ def _pagina(testa: str, hero: str, sotto_hero: str, luoghi: list[Luogo], gtfs: G
     return testa + "\n" + corpo
 
 
+def _link_locali(locali, adesso: datetime | None) -> str:
+    """Il rimando ai locali sotto «Questa settimana», solo se l'elenco non è vuoto."""
+    if adesso is None:
+        return ""
+    if not mesi_in_elenco(list(locali), adesso.astimezone(ROME).date()):
+        return ""
+    return f'      <p class="eventi-link"><a href="/locali/">Locali del mese{icona("arrow_forward")}</a></p>\n'
+
+
 def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
     """«Questa settimana» sotto la lede; se è vuota, solo il link agli eventi in arrivo. Senza eventi: niente."""
     if adesso is None or not eventi:
@@ -177,7 +188,7 @@ def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
     return ""
 
 
-def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None) -> str:
+def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None, locali=()) -> str:
     url = f"{BASE}come-arrivare/"
     # BreadcrumbList come sul sito live (anche l'ultima voce ha «item»).
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -185,7 +196,7 @@ def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = 
         {"@type": "ListItem", "position": 2, "name": "Come arrivare", "item": url}]}
     hero = f'''        <h1>{e(ARCHIVIO_H1)}</h1>
         <p class="lede">{e(ARCHIVIO_LEDE)}</p>'''
-    sotto = _settimana(list(eventi), adesso) + f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
+    sotto = _settimana(list(eventi), adesso) + _link_locali(locali, adesso) + f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
         <label for="q">Cerca un posto, un evento o una linea</label>
         <div class="search-field">{icona("search")}<input id="q" name="q" type="search" autocomplete="off" spellcheck="false"><button type="submit">Cerca</button></div>
       </form>

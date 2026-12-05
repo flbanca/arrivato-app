@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from datetime import date, datetime
 from motore.tempo import ROME
 from motore.errori import SchedaError
@@ -66,6 +67,29 @@ class Indici(unittest.TestCase):
         self.assertIn('content="Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto: guida di arrivaTO con linee e tempi."', h)
         self.assertIn("<h1>Come arrivare con i mezzi a Torino</h1>", h)
         self.assertIn('<p class="lede">Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino.</p>', h)
+
+    def test_sitemap_locali(self):
+        from tests.test_locale import L0
+        xml = sitemap([L], [], date(2026, 12, 7), [], [L0])
+        self.assertIn("<loc>https://arriva-to.it/locali/</loc><lastmod>2026-12-05</lastmod>", xml)
+        self.assertIn("<loc>https://arriva-to.it/locali/caffe-di-prova.html</loc>", xml)
+        vuota = sitemap([L], [], date(2026, 12, 7), [], [])
+        self.assertIn("<loc>https://arriva-to.it/locali/</loc><lastmod>2026-12-07</lastmod>", vuota)
+        self.assertNotIn("/locali/", sitemap([L], [], date(2026, 12, 7)))
+
+    def test_llms_locali(self):
+        from tests.test_locale import L0
+        base = ("<!-- guide:inizio -->\n<!-- guide:fine -->\n<!-- eventi:inizio -->\n<!-- eventi:fine -->\n"
+                "<!-- locali:inizio -->\n<!-- locali:fine -->\n")
+        adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
+        dopo = aggiorna_llms(base, [L], G, [], adesso, [L0])
+        self.assertIn("- [Caffè di prova](https://arriva-to.it/locali/caffe-di-prova.html): "
+                      "Il caffè del mese, dicembre 2026; Bar e caffè, Piazza di prova 1, Torino.\n", dopo)
+        tardi = aggiorna_llms(base, [L], G, [], datetime(2027, 3, 1, tzinfo=ROME), [L0])
+        self.assertNotIn("caffe-di-prova", tardi)
+        with self.assertRaises(SchedaError):
+            aggiorna_llms(base.replace("<!-- locali:inizio -->\n", ""), [L], G, [], adesso, [L0])
+
 
 if __name__ == "__main__":
     unittest.main()

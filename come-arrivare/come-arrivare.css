@@ -123,7 +123,8 @@ li.card-luogo:focus-within, li.card-evento:focus-within { outline:3px solid var(
 .card-text { margin:0; font-size:15px; color:var(--ink-soft); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 
 .per-zona { margin:0 0 20px; }
-.per-zona h2 { margin:0 0 12px; }
+.per-zona h2, .criterio h2 { margin:0 0 12px; }
+.criterio p:last-child { margin-bottom:0; }
 ul.zone-links { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
 ul.zone-links a { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px; border-radius:14px;
   background:var(--glass); border:1px solid var(--glass-line); font-weight:700; text-decoration:none; }

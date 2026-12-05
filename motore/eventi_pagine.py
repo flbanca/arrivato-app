@@ -41,7 +41,7 @@ def _og(l: Luogo | Posto) -> tuple[str, str]:
     return f"{BASE}come-arrivare/{l.og_image}", l.og_alt
 
 
-def _arrivare_posto(p: Posto, gtfs: Gtfs) -> str:
+def sezione_fermate_posto(p: Posto, gtfs: Gtfs) -> str:
     return f'''      <section class="arrivare" aria-labelledby="arrivare-h">
         <h2 id="arrivare-h">Le fermate vicine a {e(p.nome)}</h2>
         <p class="meta">Fermate GTT entro {RAGGIO_M} m da {e(p.indirizzo)}. Distanze in linea d'aria: a piedi il percorso può essere un po' più lungo.</p>
@@ -133,7 +133,7 @@ def pagina_evento(ev: Evento, gtfs: Gtfs, adesso: datetime, eventi_per_slug: dic
 
     if isinstance(l, Posto):
         tag_luogo = f'<span class="sep"><span>{e(l.nome)}</span></span>'
-        riquadri, arrivare = html_riquadri_posto(l, gtfs), _arrivare_posto(l, gtfs)
+        riquadri, arrivare = html_riquadri_posto(l, gtfs), sezione_fermate_posto(l, gtfs)
     else:
         tag_luogo = f'<a class="sep" href="/come-arrivare/{e(l.slug)}.html"><span>{e(l.nome)}</span></a>'
         riquadri, arrivare = html_riquadri(l, gtfs), _arrivare_luogo(l, gtfs)

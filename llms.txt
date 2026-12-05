@@ -52,4 +52,7 @@ arrivaTO is a free, unofficial app for public transport in Turin, Italy (GTT bus
 <!-- guide:fine -->
 <!-- eventi:inizio -->
 <!-- eventi:fine -->
+- [Locali del mese](https://arriva-to.it/locali/): ristoranti, bar e locali di cui si parla a Torino, con le fermate GTT vicine.
+<!-- locali:inizio -->
+<!-- locali:fine -->
 - [App Store](https://apps.apple.com/it/app/arrivato/id6833643923): scarica l'app per iPhone.

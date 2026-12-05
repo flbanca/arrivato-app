@@ -1,0 +1,15 @@
+# Fonti per la raccolta settimanale dei locali del mese (scripts/locali_candidati.py), al massimo 5.
+# Solo feed RSS o Atom pubblici, con il percorso del feed permesso da robots.txt per il nostro User-Agent
+# (controllato il 2026-12-05 con urllib.robotparser). solo_torino = true: tiene solo i titoli con «Torino».
+[[fonte]]
+nome = "TorinoToday"
+feed = "https://www.torinotoday.it/rss"
+
+[[fonte]]
+nome = "la Repubblica Torino"
+feed = "https://torino.repubblica.it/rss/rss2.0.xml"
+
+[[fonte]]
+nome = "Gambero Rosso"
+feed = "https://www.gamberorosso.it/feed/"
+solo_torino = true

@@ -50,15 +50,19 @@ def carica_posto(testo: str, file: str, gtfs: Gtfs) -> Posto:
     fonte = _stringa(c.get("fonte"), file, "fonte")
     if not fonte.startswith("https://"):
         raise SchedaError("la fonte deve essere un indirizzo che inizia con https://", file, "fonte")
-    coord = c.get("coordinate")
-    if not (isinstance(coord, list) and len(coord) == 2
-            and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in coord)):
-        raise SchedaError("servono [latitudine, longitudine], per esempio [45.0711, 7.6857]", file, "coordinate")
     ultimo = c.get("ultimo_controllo")
     if not isinstance(ultimo, date) or isinstance(ultimo, datetime):
         raise SchedaError("serve una data, per esempio 2026-12-05", file, "ultimo_controllo")
+    return crea_posto(slug, nome, indirizzo, c.get("coordinate"), fonte, ultimo, gtfs, file)
 
-    punto = (float(coord[0]), float(coord[1]))
+
+def crea_posto(slug: str, nome: str, indirizzo: str, coordinate, fonte: str, ultimo_controllo: date,
+               gtfs: Gtfs, file: str) -> Posto:
+    """Valida le coordinate e calcola le fermate vicine: la usano le schede posto e le schede locale."""
+    if not (isinstance(coordinate, list) and len(coordinate) == 2
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in coordinate)):
+        raise SchedaError("servono [latitudine, longitudine], per esempio [45.0711, 7.6857]", file, "coordinate")
+    punto = (float(coordinate[0]), float(coordinate[1]))
     vicine = gtfs.vicine(punto, RAGGIO_M, MASSIMO_FERMATE)
     if not vicine:
         raise SchedaError(f"nessuna fermata GTT entro {RAGGIO_M} m: controlla le coordinate o scrivi una guida luogo", file, "coordinate")
@@ -67,6 +71,6 @@ def carica_posto(testo: str, file: str, gtfs: Gtfs) -> Posto:
         for x in f.linee:
             if x not in linee:
                 linee.append(x)
-    return Posto(slug=slug, nome=nome, indirizzo=indirizzo, coordinate=punto, fonte=fonte, ultimo_controllo=ultimo,
+    return Posto(slug=slug, nome=nome, indirizzo=indirizzo, coordinate=punto, fonte=fonte, ultimo_controllo=ultimo_controllo,
                  fermate=[FermataVicina(f.codice, None, None) for f, _ in vicine],
                  distanze={f.codice: metri_mostrati(d) for f, d in vicine}, linee=linee)

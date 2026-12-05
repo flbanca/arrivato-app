@@ -106,7 +106,7 @@ Il racconto.
 
 
 class ConEventi(unittest.TestCase):
-    def repo(self, t, eventi: dict, rimandi: str | None = None, posti: dict | None = None):
+    def repo(self, t, eventi: dict, rimandi: str | None = None, posti: dict | None = None, locali: dict | None = None):
         radice = Path(t) / "repo"
         shutil.copytree(RADICE, radice, ignore=shutil.ignore_patterns(".git", "_site", "__pycache__", ".superpowers"))
         (radice / "schede" / "eventi").mkdir(exist_ok=True)
@@ -118,7 +118,56 @@ class ConEventi(unittest.TestCase):
             (radice / "schede" / "posti").mkdir(exist_ok=True)
             for nome, testo in posti.items():
                 (radice / "schede" / "posti" / nome).write_text(testo, encoding="utf-8")
+        if locali:
+            (radice / "schede" / "locali").mkdir(exist_ok=True)
+            for nome, testo in locali.items():
+                (radice / "schede" / "locali" / nome).write_text(testo, encoding="utf-8")
         return radice
+
+    LOCALE = ('+++\ntipo = "locale"\nnome = "Caffè di prova"\ncategoria = "bar-e-caffe"\n'
+                'indirizzo = "Piazza Castello, Torino"\ncoordinate = [45.0711, 7.6857]\napertura = 2026-12-01\n'
+                'etichetta = "Il caffè del mese"\nmese = "2026-12"\n'
+                'ne_parlano = [{ testata = "Testata uno", url = "https://uno.example/a", data = 2026-12-01 }, '
+                '{ testata = "Testata due", url = "https://due.example/b", data = 2026-11-20 }]\n'
+                'descrizione = "Caffetteria di prova."\n'
+                'ultimo_controllo = 2026-12-02\n+++\n')
+
+    def test_locali_nel_sito(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, locali={"caffe-di-prova.md": self.LOCALE})
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            pagina = (out / "locali/caffe-di-prova.html").read_text()
+            self.assertIn('<li data-codice="472">', pagina)
+            self.assertIn("Caffè di prova", (out / "locali/index.html").read_text())
+            self.assertIn("https://arriva-to.it/locali/caffe-di-prova.html", (out / "sitemap.xml").read_text())
+            self.assertIn("https://arriva-to.it/locali/caffe-di-prova.html", (out / "llms.txt").read_text())
+            feed = json.loads((out / "consigli/feed.json").read_text())
+            self.assertNotIn("caffe-di-prova", [x["id"] for x in feed["tips"]])
+            self.assertIn('href="/locali/">Locali del mese', (out / "come-arrivare/index.html").read_text().split("<footer")[0])
+
+    def test_elenco_locali_sempre_presente(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {})
+            shutil.rmtree(radice / "schede" / "locali", ignore_errors=True)  # le schede vere non contano qui
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            self.assertIn("Per ora non ci sono segnalazioni.", (out / "locali/index.html").read_text())
+
+    def test_rimando_da_locale_chiuso(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, '[[rimando]]\nda = "locali/chiuso.html"\na = "locali/index.html"\n')
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            self.assertIn('url=/locali/index.html', (out / "locali/chiuso.html").read_text())
+
+    def test_errore_nella_scheda_locale(self):
+        rotta = self.LOCALE.replace('"bar-e-caffe"', '"negozi"')
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, locali={"caffe-di-prova.md": rotta})
+            with self.assertRaises(SchedaError) as e:
+                build(radice, Path(t) / "out", ADESSO)
+            self.assertIn("schede/locali/caffe-di-prova.md: categoria", str(e.exception))
 
     def due(self):
         return {
