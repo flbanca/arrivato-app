@@ -174,3 +174,10 @@ footer a { color: var(--ink-mute); }
 .wrap.wide .card { padding: 32px; }
 .wrap.wide .card > :not(table):not(.table-scroll) { max-width: 75ch; }
 @media (max-width: 720px) { .wrap.wide .card { padding: 24px 20px; } }
+
+/* Piè di pagina comune: lo stesso della home. */
+footer.sitefoot { margin-top: 56px; padding: 36px 16px 48px; text-align: center; border-top: 1px solid var(--rule); font-size: 15px; }
+footer.sitefoot p { font-size: 0.9rem; color: var(--ink-mute); font-weight: 600; margin: 0; }
+footer.sitefoot p + p { margin-top: 6px; }
+footer.sitefoot .name { font-family: "Sora", "Manrope", system-ui, sans-serif; font-weight: 700; color: var(--ink); font-size: 1rem; }
+footer.sitefoot .footlinks a { font-weight: 800; color: var(--accent-deep); text-decoration: none; }

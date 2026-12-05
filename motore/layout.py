@@ -51,11 +51,14 @@ def testata(attiva):
   </header>'''
 
 def piede() -> str:
-    return '''    <footer>
+    """Il piè di pagina, uguale su tutte le pagine: le pagine scritte a mano lo copiano identico (lo controlla una prova)."""
+    return '''    <footer class="sitefoot">
+      <p class="name">arrivaTO</p>
       <p class="unofficial">arrivaTO è un'app non ufficiale, non affiliata né approvata da GTT S.p.A. o 5T S.r.l.</p>
       <p>Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
+      <p class="footlinks"><a href="/come-arrivare/">Come arrivare</a> · <a href="/android.html">Android</a> · <a href="/supporto.html">Assistenza</a> · <a href="/accessibilita.html">Accessibilità</a> · <a href="/privacy.html">Privacy</a> · <a href="https://flbanca.github.io/arrivato-dati/" rel="noopener">I numeri</a></p>
       <p class="social-links">Seguici su <a href="https://www.instagram.com/arrivato.app/" rel="noopener me">Instagram</a> · <a href="https://www.facebook.com/people/Arrivatoapp/61596681000996/" rel="noopener me">Facebook</a></p>
-      <p>© 2026 Francesca La Banca · <a href="/">Home</a> · <a href="/come-arrivare/">Come arrivare</a> · <a href="/privacy.html">Privacy</a> · <a href="/accessibilita.html">Accessibilità</a></p>
+      <p>© 2026 Francesca La Banca · <a href="mailto:hello@flbanca.it">hello@flbanca.it</a></p>
     </footer>'''
 
 def con_arrivato(linea: str | None = None) -> str:
