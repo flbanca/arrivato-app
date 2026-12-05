@@ -69,8 +69,7 @@ class Indici(unittest.TestCase):
         self.assertIn('<p class="lede">Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino.</p>', h)
 
     def test_sitemap_locali(self):
-        from tests.test_locale import L0 as L0_SENZA_DATA
-        L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
+        from tests.test_locale import L0
         xml = sitemap([L], [], date(2026, 12, 7), [], [L0])
         self.assertIn("<loc>https://arriva-to.it/locali/</loc><lastmod>2026-12-05</lastmod>", xml)
         self.assertIn("<loc>https://arriva-to.it/locali/caffe-di-prova.html</loc>", xml)
@@ -79,15 +78,14 @@ class Indici(unittest.TestCase):
         self.assertNotIn("/locali/", sitemap([L], [], date(2026, 12, 7)))
 
     def test_llms_locali(self):
-        from tests.test_locale import L0 as L0_SENZA_DATA
-        L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
+        from tests.test_locale import L0
         base = ("<!-- guide:inizio -->\n<!-- guide:fine -->\n<!-- eventi:inizio -->\n<!-- eventi:fine -->\n"
                 "<!-- locali:inizio -->\n<!-- locali:fine -->\n")
         adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
         dopo = aggiorna_llms(base, [L], G, [], adesso, [L0])
-        self.assertIn("- [Caffè di prova](https://arriva-to.it/locali/caffe-di-prova.html): Bar e caffè, "
-                      "Piazza di prova 1, Torino, aperto dal 1° dicembre 2026.\n", dopo)
-        tardi = aggiorna_llms(base, [L], G, [], datetime(2027, 6, 1, tzinfo=ROME), [L0])
+        self.assertIn("- [Caffè di prova](https://arriva-to.it/locali/caffe-di-prova.html): "
+                      "Il caffè del mese, dicembre 2026; Bar e caffè, Piazza di prova 1, Torino.\n", dopo)
+        tardi = aggiorna_llms(base, [L], G, [], datetime(2027, 3, 1, tzinfo=ROME), [L0])
         self.assertNotIn("caffe-di-prova", tardi)
         with self.assertRaises(SchedaError):
             aggiorna_llms(base.replace("<!-- locali:inizio -->\n", ""), [L], G, [], adesso, [L0])

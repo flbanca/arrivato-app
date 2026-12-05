@@ -144,14 +144,14 @@ class ConEventi(unittest.TestCase):
             self.assertIn("https://arriva-to.it/locali/caffe-di-prova.html", (out / "llms.txt").read_text())
             feed = json.loads((out / "consigli/feed.json").read_text())
             self.assertNotIn("caffe-di-prova", [x["id"] for x in feed["tips"]])
-            self.assertIn('href="/locali/">Nuove aperture', (out / "come-arrivare/index.html").read_text().split("<footer")[0])
+            self.assertIn('href="/locali/">Locali del mese', (out / "come-arrivare/index.html").read_text().split("<footer")[0])
 
     def test_elenco_locali_sempre_presente(self):
         with tempfile.TemporaryDirectory() as t:
             radice = self.repo(t, {})
             out = Path(t) / "out"
             build(radice, out, ADESSO)
-            self.assertIn("Per ora non ci sono aperture recenti.", (out / "locali/index.html").read_text())
+            self.assertIn("Per ora non ci sono segnalazioni.", (out / "locali/index.html").read_text())
 
     def test_rimando_da_locale_chiuso(self):
         with tempfile.TemporaryDirectory() as t:

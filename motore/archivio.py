@@ -11,7 +11,7 @@ from .icone import ICONA_CATEGORIA, icona
 from .layout import BASE, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 from .luogo import Luogo
 from .eventi_pagine import card_evento
-from .locali_pagine import in_elenco
+from .locali_pagine import mesi_in_elenco
 from .tempo import ROME
 from .testo import testo_semplice
 
@@ -163,10 +163,9 @@ def _link_locali(locali, adesso: datetime | None) -> str:
     """Il rimando ai locali sotto «Questa settimana», solo se l'elenco non è vuoto."""
     if adesso is None:
         return ""
-    arrivo, recenti = in_elenco(list(locali), adesso.astimezone(ROME).date())
-    if not (arrivo or recenti):
+    if not mesi_in_elenco(list(locali), adesso.astimezone(ROME).date()):
         return ""
-    return f'      <p class="eventi-link"><a href="/locali/">Nuove aperture{icona("arrow_forward")}</a></p>\n'
+    return f'      <p class="eventi-link"><a href="/locali/">Locali del mese{icona("arrow_forward")}</a></p>\n'
 
 
 def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:

@@ -15,14 +15,13 @@ M = replace(L, slug="museo-egizio", nome="Museo Egizio", h1="Come arrivare al Mu
 
 class Archivio(unittest.TestCase):
     def test_link_locali_solo_se_elenco_non_vuoto(self):
-        from tests.test_locale import L0 as L0_SENZA_DATA
-        L0 = replace(L0_SENZA_DATA, apertura=date(2026, 12, 1))
+        from tests.test_locale import L0
         from motore.tempo import ROME
         adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
         # Il piè di pagina ha sempre il link: si guarda solo la parte prima del <footer>.
-        self.assertIn('<a href="/locali/">Nuove aperture', pagina_archivio([L], G, [], adesso, [L0]).split("<footer")[0])
-        vecchia = replace(L0, apertura=datetime(2026, 1, 1).date())
-        self.assertNotIn('href="/locali/">Nuove aperture', pagina_archivio([L], G, [], adesso, [vecchia]).split("<footer")[0])
+        self.assertIn('<a href="/locali/">Locali del mese', pagina_archivio([L], G, [], adesso, [L0]).split("<footer")[0])
+        agosto = replace(L0, mese=(2026, 8))
+        self.assertNotIn('href="/locali/">Locali del mese', pagina_archivio([L], G, [], adesso, [agosto]).split("<footer")[0])
 
     def test_archivio(self):
         h = pagina_archivio([L, M], G)

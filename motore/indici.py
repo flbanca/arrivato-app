@@ -2,7 +2,7 @@
 import re
 from datetime import date, datetime
 from .errori import SchedaError
-from .locali_pagine import in_elenco, riga_data
+from .locali_pagine import mesi_in_elenco, nome_mese
 from .elenchi import CATEGORIE_LOCALE
 from .tempo import ROME
 from .archivio import categorie_usate, zone_usate
@@ -52,8 +52,8 @@ def aggiorna_llms(testo: str, luoghi: list[Luogo], gtfs: Gtfs, eventi: list[Even
     if not BLOCCO_LOCALI.search(testo):
         raise SchedaError("mancano i marcatori <!-- locali:inizio --> e <!-- locali:fine -->", "llms.txt")
     oggi = (adesso or datetime.now(ROME)).astimezone(ROME).date()
-    arrivo, recenti = in_elenco(locali, oggi)
-    righe_ap = "".join(
-        f"- [{a.nome}]({BASE}locali/{a.slug}.html): {CATEGORIE_LOCALE[a.categoria]}, {a.posto.indirizzo}, "
-        f"{riga_data(a, oggi)[0].lower()}{riga_data(a, oggi)[1:]}.\n" for a in arrivo + recenti)
-    return BLOCCO_LOCALI.sub(lambda m: m.group(1) + righe_ap + m.group(2), testo)
+    righe_lo = "".join(
+        f"- [{l.nome}]({BASE}locali/{l.slug}.html): {l.etichetta}, {nome_mese(l.mese)}; "
+        f"{CATEGORIE_LOCALE[l.categoria]}, {l.posto.indirizzo}.\n"
+        for _, lista in mesi_in_elenco(locali, oggi) for l in lista)
+    return BLOCCO_LOCALI.sub(lambda m: m.group(1) + righe_lo + m.group(2), testo)
