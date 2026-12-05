@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: social-publish
@@ -54,6 +55,12 @@ jobs:
           [ -n "$ONLY" ] && ARGS+=("--only=$ONLY")
           [ -n "$NOW" ] && ARGS+=("--now=$NOW")
           node .github/scripts/social-publish.mjs "${ARGS[@]}"
+      # Promemoria: una issue «Post da approvare» per i post in attesa di OK nelle prossime 48 ore e per quelli saltati.
+      - name: Promemoria
+        if: always() && (github.event_name == 'schedule' || inputs.mode == 'publish')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/social-promemoria.mjs
       - name: Salva lo stato
         if: always()
         run: |
