@@ -20,13 +20,13 @@ ultimo_controllo = 2026-12-03
 id = "irama-inalpi-arena-21-dicembre-2026"
 attivo = true
 priorita = 50
-titolo = "Irama all'Inalpi Arena: come arrivare"
-testo = "Lunedì 21 dicembre. All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
-inizio = 2026-12-18
+titolo = "Oggi Irama all'Inalpi Arena"
+testo = "Se ci vai, qui trovi come arrivare e tornare con i mezzi."
+inizio = 2026-12-21
 fine = 2026-12-21
 posizioni = ["home", "stop", "nearby"]
 fermate = ["390", "391"]
-linee = ["10"]
+linee = []
 +++
 Irama suona all'Inalpi Arena, in corso Sebastopoli 123, lunedì 21 dicembre 2026: porte alle 19:00, concerto alle 21:00.
 

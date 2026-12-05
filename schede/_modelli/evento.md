@@ -85,16 +85,24 @@ effetti_mezzi = "Nelle ore del concerto il {72} può avere corse in più. Contro
 # inizio, fine: da quando a quando si vede (stesso formato di sopra).
 # posizioni:  dove compare nell'app: "home", "stop", "nearby".
 # fermate, linee: i codici delle fermate e le linee per cui compare; devono esistere nel GTFS.
+#             Se togli la riga linee, il motore usa le linee del luogo: per non averne scrivi linee = [].
+#
+# Che tipo di consiglio scrivere:
+# - Evento a pagamento o con posti limitati (concerti, partite, spettacoli): senza biglietto non ci
+#   si va, quindi è un avviso, non un invito. Solo le fermate del luogo, linee = [], inizio e fine
+#   nel giorno dell'evento, titolo «Oggi …» (non «Stasera»: di solito la fonte dà il giorno, non l'ora).
+# - Evento aperto a tutti (mercatini, feste, luci, villaggi): è un invito. Può valere anche per le
+#   linee e durare tutto il periodo dell'evento.
 [consiglio]
 id = "concerto-di-esempio-2027"
 attivo = true
 priorita = 50
-titolo = "Come arrivare al concerto"
-testo = "All'Inalpi Arena fermano i bus 72 e 72/."
+titolo = "Oggi Artista di Esempio in concerto"
+testo = "Se ci vai, qui trovi come arrivare e tornare con i mezzi."
 inizio = 2027-12-15
 fine = 2027-12-15
 posizioni = ["home", "stop", "nearby"]
 fermate = ["2441"]
-linee = ["72", "72/"]
+linee = []
 +++
 Il racconto dell'evento: che cosa succede, a che ora arrivare, come ci si muove. Solo cose che dice la fonte.
