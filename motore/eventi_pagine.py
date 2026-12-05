@@ -9,7 +9,7 @@ from .icone import icona
 from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
 from .luogo import Luogo
 from .pagine import html_fermate, html_fermate_posto, html_partenze, html_riquadri, html_riquadri_posto, html_ritorno
-from .posto import LINEE_CARD, Posto
+from .posto import LINEE_CARD, RAGGIO_M, Posto
 from .tempo import iso
 from .testo import blocchi, testo_semplice
 
@@ -44,9 +44,10 @@ def _og(l: Luogo | Posto) -> tuple[str, str]:
 def _arrivare_posto(p: Posto, gtfs: Gtfs) -> str:
     return f'''      <section class="arrivare" aria-labelledby="arrivare-h">
         <h2 id="arrivare-h">Le fermate vicine a {e(p.nome)}</h2>
-        <p class="meta">{e(p.indirizzo)}. Distanze in linea d'aria, dalle fermate GTT.</p>
+        <p class="meta">Fermate GTT entro {RAGGIO_M} m da {e(p.indirizzo)}. Distanze in linea d'aria: a piedi il percorso può essere un po' più lungo.</p>
 {html_fermate_posto(p, gtfs)}
         <p>Per il percorso da dove sei, apri arrivaTO: calcola bus, tram e metro con gli orari di oggi.</p>
+        <p>Prima di partire guarda gli avvisi GTT in arrivaTO: deviazioni e scioperi cambiano le linee.</p>
       </section>'''
 
 

@@ -1,11 +1,13 @@
 import re
 import unittest
+from dataclasses import replace
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from motore.evento import carica_evento
-from motore.eventi_pagine import pagina_calendario, pagina_evento
+from motore.eventi_pagine import card_evento, pagina_calendario, pagina_evento
 from tests.test_evento import scheda, LUOGHI
 from tests.test_pagine import G, jsonld
+from tests.test_posto import GP, P
 
 R = ZoneInfo("Europe/Rome")
 PRIMA = datetime(2026, 12, 10, 5, 0, tzinfo=R)
@@ -178,13 +180,6 @@ class Calendario(unittest.TestCase):
         self.assertNotIn("data-badge", h)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-from motore.eventi_pagine import card_evento
-from tests.test_posto import GP, P
-
 
 def evento_posto(**campi):
     return carica_evento(scheda(luogo='"piazza-di-prova"', **campi), "festa-in-piazza-2026.md", GP, {"piazza-di-prova": P})
@@ -208,6 +203,9 @@ class PaginaEventoSuPosto(unittest.TestCase):
         self.assertIn('<span class="dist">circa 400 m</span>', self.html)
         self.assertIn("verso Falchera", self.html)
         self.assertIn("Per il percorso da dove sei, apri arrivaTO", self.html)
+        self.assertIn("<p>Prima di partire guarda gli avvisi GTT in arrivaTO: deviazioni e scioperi cambiano le linee.</p>", self.html)
+        self.assertIn("<p class=\"meta\">Fermate GTT entro 400 m da Piazza di prova 1, Torino. Distanze in linea d'aria: a piedi il percorso può essere un po' più lungo.</p>", self.html)
+        self.assertNotIn("dalle fermate GTT", self.html)
         for assente in ("Da dove parti", "Il ritorno", "/come-arrivare/piazza-di-prova.html"):
             self.assertNotIn(assente, self.html)
 
@@ -226,6 +224,17 @@ class PaginaEventoSuPosto(unittest.TestCase):
         self.assertIn("Evento concluso.", html)
         self.assertNotIn("Per tornarci", html)
 
+    def test_al_massimo_quattro_linee_nel_riquadro(self):
+        ev = replace(self.ev, luogo=replace(P, linee=["4", "15", "56", "11", "13"]))
+        html = pagina_evento(ev, GP, PRIMA, {ev.slug: ev})
+        k = html.index('<span class="k">Linee</span>')
+        riquadro = html[k:html.index("</span></span>", k)]
+        self.assertEqual(riquadro.count('<span class="line">'), 4)
+        self.assertNotIn(">13<", riquadro)
+
+    def test_og_alt_del_posto(self):
+        self.assertIn('<meta property="og:image:alt" content="arrivaTO: le fermate di bus, tram e metro vicine all&#x27;evento.">', self.html)
+
     def test_card_tre_linee(self):
         card = card_evento(self.ev, PRIMA)
         self.assertIn("Concerti · Piazza di prova", card)
@@ -237,3 +246,7 @@ class PaginaEventoSuLuogoInvariata(unittest.TestCase):
         html = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
         self.assertIn('<a class="sep" href="/come-arrivare/allianz-stadium.html">', html)
         self.assertIn("Da dove parti", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

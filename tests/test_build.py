@@ -235,6 +235,7 @@ class ConEventi(unittest.TestCase):
             feed = json.loads((out / "consigli/feed.json").read_text())
             tip = next(x for x in feed["tips"] if x["id"] == "festa-in-piazza-2026")
             self.assertEqual(tip["match"]["stopCodes"][:3], ["472", "471", "245"])
+            self.assertEqual(tip["match"]["lineIds"], [])
 
     def test_slug_doppio_tra_luogo_e_posto(self):
         doppio = self.POSTO_CASTELLO.replace("Piazza Castello", "Piazza Solferino")

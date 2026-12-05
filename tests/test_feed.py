@@ -174,6 +174,8 @@ class Errors(unittest.TestCase):
         self.assertEqual(uno(linee=["13", "13+", "59/"])[0]["match"]["lineIds"], ["13", "13+", "59/"])
         self.err(linee=["13++"])
         self.err(linee=["+13"])
+        self.err(linee=["13 "])
+        self.err(linee=["13/+"])
 
     def test_unknown_key_and_emoji(self):
         self.err(sponsor="x")
@@ -321,8 +323,18 @@ class ConsigliDaEventi(unittest.TestCase):
         from tests.test_posto import GP, P
         ev = carica_evento(scheda(luogo='"piazza-di-prova"'), "festa-in-piazza-2026.md", GP, {"piazza-di-prova": P})
         t = b.tip_da_evento(ev, [], gtfs=GP)
-        self.assertEqual(t["match"], {"stopCodes": ["501", "502", "503"], "lineIds": ["4", "15", "56"]})
-        self.assertEqual(t["body"], "Martedì 15 dicembre a Piazza di prova: linee e fermate nella guida.")
+        self.assertEqual(t["match"], {"stopCodes": ["501", "502", "503"], "lineIds": []})
+        self.assertEqual(t["body"], "Martedì 15 dicembre a Piazza di prova: fermate vicine nella pagina.")
+
+    def test_evento_su_posto_linee_scritte_a_mano_restano(self):
+        from motore.evento import carica_evento
+        from tests.test_evento import scheda
+        from tests.test_posto import GP, P
+        ev = carica_evento(scheda(luogo='"piazza-di-prova"', consiglio='{ linee = ["4"], testo = "Prendi il 4." }'),
+                           "festa-in-piazza-2026.md", GP, {"piazza-di-prova": P})
+        t = b.tip_da_evento(ev, [], gtfs=GP)
+        self.assertEqual(t["match"], {"stopCodes": ["501", "502", "503"], "lineIds": ["4"]})
+        self.assertEqual(t["body"], "Prendi il 4.")
 
 
 if __name__ == "__main__":
