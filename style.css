@@ -153,12 +153,12 @@ footer a { color: var(--ink-mute); }
 .sitebar nav a { text-decoration: none; font-weight: 700; font-size: 0.95rem; color: var(--ink-soft); }
 .sitebar nav a:hover, .sitebar nav a[aria-current="page"] { color: var(--ink); }
 .sitebar .cta-sm {
-  padding: 9px 16px; border-radius: 999px; color: #fff;
+  padding: 9px 16px; border-radius: 999px; color: #fff; white-space: nowrap;
   background: linear-gradient(180deg, #2b78ff, var(--accent-deep));
   box-shadow: 0 6px 16px rgba(26, 108, 255, 0.3);
 }
 .sitebar .cta-sm:hover { color: #fff; }
-/* Mobile: logo, «Come arrivare» e CTA; sotto i 400px resta solo l'icona del logo. */
+/* Mobile: logo, «Come arrivare» e CTA; sotto i 440px resta solo l'icona del logo, così la CTA non va a capo. */
 @media (max-width: 720px) {
   .sitebar nav a:not(.cta-sm):not(.keep) { display: none; }
   .sitebar nav a.keep { margin-right: 12px; font-size: 0.9rem; }
@@ -166,7 +166,7 @@ footer a { color: var(--ink-mute); }
   .sitebar-in { gap: 12px; }
   .sitebar .cta-sm { display: inline-flex; align-items: center; min-height: 44px; }
 }
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   .sitebar .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
