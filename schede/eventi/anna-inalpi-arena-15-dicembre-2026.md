@@ -18,11 +18,11 @@ ultimo_controllo = 2026-12-03
 
 [consiglio]
 id = "anna-inalpi-arena-15-dicembre-2026"
-attivo = false
+attivo = true
 priorita = 50
-titolo = "Come arrivare al concerto"
-testo = "All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
-inizio = 2026-12-15
+titolo = "Anna all'Inalpi Arena: come arrivare"
+testo = "Martedì 15 dicembre. All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
+inizio = 2026-12-13
 fine = 2026-12-15
 posizioni = ["home", "stop", "nearby"]
 fermate = ["390", "391"]

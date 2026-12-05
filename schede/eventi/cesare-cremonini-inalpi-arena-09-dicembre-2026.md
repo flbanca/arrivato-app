@@ -16,11 +16,11 @@ ultimo_controllo = 2026-12-03
 
 [consiglio]
 id = "cesare-cremonini-inalpi-arena-09-dicembre-2026"
-attivo = false
+attivo = true
 priorita = 50
-titolo = "Come arrivare al concerto"
-testo = "All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
-inizio = 2026-12-09
+titolo = "Cesare Cremonini all'Inalpi Arena: come arrivare"
+testo = "Mercoledì 9 dicembre. All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
+inizio = 2026-12-06
 fine = 2026-12-09
 posizioni = ["home", "stop", "nearby"]
 fermate = ["390", "391"]

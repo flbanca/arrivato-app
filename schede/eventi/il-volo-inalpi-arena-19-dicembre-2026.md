@@ -18,11 +18,11 @@ ultimo_controllo = 2026-12-03
 
 [consiglio]
 id = "il-volo-inalpi-arena-19-dicembre-2026"
-attivo = false
+attivo = true
 priorita = 50
-titolo = "Come arrivare al concerto"
-testo = "All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
-inizio = 2026-12-19
+titolo = "Il Volo all'Inalpi Arena: come arrivare"
+testo = "Sabato 19 dicembre. All'Inalpi Arena arrivi con il tram 10 fino a Filadelfia."
+inizio = 2026-12-16
 fine = 2026-12-19
 posizioni = ["home", "stop", "nearby"]
 fermate = ["390", "391"]
