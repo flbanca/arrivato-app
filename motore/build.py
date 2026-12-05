@@ -12,6 +12,7 @@ from .eventi_pagine import pagina_calendario, pagina_evento
 from .indici import aggiorna_llms, sitemap
 from .layout import BASE, e, head, piede, testata
 from .luogo import Luogo, carica_luogo
+from .posto import Posto, carica_posto
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
 
@@ -45,11 +46,29 @@ def carica_luoghi(radice: Path, gtfs: Gtfs) -> list[Luogo]:
     return luoghi
 
 
-def carica_eventi(radice: Path, gtfs: Gtfs, luoghi: list[Luogo]) -> list[Evento]:
+def carica_posti(radice: Path, gtfs: Gtfs) -> list[Posto]:
+    cartella = radice / "schede" / "posti"
+    if not cartella.is_dir():
+        return []
+    posti, errori = [], []
+    for p in sorted(cartella.glob("*.md")):
+        try:
+            posti.append(carica_posto(p.read_text(encoding="utf-8"), f"schede/posti/{p.name}", gtfs))
+        except SchedaError as err:
+            errori.append(str(err))
+    if errori:
+        raise SchedaError("\n".join(errori))
+    return posti
+
+
+def carica_eventi(radice: Path, gtfs: Gtfs, luoghi: list[Luogo], posti: list[Posto] = ()) -> list[Evento]:
+    doppi = sorted({l.slug for l in luoghi} & {p.slug for p in posti})
+    if doppi:
+        raise SchedaError(f"questi nomi di file sono sia una guida luogo sia un posto: {', '.join(doppi)}; rinomina il posto", "schede/posti/")
     cartella = radice / "schede" / "eventi"
     if not cartella.is_dir():
         return []
-    per_slug = {l.slug: l for l in luoghi}
+    per_slug: dict[str, Luogo | Posto] = {l.slug: l for l in luoghi} | {p.slug: p for p in posti}
     eventi, errori = [], []
     for p in sorted(cartella.glob("*.md")):
         try:
@@ -101,7 +120,8 @@ def pagina_ponte(a: str) -> str:
 def controlla(radice: Path) -> list[str]:
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     luoghi = carica_luoghi(radice, gtfs)
-    eventi = carica_eventi(radice, gtfs, luoghi)
+    posti = carica_posti(radice, gtfs)
+    eventi = carica_eventi(radice, gtfs, luoghi, posti)
     carica_rimandi(radice)
     avvisi: list[str] = []
     raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
@@ -119,7 +139,8 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     _controlla_uscita(radice, uscita)
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     luoghi = carica_luoghi(radice, gtfs)
-    eventi = carica_eventi(radice, gtfs, luoghi)
+    posti = carica_posti(radice, gtfs)
+    eventi = carica_eventi(radice, gtfs, luoghi, posti)
     rimandi = carica_rimandi(radice)
     generate = {f"come-arrivare/{l.slug}.html" for l in luoghi} | {f"eventi/{ev.slug}.html" for ev in eventi}
     for r in rimandi:

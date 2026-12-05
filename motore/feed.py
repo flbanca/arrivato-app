@@ -21,7 +21,7 @@ TITLE_MAX = 60
 BODY_MAX = 120
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STOP_RE = re.compile(r"^[0-9]+$")
-LINE_RE = re.compile(r"^[0-9A-Za-z]+(?:[ /][0-9A-Za-z]*)*/?$")
+LINE_RE = re.compile(r"^[0-9A-Za-z]+(?:[ /][0-9A-Za-z]*)*[/+]?$")
 # Pictographic emoji ranges: the app's UI copy never uses emoji.
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 

@@ -170,6 +170,11 @@ class Errors(unittest.TestCase):
         self.err(priorita=-1)
         self.err(fermate=["12a"])
 
+    def test_linea_con_piu_finale_come_nel_gtfs(self):
+        self.assertEqual(uno(linee=["13", "13+", "59/"])[0]["match"]["lineIds"], ["13", "13+", "59/"])
+        self.err(linee=["13++"])
+        self.err(linee=["+13"])
+
     def test_unknown_key_and_emoji(self):
         self.err(sponsor="x")
         self.err(titolo="Natale ✨")
@@ -309,6 +314,15 @@ class ConsigliDaEventi(unittest.TestCase):
         self.assertEqual([t["id"] for t in tips], ["concerto-di-prova-2026", "villaggio-natale-2026"])
         tips = b.raccogli_tips([], [], eventi=[ev], adesso=datetime(2027, 1, 1, tzinfo=b.ROME), gtfs=self.G)
         self.assertEqual(tips, [])
+
+    def test_evento_su_posto_fermate_e_linee_calcolate(self):
+        from motore.evento import carica_evento
+        from tests.test_evento import scheda
+        from tests.test_posto import GP, P
+        ev = carica_evento(scheda(luogo='"piazza-di-prova"'), "festa-in-piazza-2026.md", GP, {"piazza-di-prova": P})
+        t = b.tip_da_evento(ev, [], gtfs=GP)
+        self.assertEqual(t["match"], {"stopCodes": ["501", "502", "503"], "lineIds": ["4", "15", "56"]})
+        self.assertEqual(t["body"], "Martedì 15 dicembre a Piazza di prova: linee e fermate nella guida.")
 
 
 if __name__ == "__main__":
