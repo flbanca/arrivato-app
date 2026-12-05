@@ -45,6 +45,8 @@ def carica_apertura(testo: str, file: str, gtfs: Gtfs) -> Apertura:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
         raise SchedaError("il nome del file deve essere minuscolo con trattini, per esempio caffe-esempio.md", file)
+    if slug == "index":
+        raise SchedaError("index.md non è ammesso: aperture/index.html è l'elenco; usa il nome del locale", file)
     c, corpo = leggi_scheda(testo, file)
     if c.get("tipo") != "apertura":
         raise SchedaError('in schede/aperture/ serve tipo = "apertura"', file, "tipo")

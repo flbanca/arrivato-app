@@ -19,7 +19,7 @@ Pubblicato con GitHub Pages dal branch `main`.
 
 ## Guide e motore
 
-Le guide «Come arrivare», il calendario eventi e il feed dei consigli per le app (`consigli/feed.json`) si generano dalle schede in `schede/luoghi/*.md`, `schede/posti/*.md`, `schede/eventi/*.md` e `schede/aperture/*.md`. Non si scrivono più a mano le pagine `come-arrivare/*.html`, `eventi/*.html` né `consigli/feed.json`: il motore le costruisce dalle schede.
+Le guide «Come arrivare», il calendario eventi e il feed dei consigli per le app (`consigli/feed.json`) si generano dalle schede in `schede/luoghi/*.md`, `schede/posti/*.md`, `schede/eventi/*.md` e `schede/aperture/*.md`. Non si scrivono più a mano le pagine `come-arrivare/*.html`, `eventi/*.html`, `aperture/*.html` né `consigli/feed.json`: il motore le costruisce dalle schede.
 
 Nell'archivio `/come-arrivare/`, la sezione «Questa settimana» mostra le card degli eventi in corso o in arrivo nella settimana corrente: su schermi ≤720px è un carousel orizzontale con scroll-snap (una card quasi a tutta larghezza e peek della successiva); da desktop resta una griglia.
 

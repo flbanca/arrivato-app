@@ -67,9 +67,6 @@ class Indici(unittest.TestCase):
         self.assertIn("<h1>Come arrivare con i mezzi a Torino</h1>", h)
         self.assertIn('<p class="lede">Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino.</p>', h)
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_sitemap_aperture(self):
         from tests.test_apertura import A
         xml = sitemap([L], [], date(2026, 12, 7), [], [A])
@@ -91,3 +88,7 @@ if __name__ == "__main__":
         self.assertNotIn("caffe-di-prova", tardi)
         with self.assertRaises(SchedaError):
             aggiorna_llms(base.replace("<!-- aperture:inizio -->\n", ""), [L], G, [], adesso, [A])
+
+
+if __name__ == "__main__":
+    unittest.main()

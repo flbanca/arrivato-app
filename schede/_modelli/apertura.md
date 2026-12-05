@@ -16,7 +16,7 @@ coordinate = [45.0711, 7.6857]
 # Giorno di apertura; se è nel futuro la pagina dice «Apre il …» (al massimo 60 giorni dopo ultimo_controllo).
 apertura = 2026-12-01
 # Da dove vengono i fatti: il sito, il profilo o il comunicato del locale.
-fonte = "https://www.openstreetmap.org/?mlat=45.0711&mlon=7.6857#map=18/45.0711/7.6857"
+fonte = "https://www.esempio.it/"
 # Facoltativo: il sito del locale.
 # sito = "https://www.esempio.it/"
 # Una o due frasi scritte da noi, al massimo 160 caratteri: cosa si trova, senza giudizi.

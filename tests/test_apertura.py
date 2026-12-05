@@ -27,6 +27,10 @@ class CaricaApertura(unittest.TestCase):
         self.assertEqual([f.codice for f in A.posto.fermate], ["501", "502", "503"])
         self.assertEqual(A.posto.linee, ["4", "15", "56"])
 
+    def test_index_non_ammesso(self):
+        with self.assertRaises(SchedaError):
+            carica_apertura(SCHEDA_APERTURA(), "schede/aperture/index.md", GP)
+
     def test_sito_facoltativo(self):
         self.assertIsNone(carica_apertura(SCHEDA_APERTURA(sito=None), "schede/aperture/x.md", GP).sito)
 
