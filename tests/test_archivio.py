@@ -14,6 +14,15 @@ M = replace(L, slug="museo-egizio", nome="Museo Egizio", h1="Come arrivare al Mu
             categoria="musei", zona="centro")
 
 class Archivio(unittest.TestCase):
+    def test_link_nuove_aperture_solo_se_elenco_non_vuoto(self):
+        from tests.test_apertura import A
+        from motore.tempo import ROME
+        adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
+        # Il piè di pagina ha sempre il link: si guarda solo la parte prima del <footer>.
+        self.assertIn('<a href="/aperture/">Nuove aperture', pagina_archivio([L], G, [], adesso, [A]).split("<footer")[0])
+        vecchia = replace(A, apertura=datetime(2026, 1, 1).date())
+        self.assertNotIn('href="/aperture/">Nuove aperture', pagina_archivio([L], G, [], adesso, [vecchia]).split("<footer")[0])
+
     def test_archivio(self):
         h = pagina_archivio([L, M], G)
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/come-arrivare/">', h)

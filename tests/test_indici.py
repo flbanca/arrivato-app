@@ -69,3 +69,25 @@ class Indici(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_sitemap_aperture(self):
+        from tests.test_apertura import A
+        xml = sitemap([L], [], date(2026, 12, 7), [], [A])
+        self.assertIn("<loc>https://arriva-to.it/aperture/</loc><lastmod>2026-12-05</lastmod>", xml)
+        self.assertIn("<loc>https://arriva-to.it/aperture/caffe-di-prova.html</loc>", xml)
+        vuota = sitemap([L], [], date(2026, 12, 7), [], [])
+        self.assertIn("<loc>https://arriva-to.it/aperture/</loc><lastmod>2026-12-07</lastmod>", vuota)
+        self.assertNotIn("/aperture/", sitemap([L], [], date(2026, 12, 7)))
+
+    def test_llms_aperture(self):
+        from tests.test_apertura import A
+        base = ("<!-- guide:inizio -->\n<!-- guide:fine -->\n<!-- eventi:inizio -->\n<!-- eventi:fine -->\n"
+                "<!-- aperture:inizio -->\n<!-- aperture:fine -->\n")
+        adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
+        dopo = aggiorna_llms(base, [L], G, [], adesso, [A])
+        self.assertIn("- [Caffè di prova](https://arriva-to.it/aperture/caffe-di-prova.html): Bar e caffè, "
+                      "Piazza di prova 1, Torino, aperto dal 1° dicembre 2026.\n", dopo)
+        tardi = aggiorna_llms(base, [L], G, [], datetime(2027, 6, 1, tzinfo=ROME), [A])
+        self.assertNotIn("caffe-di-prova", tardi)
+        with self.assertRaises(SchedaError):
+            aggiorna_llms(base.replace("<!-- aperture:inizio -->\n", ""), [L], G, [], adesso, [A])

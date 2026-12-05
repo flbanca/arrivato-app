@@ -106,7 +106,7 @@ Il racconto.
 
 
 class ConEventi(unittest.TestCase):
-    def repo(self, t, eventi: dict, rimandi: str | None = None, posti: dict | None = None):
+    def repo(self, t, eventi: dict, rimandi: str | None = None, posti: dict | None = None, aperture: dict | None = None):
         radice = Path(t) / "repo"
         shutil.copytree(RADICE, radice, ignore=shutil.ignore_patterns(".git", "_site", "__pycache__", ".superpowers"))
         (radice / "schede" / "eventi").mkdir(exist_ok=True)
@@ -118,7 +118,52 @@ class ConEventi(unittest.TestCase):
             (radice / "schede" / "posti").mkdir(exist_ok=True)
             for nome, testo in posti.items():
                 (radice / "schede" / "posti" / nome).write_text(testo, encoding="utf-8")
+        if aperture:
+            (radice / "schede" / "aperture").mkdir(exist_ok=True)
+            for nome, testo in aperture.items():
+                (radice / "schede" / "aperture" / nome).write_text(testo, encoding="utf-8")
         return radice
+
+    APERTURA = ('+++\ntipo = "apertura"\nnome = "Caffè di prova"\ncategoria = "bar-e-caffe"\n'
+                'indirizzo = "Piazza Castello, Torino"\ncoordinate = [45.0711, 7.6857]\napertura = 2026-12-01\n'
+                'fonte = "https://caffe-di-prova.example/"\ndescrizione = "Caffetteria di prova."\n'
+                'ultimo_controllo = 2026-12-02\n+++\n')
+
+    def test_aperture_nel_sito(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, aperture={"caffe-di-prova.md": self.APERTURA})
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            pagina = (out / "aperture/caffe-di-prova.html").read_text()
+            self.assertIn('<li data-codice="472">', pagina)
+            self.assertIn("Caffè di prova", (out / "aperture/index.html").read_text())
+            self.assertIn("https://arriva-to.it/aperture/caffe-di-prova.html", (out / "sitemap.xml").read_text())
+            self.assertIn("https://arriva-to.it/aperture/caffe-di-prova.html", (out / "llms.txt").read_text())
+            feed = json.loads((out / "consigli/feed.json").read_text())
+            self.assertNotIn("caffe-di-prova", [x["id"] for x in feed["tips"]])
+            self.assertIn('href="/aperture/">Nuove aperture', (out / "come-arrivare/index.html").read_text().split("<footer")[0])
+
+    def test_elenco_aperture_sempre_presente(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {})
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            self.assertIn("Per ora non ci sono aperture recenti.", (out / "aperture/index.html").read_text())
+
+    def test_rimando_da_apertura_chiusa(self):
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, '[[rimando]]\nda = "aperture/chiuso.html"\na = "aperture/index.html"\n')
+            out = Path(t) / "out"
+            build(radice, out, ADESSO)
+            self.assertIn('url=/aperture/index.html', (out / "aperture/chiuso.html").read_text())
+
+    def test_errore_nella_scheda_apertura(self):
+        rotta = self.APERTURA.replace('"bar-e-caffe"', '"negozi"')
+        with tempfile.TemporaryDirectory() as t:
+            radice = self.repo(t, {}, aperture={"caffe-di-prova.md": rotta})
+            with self.assertRaises(SchedaError) as e:
+                build(radice, Path(t) / "out", ADESSO)
+            self.assertIn("schede/aperture/caffe-di-prova.md: categoria", str(e.exception))
 
     def due(self):
         return {
