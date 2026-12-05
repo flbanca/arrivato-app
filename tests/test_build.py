@@ -30,15 +30,17 @@ class Build(unittest.TestCase):
             for p in ["motore", "tests", "schede", "dati", ".github"]:
                 self.assertFalse((out / p).exists(), p)
             feed = json.loads((out / "consigli/feed.json").read_text())
-            self.assertEqual([t["id"] for t in feed["tips"]], [
-                "anna-inalpi-arena-15-dicembre-2026",
-                "cesare-cremonini-inalpi-arena-09-dicembre-2026",
-                "cesare-cremonini-inalpi-arena-10-dicembre-2026",
-                "cesare-cremonini-inalpi-arena-12-dicembre-2026",
-                "il-volo-inalpi-arena-19-dicembre-2026",
-                "irama-inalpi-arena-21-dicembre-2026",
-                "villaggio-natale-2026",
-            ])
+            ids = [t["id"] for t in feed["tips"]]
+            # Un consiglio per scheda evento con [consiglio] attivo; l'elenco cresce con gli eventi, quindi
+            # qui si controllano le regole, non la lista esatta.
+            self.assertEqual(ids, sorted(ids))
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertIn("villaggio-natale-2026", ids)
+            self.assertIn("cesare-cremonini-inalpi-arena-09-dicembre-2026", ids)
+            schede = {p.stem for p in (RADICE / "schede" / "eventi").glob("*.md")}
+            for t in feed["tips"]:
+                if t["id"] != "villaggio-natale-2026":  # l'unico id diverso dal nome del file (pubblicato prima del motore)
+                    self.assertIn(t["id"], schede)
             self.assertEqual(feed["updatedAt"], "2026-12-03T05:00:00+01:00")
             for pagina in out.rglob("*.html"):
                 testo = pagina.read_text(encoding="utf-8")
