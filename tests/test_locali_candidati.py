@@ -98,8 +98,12 @@ class Issue(unittest.TestCase):
         self.assertIn("- [ ] A Torino apre un nuovo caffè in via Roma (Prova, 04/12): https://example.org/a\n", testo)
         self.assertIn("(Prova, data non indicata): https://example.org/e", testo)
         self.assertIn("Fonti che non hanno risposto: Rotta.", testo)
-        self.assertIn("almeno due testate", testo)
+        self.assertIn("almeno due voci", testo)
         self.assertNotIn("Le Strade", testo)
+
+    def test_profili_da_guardare(self):
+        testo = ac.testo_issue([], [], METÀ_MESE, ["lestradeditorino", "guidatorino"])
+        self.assertIn("Profili da guardare su Instagram: @\u200blestradeditorino, @\u200bguidatorino.", testo)
 
     def test_promemoria_le_strade_a_inizio_mese(self):
         primo_lunedi = datetime(2027, 1, 4, 6, 0, tzinfo=timezone.utc)

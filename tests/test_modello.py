@@ -4,7 +4,7 @@ from motore.gtfs import Gtfs
 from motore.evento import carica_evento
 from motore.luogo import carica_luogo
 from motore.posto import carica_posto
-from motore.locale import carica_locale
+from motore.locale import carica_locale, leggi_profili
 
 RADICE = Path(__file__).resolve().parent.parent
 
@@ -27,6 +27,8 @@ class Modello(unittest.TestCase):
 
     def test_il_modello_locale_e_una_scheda_valida(self):
         g = Gtfs.da_file(RADICE / "dati" / "fermate.json")
-        a = carica_locale((RADICE / "schede/_modelli/locale.md").read_text(encoding="utf-8"), "schede/locali/trattoria-esempio.md", g)
+        profili = leggi_profili((RADICE / "dati/profili-locali.toml").read_text(encoding="utf-8"))
+        a = carica_locale((RADICE / "schede/_modelli/locale.md").read_text(encoding="utf-8"), "schede/locali/trattoria-esempio.md", g,
+                          profili)
         self.assertEqual(a.categoria, "ristoranti")
         self.assertEqual(len(a.ne_parlano), 2)

@@ -7,7 +7,7 @@ from pathlib import Path
 from .errori import SchedaError
 from .feed import build_feed, dumps, raccogli_tips, validate_feed
 from .gtfs import Gtfs
-from .locale import Locale, carica_locale
+from .locale import FILE_PROFILI, Locale, carica_locale, leggi_profili
 from .locali_pagine import pagina_locale, pagina_elenco_locali
 from .evento import Evento, carica_evento
 from .eventi_pagine import pagina_calendario, pagina_evento
@@ -67,10 +67,12 @@ def carica_locali(radice: Path, gtfs: Gtfs) -> list[Locale]:
     cartella = radice / "schede" / "locali"
     if not cartella.is_dir():
         return []
+    file_profili = radice / FILE_PROFILI
+    profili = leggi_profili(file_profili.read_text(encoding="utf-8")) if file_profili.is_file() else {}
     locali, errori = [], []
     for p in sorted(cartella.glob("*.md")):
         try:
-            locali.append(carica_locale(p.read_text(encoding="utf-8"), f"schede/locali/{p.name}", gtfs))
+            locali.append(carica_locale(p.read_text(encoding="utf-8"), f"schede/locali/{p.name}", gtfs, profili))
         except SchedaError as err:
             errori.append(str(err))
     if errori:
