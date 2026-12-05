@@ -19,9 +19,15 @@ class Archivio(unittest.TestCase):
         from motore.tempo import ROME
         adesso = datetime(2026, 12, 7, 9, 0, tzinfo=ROME)
         # Il piè di pagina ha sempre il link: si guarda solo la parte prima del <footer>.
-        self.assertIn('<a href="/locali/">Locali del mese', pagina_archivio([L], G, [], adesso, [L0]).split("<footer")[0])
+        h = pagina_archivio([L], G, [], adesso, [L0]).split("<footer")[0]
+        self.assertIn('<nav class="scorciatoie" aria-label="Altre sezioni">', h)
+        self.assertIn('<a class="scorciatoia" href="/locali/">', h)
+        self.assertIn("<strong>Locali del mese</strong><span>I posti di cui si parla, con le fermate vicine</span>", h)
+        self.assertNotIn('class="scorciatoia" href="/eventi/"', h)  # nessun evento: niente scorciatoia
         agosto = replace(L0, mese=(2026, 8))
-        self.assertNotIn('href="/locali/">Locali del mese', pagina_archivio([L], G, [], adesso, [agosto]).split("<footer")[0])
+        senza = pagina_archivio([L], G, [], adesso, [agosto]).split("<footer")[0]
+        self.assertNotIn('href="/locali/"', senza)
+        self.assertNotIn("scorciatoie", senza)
 
     def test_archivio(self):
         h = pagina_archivio([L, M], G)
@@ -64,7 +70,10 @@ class Archivio(unittest.TestCase):
         self.assertNotIn("Corteo di prova", sezione)
         self.assertNotIn("Concerto di gennaio", sezione)
         self.assertIn('<span class="line">72</span>', sezione)
-        self.assertIn('href="/eventi/">Tutti gli eventi', sezione)
+        self.assertNotIn('href="/eventi/"', sezione.split("</ul>")[-1])  # niente link sciolti sotto il carosello
+        self.assertIn('<a class="scorciatoia" href="/eventi/">', h)
+        self.assertIn("<strong>Eventi a Torino</strong>", h)
+        self.assertLess(h.index('class="settimana"'), h.index('class="scorciatoie"'))
         # Subito dopo la lede, prima della ricerca.
         self.assertLess(h.index('class="lede"'), h.index('class="settimana"'))
         self.assertLess(h.index('class="settimana"'), h.index('<form class="search"'))
@@ -87,7 +96,7 @@ class Archivio(unittest.TestCase):
         presto = datetime(2026, 11, 1, 9, 0, tzinfo=ZoneInfo("Europe/Rome"))
         h = pagina_archivio([L, M], G, [CONCERTO, GENNAIO], presto)
         self.assertNotIn("Questa settimana", h)
-        self.assertIn('href="/eventi/">Eventi in arrivo', h)
+        self.assertIn('<a class="scorciatoia" href="/eventi/">', h)
         self.assertLess(h.index('href="/eventi/"'), h.index('<form class="search"'))
 
     def test_archivio_senza_eventi_invariato(self):

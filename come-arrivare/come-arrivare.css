@@ -78,7 +78,7 @@ details { padding:4px 0; }
 .crumbs a { color:var(--ink-mute); }
 .hero-archivio { padding:24px 0 8px; }
 .hero-archivio h1 { font-size:clamp(32px,4.6vw,54px); line-height:1.05; letter-spacing:-.03em; margin:4px 0 12px; max-width:20ch; overflow-wrap:break-word; }
-.hero-archivio .lede { font-size:clamp(17px,1.6vw,20px); color:var(--ink-soft); max-width:60ch; margin:0; }
+.hero-archivio .lede { font-size:clamp(17px,1.6vw,20px); color:var(--ink-soft); max-width:none; margin:0; }
 .hero-archivio nav.crumbs a { display:inline-flex; align-items:center; min-height:44px; }
 
 .search { margin:20px 0 0; max-width:720px; }
@@ -124,6 +124,8 @@ li.card-luogo:focus-within, li.card-evento:focus-within { outline:3px solid var(
 
 .per-zona { margin:0 0 20px; }
 .per-zona h2, .criterio h2 { margin:0 0 12px; }
+/* Riquadri brevi: il testo usa tutta la larghezza; il limite di 75ch resta per i testi lunghi delle guide. */
+.wrap.wide .guide-main .card.criterio > *, .wrap.wide .guide-main .card.con-arrivato > * { max-width:none; }
 .criterio p:last-child { margin-bottom:0; }
 ul.zone-links { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
 ul.zone-links a { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px; border-radius:14px;
@@ -222,9 +224,18 @@ ul.cards-settimana .card-body h3 { font-size:clamp(20px,2vw,24px); }
     border-radius:12px;
   }
 }
-.eventi-link { margin:8px 0 0; }
-.eventi-link a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:700; color:var(--accent-deep); }
-.eventi-link .ic { width:20px; height:20px; }
+/* Scorciatoie dall'archivio verso eventi e locali del mese: card intere cliccabili. */
+.scorciatoie { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin:24px 0 8px; }
+.scorciatoia { display:flex; align-items:center; gap:14px; min-height:44px; padding:18px 20px; border-radius:22px; text-decoration:none; color:var(--ink);
+  background:var(--card); border:1px solid var(--card-border); box-shadow:0 8px 28px rgba(20,40,80,.1); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); }
+.scorciatoia > .ic:first-child { flex:none; width:44px; height:44px; padding:10px; border-radius:14px; background:rgba(26,108,255,.1); color:var(--accent-deep); }
+.scorciatoia .testo { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.scorciatoia strong { font-size:18px; line-height:1.25; }
+.scorciatoia .testo span { color:var(--ink-soft); font-size:15px; line-height:1.4; }
+.scorciatoia .freccia { flex:none; width:22px; height:22px; color:var(--accent-deep); transition:transform .15s; }
+.scorciatoia:hover .freccia, .scorciatoia:focus-visible .freccia { transform:translateX(3px); }
+.scorciatoia:hover { border-color:rgba(26,108,255,.35); }
+@media (prefers-reduced-motion: reduce) { .scorciatoia .freccia { transition:none; } }
 
 /* Calendario: un titolo per mese, i conclusi in fondo. */
 .eventi .mese > h2 { margin:28px 0 0; font-size:clamp(24px,2.6vw,30px); line-height:1.2; }

@@ -159,21 +159,33 @@ def _pagina(testa: str, hero: str, sotto_hero: str, luoghi: list[Luogo], gtfs: G
     return testa + "\n" + corpo
 
 
-def _link_locali(locali, adesso: datetime | None) -> str:
-    """Il rimando ai locali sotto «Questa settimana», solo se l'elenco non è vuoto."""
+SCORCIATOIE = (
+    ("/eventi/", "event", "Eventi a Torino", "Concerti, partite e feste: le date e come arrivarci"),
+    ("/locali/", "storefront", "Locali del mese", "I posti di cui si parla, con le fermate vicine"),
+)
+
+
+def _scorciatoie(eventi: list[Evento], locali, adesso: datetime | None) -> str:
+    """Le porte verso eventi e locali del mese, come card: solo per le sezioni che hanno qualcosa da mostrare."""
     if adesso is None:
         return ""
-    if not mesi_in_elenco(list(locali), adesso.astimezone(ROME).date()):
+    attive = {"/eventi/": bool(prossimi(eventi, adesso)),
+              "/locali/": bool(mesi_in_elenco(list(locali), adesso.astimezone(ROME).date()))}
+    voci = [v for v in SCORCIATOIE if attive[v[0]]]
+    if not voci:
         return ""
-    return f'      <p class="eventi-link"><a href="/locali/">Locali del mese{icona("arrow_forward")}</a></p>\n'
+    righe = "\n".join(
+        f'        <a class="scorciatoia" href="{href}">{icona(ic)}'
+        f'<span class="testo"><strong>{e(titolo)}</strong><span>{e(sotto)}</span></span>'
+        f'{icona("arrow_forward", classe="ic freccia")}</a>' for href, ic, titolo, sotto in voci)
+    return f'      <nav class="scorciatoie" aria-label="Altre sezioni">\n{righe}\n      </nav>\n'
 
 
 def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
-    """«Questa settimana» sotto la lede; se è vuota, solo il link agli eventi in arrivo. Senza eventi: niente."""
+    """«Questa settimana» sotto la lede, solo se ci sono eventi nei prossimi 7 giorni."""
     if adesso is None or not eventi:
         return ""
     settimana = questa_settimana(eventi, adesso)
-    freccia = icona("arrow_forward")
     if settimana:
         voci = "\n".join(card_evento(x, adesso, "          ") for x in settimana)
         return (f'      <section class="settimana" aria-labelledby="settimana-h">\n'
@@ -181,10 +193,7 @@ def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
                 f'        <ul class="cards cards-settimana" tabindex="0" '
                 f'aria-roledescription="carousel" aria-label="Eventi di questa settimana">\n'
                 f'{voci}\n        </ul>\n'
-                f'        <p class="eventi-link"><a href="/eventi/">Tutti gli eventi{freccia}</a></p>\n'
                 f'      </section>\n')
-    if prossimi(eventi, adesso):
-        return f'      <p class="eventi-link"><a href="/eventi/">Eventi in arrivo{freccia}</a></p>\n'
     return ""
 
 
@@ -196,7 +205,8 @@ def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = 
         {"@type": "ListItem", "position": 2, "name": "Come arrivare", "item": url}]}
     hero = f'''        <h1>{e(ARCHIVIO_H1)}</h1>
         <p class="lede">{e(ARCHIVIO_LEDE)}</p>'''
-    sotto = _settimana(list(eventi), adesso) + _link_locali(locali, adesso) + f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
+    eventi = list(eventi)
+    sotto = _settimana(eventi, adesso) + _scorciatoie(eventi, locali, adesso) + f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
         <label for="q">Cerca un posto, un evento o una linea</label>
         <div class="search-field">{icona("search")}<input id="q" name="q" type="search" autocomplete="off" spellcheck="false"><button type="submit">Cerca</button></div>
       </form>
