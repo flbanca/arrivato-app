@@ -664,13 +664,13 @@
       "id": "2026-12-04-villaggio-natale",
       "n": 11,
       "type": "feed",
-      "publish_at": "2026-12-05T18:15:00+01:00",
-      "image": "img/villaggio-natale-aperto.jpg",
-      "caption": "Da venerdì 4 dicembre in piazza Solferino c'è il Villaggio di Natale, con le casette in legno e la pista di pattinaggio. Resta aperto fino al 6 gennaio.\n\nLa fermata è Solferino, con 11, 14, 29, 59, 63 e 67. Se ci vai in tram o in bus, attiva in arrivaTO l’avviso 5′ prima sulla fermata del ritorno: esci dalla pista quando il mezzo sta arrivando, non prima.\n\nFoto (sfocata, di un altro mercatino): Derek Harper, CC BY-SA 2.0, Wikimedia Commons.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #nataleatorino #mercatinidinatale #piazzasolferino",
-      "alt_text": "Grafica con le luci di un mercatino di Natale sfocate sullo sfondo, un albero di luci e una casetta illuminata, e le scritte: Piazza Solferino, Torino, fino al 6 gennaio. Da venerdì 4 dicembre è aperto il Villaggio di Natale. Casette in legno e pista di pattinaggio. Ci vai in tram o in bus? Attiva l’avviso 5′ prima sulla fermata del ritorno. Fermata Solferino, 1 minuto, linee 11, 14, 29, 59, 63 e 67.",
+      "publish_at": "2026-12-08T18:15:00+01:00",
+      "image": "img/villaggio-natale-8-dicembre.jpg",
+      "caption": "Da oggi, martedì 8 dicembre, in piazza Solferino c'è il Villaggio di Natale, con le casette in legno e la pista di pattinaggio. Resta aperto fino al 6 gennaio.\n\nLa fermata è Solferino, con 11, 14, 29, 59, 63 e 67. Se ci vai in tram o in bus, attiva in arrivaTO l’avviso 5′ prima sulla fermata del ritorno: esci dalla pista quando il mezzo sta arrivando, non prima.\n\nFoto (sfocata, di un altro mercatino): Derek Harper, CC BY-SA 2.0, Wikimedia Commons.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #nataleatorino #mercatinidinatale #piazzasolferino",
+      "alt_text": "Grafica con le luci di un mercatino di Natale sfocate sullo sfondo, un albero di luci e una casetta illuminata, e le scritte: Piazza Solferino, Torino, fino al 6 gennaio. Da martedì 8 dicembre è aperto il Villaggio di Natale. Casette in legno e pista di pattinaggio. Ci vai in tram o in bus? Attiva l’avviso 5′ prima sulla fermata del ritorno. Fermata Solferino, 1 minuto, linee 11, 14, 29, 59, 63 e 67.",
       "location": "Piazza Solferino",
       "check_before": [
-        "data di apertura 2026 sul sito della Città o di Turismo Torino (nel 2025 era il 5/12; Sky TG24 il 10/11 non la dava ancora)"
+        "data di apertura: pagina del Comune https://eventi.comune.torino.it/calendario/villaggio-di-natale/ (8/12-6/1, inaugurazione martedì 8 alle 16:45; letta il 5/12)"
       ],
       "publish": "automatica",
       "approved": true,
@@ -680,13 +680,13 @@
       "id": "2026-12-04-villaggio-natale-storia",
       "n": 11,
       "type": "story",
-      "publish_at": "2026-12-05T18:25:00+01:00",
-      "image": "img/storia-villaggio-natale-aperto.jpg",
+      "publish_at": "2026-12-08T18:25:00+01:00",
+      "image": "img/storia-villaggio-natale-8-dicembre.jpg",
       "link_sticker": null,
       "publish": "automatica",
       "note": null,
       "status": "scheduled",
-      "alt_text": "Storia con le luci di un mercatino di Natale sfocate: Piazza Solferino, Torino, fino al 6 gennaio. Da venerdì 4 dicembre è aperto il Villaggio di Natale. Casette in legno e pista di pattinaggio. Fermata Solferino, 1 minuto, linee 11, 14, 29, 59, 63 e 67."
+      "alt_text": "Storia con le luci di un mercatino di Natale sfocate: Piazza Solferino, Torino, fino al 6 gennaio. Da martedì 8 dicembre è aperto il Villaggio di Natale. Casette in legno e pista di pattinaggio. Fermata Solferino, 1 minuto, linee 11, 14, 29, 59, 63 e 67."
     },
     {
       "id": "2026-12-04-weekend",
