@@ -88,3 +88,14 @@ class CaricaEvento(unittest.TestCase):
         with self.assertRaises(SchedaError) as e:
             carica_evento(scheda(organizzatore_url='"https://p.example.org/"'), "x-2026.md", G, LUOGHI)
         self.assertEqual(e.exception.campo, "organizzatore_url")
+
+    def test_evento_su_un_posto(self):
+        from tests.test_posto import GP, P
+        ev = carica_evento(scheda(luogo='"piazza-di-prova"'), "festa-di-prova-2026.md", GP, {**LUOGHI, "piazza-di-prova": P})
+        self.assertIs(ev.luogo, P)
+        self.assertEqual(ev.descrizione, "Concerto di prova: date, linee e fermate per arrivare a Piazza di prova con bus, tram e metro GTT.")
+
+    def test_luogo_inesistente_elenca_anche_i_posti(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(luogo='"marte"'), "x-2026.md", G, LUOGHI)
+        self.assertIn("schede/posti/", e.exception.messaggio)
