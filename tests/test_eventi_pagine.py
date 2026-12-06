@@ -32,6 +32,9 @@ class PaginaEvento(unittest.TestCase):
     def setUp(self):
         self.html = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
 
+    def test_link_app_store_campagna_eventi(self):
+        self.assertIn("ct=eventi&amp;", self.html)
+
     def test_head(self):
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/eventi/concerto-di-prova-2026.html">', self.html)
         self.assertIn("<title>Come arrivare a Concerto di prova con i mezzi – arrivaTO</title>", self.html)
