@@ -739,8 +739,19 @@
         "Domenica al museo confermata per il 6/12 a Torino"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18096771479195942",
+          "url": "https://www.instagram.com/p/Dgme_WJl9bl/"
+        },
+        "fb": {
+          "id": "1441718615691796_122111400471556033",
+          "url": "https://www.facebook.com/1441718615691796_122111400471556033"
+        }
+      },
+      "published_at": "2026-12-06T09:01:28.220Z"
     },
     {
       "id": "2026-12-06-gita-15-superga",
