@@ -9,6 +9,11 @@ MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", 
 # Statistiche anonime senza cookie (Cloudflare Web Analytics), spiegate in privacy.html.
 ANALYTICS = '  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "47b66fd4a26644aebde4c6707370baa8"}\'></script>'
 APP_STORE = "https://apps.apple.com/it/app/arrivato/id6833643923"
+# Link di campagna di App Store Connect: Apple conta i download per ct= (sezione del sito), senza dati sulle
+# persone. pt= è l'identificativo dello sviluppatore, uguale per tutte le campagne.
+def app_store(campagna: str) -> str:
+    return f"https://apps.apple.com/app/apple-store/id6833643923?pt=121698922&ct={campagna}&mt=8"
+
 
 def e(s: str) -> str:
     return html.escape(s, quote=True)
@@ -61,13 +66,13 @@ def piede() -> str:
       <p>© 2026 Francesca La Banca · <a href="mailto:hello@flbanca.it">hello@flbanca.it</a></p>
     </footer>'''
 
-def con_arrivato(linea: str | None = None) -> str:
+def con_arrivato(linea: str | None = None, campagna: str = "come-arrivare") -> str:
     titolo = f"Quando passa il prossimo {e(linea)}?" if linea else "Con arrivaTO"
     return f'''      <section class="card con-arrivato">
         <h2 style="margin-top:0">{titolo}</h2>
         <p>arrivaTO è un'app gratuita, senza pubblicità e senza account: mostra quando passano bus, tram e metro GTT alla fermata, calcola il percorso e ti avvisa quando scendere.</p>
         <div class="cta">
-          <a class="button" href="{APP_STORE}">Scarica per iPhone</a>
+          <a class="button" href="{e(app_store(campagna))}">Scarica per iPhone</a>
           <a class="button secondary" href="/android.html">Android</a>
         </div>
       </section>'''

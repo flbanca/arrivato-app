@@ -152,7 +152,7 @@ def pagina_evento(ev: Evento, gtfs: Gtfs, adesso: datetime, eventi_per_slug: dic
       </header>
 {riquadri}
 {effetti}{racconto}{arrivare}
-{con_arrivato(l.linea_invito)}
+{con_arrivato(l.linea_invito, "eventi")}
     </main>
 {piede()}
   </div>
@@ -236,7 +236,7 @@ def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str
         <p class="lede">{e(CALENDARIO_LEDE)}</p>
       </div>
 {chr(10).join(mesi)}
-{fondo}{con_arrivato(None)}
+{fondo}{con_arrivato(None, "eventi")}
     </main>
 {piede()}
   </div>

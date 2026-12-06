@@ -107,7 +107,7 @@ def pagina_locale(a: Locale, gtfs: Gtfs, adesso: datetime) -> str:
         {_ne_parlano_html(a)}
       </div>
 {sezione_fermate_posto(a.posto, gtfs)}
-{con_arrivato(a.posto.linea_invito)}
+{con_arrivato(a.posto.linea_invito, "locali")}
     </main>
 {piede()}
   </div>
@@ -160,7 +160,7 @@ def pagina_elenco_locali(locali, gtfs: Gtfs, adesso: datetime) -> str:
       </div>
 {chr(10).join(sezioni)}
       <p class="meta">{e(SEGNALA)}</p>
-{con_arrivato(None)}
+{con_arrivato(None, "locali")}
     </main>
 {piede()}
   </div>

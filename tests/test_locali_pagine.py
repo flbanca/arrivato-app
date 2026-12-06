@@ -46,6 +46,9 @@ class PaginaLocale(unittest.TestCase):
     def setUp(self):
         self.html = pagina_locale(L0, GP, ADESSO)
 
+    def test_link_app_store_campagna_locali(self):
+        self.assertIn("ct=locali&amp;", self.html)
+
     def test_testa_e_copertina(self):
         h = self.html
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/locali/caffe-di-prova.html">', h)

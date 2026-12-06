@@ -32,6 +32,13 @@ class Layout(unittest.TestCase):
         self.assertIn("Quando passa il prossimo 72?", con_arrivato("72"))
         self.assertIn("apps.apple.com", con_arrivato(None))
 
+    def test_link_app_store_con_campagna(self):
+        # Link di campagna di App Store Connect: Apple conta i download per ct=, nessun dato sulle persone.
+        self.assertIn('href="https://apps.apple.com/app/apple-store/id6833643923?pt=121698922&amp;ct=come-arrivare&amp;mt=8"',
+                      con_arrivato(None))
+        self.assertIn("ct=eventi&amp;", con_arrivato("72", "eventi"))
+        self.assertIn("ct=locali&amp;", con_arrivato(None, "locali"))
+
     def test_briciole(self):
         voci = [("Come arrivare", "/come-arrivare/"), ("Musei", None)]
         self.assertIn('<nav class="crumbs" aria-label="Percorso">', briciole(voci))
