@@ -6,7 +6,7 @@ from pathlib import Path
 from motore.layout import piede
 
 RADICE = Path(__file__).resolve().parent.parent
-A_MANO = ["index.html", "android.html", "supporto.html", "accessibilita.html", "privacy.html", "arrivo.html", "viaggio.html"]
+A_MANO = ["index.html", "android.html", "supporto.html", "accessibilita.html", "privacy.html", "arrivo.html", "viaggio.html", "novita.html"]
 
 
 def _righe(testo):

@@ -39,7 +39,7 @@
       },
       "featureList": [
         "Arrivi in tempo reale di bus, tram e metro GTT",
-        "Percorso: calcolo del viaggio con i mezzi pubblici",
+        "Percorso: calcolo del viaggio con i mezzi pubblici, anche per un orario di partenza o di arrivo, con Casa e Lavoro salvati",
         "Segui il viaggio: guida fermata per fermata e avviso quando scendere",
         "Avvisa chi ti aspetta (su iPhone dalla versione 1.4): un messaggio con linea, fermata e orario di arrivo, e uno quando sei a destinazione",
         "Fermate vicine",
@@ -294,6 +294,14 @@
     }
     .phone .screen { aspect-ratio: 1206 / 2622; border-radius: 38px; overflow: hidden; background: #dbe6f6; position: relative; }
     .phone .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+    /* ---------- Tablet frame (real 2752×2064 shot) ---------- */
+    .tablet { padding: 10px; border-radius: 30px; background: #10172a; box-shadow: 0 30px 70px rgba(16, 32, 64, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+    .tablet .screen { aspect-ratio: 4 / 3; border-radius: 21px; overflow: hidden; background: #dbe6f6; }
+    .tablet .screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .soon-list { list-style: none; margin-top: 22px; display: grid; gap: 14px; }
+    .soon-list li { color: var(--muted); font-weight: 600; line-height: 1.5; }
+    .soon-list b { display: block; color: var(--ink); font-weight: 800; letter-spacing: -0.02em; }
 
     /* ---------- Hero ---------- */
     .hero { padding: clamp(40px, 7vw, 88px) 0 40px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
@@ -620,7 +628,7 @@
       <div>
         <h1 class="big rise">Il prossimo<br />passa <span class="grad" style="white-space: nowrap">tra poco.</span></h1>
         <p class="lead rise" style="--d: 0.08s">Gli arrivi di bus, tram e metro a Torino, in tempo reale. Calcola il percorso, segui il viaggio fermata dopo fermata e scopri le fermate intorno a te. Gratis, senza pubblicità, senza account.</p>
-        <p class="rise" style="--d: 0.12s; margin: -6px 0 18px; font-weight: 700; color: var(--faint); font-size: 0.95rem">Novità della 1.4: Avvisa chi ti aspetta.</p>
+        <p class="rise" style="--d: 0.12s; margin: -6px 0 18px; font-weight: 700; color: var(--faint); font-size: 0.95rem">In arrivo nella 1.6: widget, iPad e iPhone Duo. <a href="novita.html" style="color: var(--accent-deep); font-weight: 800">Tutte le novità</a></p>
         <div class="rise" style="--d: 0.16s">
           <div class="cta-row">
             <a class="cta" href="https://apps.apple.com/app/apple-store/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
@@ -680,7 +688,7 @@
     <section aria-labelledby="route-title">
       <div class="wrap split">
         <div class="rise">
-          <p class="kicker">Nuovo nella 1.3</p>
+          <p class="kicker">Percorso</p>
           <h2 class="h2" id="route-title">Dove vai?<br />Ti ci porta.</h2>
           <p class="lead">Scrivi un indirizzo, un luogo o una fermata: arrivaTO ti propone come arrivarci con bus, tram e metro GTT, con i passaggi in tempo reale.</p>
           <p class="lead" style="margin-top: 14px">Poi tocchi «Segui il viaggio»: ti guida a piedi fino alla fermata, ti dice quando passa il mezzo, conta le fermate che mancano e ti avvisa quando scendere. Anche con il telefono bloccato.</p>
@@ -728,7 +736,7 @@
     <section aria-labelledby="care-title">
       <div class="wrap split flip">
         <div class="rise care-text">
-          <p class="kicker">Nuovo nella 1.4</p>
+          <p class="kicker">Avvisa chi ti aspetta</p>
           <h2 class="h2" id="care-title">Scrivimi<br />quando arrivi.</h2>
           <p class="lead">C’è sempre qualcuno che te lo dice, quando esci. E c’è sempre una sera in cui te ne dimentichi.</p>
           <p class="lead">«Avvisa chi ti aspetta» nasce da lì. Mentre segui un viaggio, con un tocco mandi a chi vuoi la linea, la fermata dove scendi e l’orario di arrivo. Quando sei a destinazione, un altro tocco: «Tutto bene, sono a destinazione.» Se te ne scordi, te lo ricorda l’app.</p>
@@ -744,6 +752,26 @@
             <div class="care-bubble">Tutto bene, sono a destinazione.</div>
             <div class="care-card"><img src="og-arrivo.jpg" width="1200" height="630" loading="lazy" alt="" /><span>A destinazione<small>Il viaggio è finito bene</small></span></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.6: widgets, large screens, city tips. On release day: kicker «Nuovo nella 1.6», hero line, novita.html note. -->
+    <section aria-labelledby="wide-title">
+      <div class="wrap split">
+        <div class="rise">
+          <p class="kicker">In arrivo nella 1.6</p>
+          <h2 class="h2" id="wide-title">Più schermo.<br />Meno tocchi.</h2>
+          <p class="lead">La prossima versione porta arrivaTO su iPad e su iPhone Duo aperto, e mette i prossimi passaggi dove guardi già.</p>
+          <ul class="soon-list">
+            <li><b>Due colonne sullo schermo largo</b>A sinistra l’elenco, a destra la fermata, la mappa o il tragitto. Su iPad e su iPhone Duo aperto, anche in orizzontale.</li>
+            <li><b>Widget</b>La tua fermata preferita nella schermata Home e nella schermata di blocco. «Casa e Lavoro» ti mostra il prossimo mezzo tra i due. Senza usare la posizione.</li>
+            <li><b>Consigli dalla città</b>Quando un evento è servito dalle tue fermate, una scheda ti dice come arrivarci. Gratis, mai pubblicità: la nascondi con un tocco.</li>
+          </ul>
+          <p style="margin-top: 20px"><a href="novita.html" style="color: var(--accent-deep); font-weight: 800">Tutte le novità, versione per versione</a></p>
+        </div>
+        <div class="tablet rise" style="--d: 0.08s" role="img" aria-label="arrivaTO su iPad in orizzontale, a due colonne: a sinistra la Home con i preferiti Giuria e Porta Nuova, a destra la fermata Porta Nuova con il prossimo passaggio del 61 tra 4 minuti e la scheda Consigli dalla città sul Villaggio di Natale.">
+          <div class="screen" aria-hidden="true"><img src="shot16-ipad.jpg" width="1600" height="1200" loading="lazy" alt="" /></div>
         </div>
       </div>
     </section>
@@ -885,6 +913,16 @@
             <h3>Avviso 5 minuti prima</h3>
             <p>Per la prossima corsa, o ogni giorno in una fascia oraria. Tocchi la notifica e segui il bus dal vivo.</p>
           </div>
+          <div class="tile w3 rise">
+            <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></div>
+            <h3>Casa e Lavoro a un tocco</h3>
+            <p>Salvi i due posti una volta: in Home e in Percorso li trovi pronti, insieme alle ultime destinazioni. Tutto resta sul tuo telefono.</p>
+          </div>
+          <div class="tile w3 rise" style="--d: 0.06s">
+            <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+            <h3>Parti alle, arriva entro</h3>
+            <p>Calcoli il percorso per l’ora che ti serve, oggi o domani, con gli avvisi GTT di quel giorno. Meno cammino, più mezzi.</p>
+          </div>
           <div class="tile rise">
             <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.3 9.3 0 0 1 0-13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg></div>
             <h3>Live o programmato</h3>
@@ -1005,7 +1043,7 @@
       <p class="name">arrivaTO</p>
       <p class="unofficial">arrivaTO è un'app non ufficiale, non affiliata né approvata da GTT S.p.A. o 5T S.r.l.</p>
       <p>Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
-      <p class="footlinks"><a href="/come-arrivare/">Come arrivare</a> · <a href="/locali/">Locali del mese</a> · <a href="/android.html">Android</a> · <a href="/supporto.html">Assistenza</a> · <a href="/accessibilita.html">Accessibilità</a> · <a href="/privacy.html">Privacy</a> · <a href="https://flbanca.github.io/arrivato-dati/" rel="noopener">I numeri</a></p>
+      <p class="footlinks"><a href="/come-arrivare/">Come arrivare</a> · <a href="/locali/">Locali del mese</a> · <a href="/android.html">Android</a> · <a href="/novita.html">Novità</a> · <a href="/supporto.html">Assistenza</a> · <a href="/accessibilita.html">Accessibilità</a> · <a href="/privacy.html">Privacy</a> · <a href="https://flbanca.github.io/arrivato-dati/" rel="noopener">I numeri</a></p>
       <p class="social-links">Seguici su <a href="https://www.instagram.com/arrivato.app/" rel="noopener me">Instagram</a> · <a href="https://www.facebook.com/people/Arrivatoapp/61596681000996/" rel="noopener me">Facebook</a></p>
       <p>© 2026 Francesca La Banca · <a href="mailto:hello@flbanca.it">hello@flbanca.it</a></p>
     </footer>
