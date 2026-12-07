@@ -836,7 +836,14 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18658182208020024",
+          "url": "https://www.instagram.com/stories/arrivato.app/4047031332433970035"
+        }
+      },
+      "published_at": "2026-12-07T17:16:01.463Z"
     },
     {
       "id": "2026-12-09-accessibile",
@@ -1223,8 +1230,19 @@
         "ok al post"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18222832549346804",
+          "url": "https://www.instagram.com/p/Dgp8aXDmitV/"
+        },
+        "fb": {
+          "id": "1441718615691796_122112021165556033",
+          "url": "https://www.facebook.com/1441718615691796_122112021165556033"
+        }
+      },
+      "published_at": "2026-12-07T17:16:19.179Z"
     },
     {
       "id": "2026-12-03-storia-codice-palina",
