@@ -12,7 +12,7 @@ APP_STORE = "https://apps.apple.com/it/app/arrivato/id6833643923"
 # Link di campagna di App Store Connect: Apple conta i download per ct= (sezione del sito), senza dati sulle
 # persone. pt= è l'identificativo dello sviluppatore, uguale per tutte le campagne.
 def app_store(campagna: str) -> str:
-    return f"https://apps.apple.com/app/apple-store/id6833643923?pt=121698922&ct={campagna}&mt=8"
+    return f"https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&ct={campagna}&mt=8"
 
 
 def e(s: str) -> str:

@@ -631,7 +631,7 @@
         <p class="rise" style="--d: 0.12s; margin: -6px 0 18px; font-weight: 700; color: var(--faint); font-size: 0.95rem">In arrivo nella 1.6: widget, iPad e iPhone Duo. <a href="novita.html" style="color: var(--accent-deep); font-weight: 800">Tutte le novità</a></p>
         <div class="rise" style="--d: 0.16s">
           <div class="cta-row">
-            <a class="cta" href="https://apps.apple.com/app/apple-store/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
+            <a class="cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
             <a class="cta alt" href="android.html">Android: diventa tester</a>
           </div>
           <ul class="trust">
@@ -1031,7 +1031,7 @@
         <h2 class="big" id="final-title">Alla fermata, <span class="grad" style="white-space: nowrap">lo sai già.</span></h2>
         <p class="lead">Gratis sull’App Store; su Android in test.</p>
         <div class="cta-row">
-          <a class="cta" href="https://apps.apple.com/app/apple-store/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
+          <a class="cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
           <a class="cta alt" href="android.html">Android: diventa tester</a>
         </div>
         <span class="cta-note">iPhone (iOS 17+): scarica dall’App Store (Italia). Android (8+): l’app è in test su Google Play e cerchiamo tester.</span>
@@ -1178,6 +1178,17 @@
           if (e[0].isIntersecting && !userPaused) v.play().catch(function () {}); else if (!e[0].isIntersecting) v.pause();
         }, { threshold: 0.35 }).observe(v);
       } else if (!userPaused) { v.play().catch(function () {}); }
+    })();
+  </script>
+  <script>
+    // Chi arriva da un'inserzione (…/?utm_campaign=nome) scarica con quel nome nel link
+    // dell'App Store, così Apple conta i download della campagna. Niente viene salvato.
+    (function () {
+      var nome = new URLSearchParams(location.search).get("utm_campaign");
+      if (!nome || !/^[a-z0-9-]{1,40}$/.test(nome)) return;
+      document.querySelectorAll('a[href*="apps.apple.com"][href*="ct=sito-home"]').forEach(function (a) {
+        a.href = a.href.replace("ct=sito-home", "ct=" + nome);
+      });
     })();
   </script>
 </body>
