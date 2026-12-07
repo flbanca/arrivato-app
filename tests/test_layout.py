@@ -16,6 +16,12 @@ class Layout(unittest.TestCase):
         self.assertNotIn("googletagmanager", h)
         self.assertLess(h.index("cloudflareinsights"), h.index("</head>"))
 
+    def test_banner_safari_con_campagna(self):
+        # Il banner di Safari porta un nome di campagna: Apple attribuisce così i download che passano da lì.
+        h = head("T – arrivaTO", "D", "come-arrivare/", "https://example.org/og.jpg", "Alt", [])
+        self.assertIn('<meta name="apple-itunes-app" content="app-id=6833643923, '
+                      'affiliate-data=pt=121698922&amp;ct=sito-banner">', h)
+
     def test_testata_attiva(self):
         self.assertIn('href="/come-arrivare/" aria-current="page"', testata("guide"))
         self.assertNotIn("aria-current", testata(None))

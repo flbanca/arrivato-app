@@ -37,7 +37,7 @@ def head(titolo, descrizione, percorso, og_image_url, og_alt, extra, og_type="ar
              '  <meta property="og:image:height" content="630">', f'  <meta property="og:image:alt" content="{e(og_alt)}">',
              '  <meta name="twitter:card" content="summary_large_image">',
              '  <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">', '  <link rel="icon" href="/icon.png" type="image/png">', '  <link rel="apple-touch-icon" href="/apple-touch-icon.png">',
-             '  <meta name="apple-itunes-app" content="app-id=6833643923">',
+             '  <meta name="apple-itunes-app" content="app-id=6833643923, affiliate-data=pt=121698922&amp;ct=sito-banner">',
              '  <link rel="stylesheet" href="/style.css">', '  <link rel="stylesheet" href="/come-arrivare/come-arrivare.css">',
              *extra, ANALYTICS, "</head>"]
     return "\n".join(righe)
