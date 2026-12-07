@@ -1180,5 +1180,16 @@
       } else if (!userPaused) { v.play().catch(function () {}); }
     })();
   </script>
+  <script>
+    // Chi arriva da un'inserzione (…/?utm_campaign=nome) scarica con quel nome nel link
+    // dell'App Store, così Apple conta i download della campagna. Niente viene salvato.
+    (function () {
+      var nome = new URLSearchParams(location.search).get("utm_campaign");
+      if (!nome || !/^[a-z0-9-]{1,40}$/.test(nome)) return;
+      document.querySelectorAll('a[href*="apps.apple.com"][href*="ct=sito-home"]').forEach(function (a) {
+        a.href = a.href.replace("ct=sito-home", "ct=" + nome);
+      });
+    })();
+  </script>
 </body>
 </html>
