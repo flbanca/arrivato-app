@@ -18,6 +18,21 @@ def app_store(campagna: str) -> str:
 def e(s: str) -> str:
     return html.escape(s, quote=True)
 
+
+# Siti nostri: i loro link non hanno nofollow. Tutti gli altri link esterni sì (spec 3b.1).
+PROPRI = ("https://arriva-to.it/", "https://flbanca.github.io/", "https://www.instagram.com/arrivato.app/",
+          "https://www.facebook.com/people/Arrivatoapp/", "https://apps.apple.com/it/app/arrivato",
+          "https://play.google.com/store/apps/details?id=it.flbanca.arrivato")
+
+
+def rel_esterno(url: str) -> str:
+    return "noopener" if url.startswith(PROPRI) else "nofollow noopener"
+
+
+def link_esterno(url: str, testo_html: str) -> str:
+    """Un link verso un altro sito. testo_html è già sicuro (passato da e() o fatto di tag nostri)."""
+    return f'<a href="{e(url)}" rel="{rel_esterno(url)}">{testo_html}</a>'
+
 def data_lunga(d) -> str:
     return f"{d.day} {MESI[d.month - 1]} {d.year}"
 

@@ -26,20 +26,20 @@ class Segnaposto(unittest.TestCase):
 
     def test_escape_e_grassetto_e_link(self):
         self.assertEqual(in_linea("a < b **c** [GTT](https://www.gtt.to.it)", G),
-                         'a &lt; b <strong>c</strong> <a href="https://www.gtt.to.it" rel="noopener">GTT</a>')
+                         'a &lt; b <strong>c</strong> <a href="https://www.gtt.to.it" rel="nofollow noopener">GTT</a>')
 
     def test_fermata_etichetta_con_e_commerciale(self):
         self.assertEqual(in_linea("{fermata:1197|Tom & Jerry}", G), "<strong>Tom &amp; Jerry</strong>")
 
     def test_link_con_linea_nell_etichetta(self):
         self.assertEqual(in_linea("[GTT {72}](https://www.gtt.to.it/a_b?x=1&y=2)", G),
-                         '<a href="https://www.gtt.to.it/a_b?x=1&amp;y=2" rel="noopener">GTT <span class="line">72</span></a>')
+                         '<a href="https://www.gtt.to.it/a_b?x=1&amp;y=2" rel="nofollow noopener">GTT <span class="line">72</span></a>')
 
     def test_url_con_doppi_asterischi_resta_intatta(self):
-        self.assertEqual(in_linea("[x](https://a.it/**b**)", G), '<a href="https://a.it/**b**" rel="noopener">x</a>')
+        self.assertEqual(in_linea("[x](https://a.it/**b**)", G), '<a href="https://a.it/**b**" rel="nofollow noopener">x</a>')
 
     def test_url_con_segnaposto_non_viene_toccata(self):
-        self.assertEqual(in_linea("[x](https://a.it/{72})", G), '<a href="https://a.it/{72}" rel="noopener">x</a>')
+        self.assertEqual(in_linea("[x](https://a.it/{72})", G), '<a href="https://a.it/{72}" rel="nofollow noopener">x</a>')
 
     def test_link_non_https(self):
         with self.assertRaises(SchedaError):

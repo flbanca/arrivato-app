@@ -6,7 +6,7 @@ from .elenchi import CATEGORIE_EVENTO
 from .evento import Evento
 from .gtfs import Gtfs
 from .icone import icona
-from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
+from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, link_esterno, piede, testata
 from .luogo import Luogo
 from .pagine import NOTA_RISPOSTE, html_fermate, html_fermate_posto, html_riquadri_posto, html_risposte, html_ritorno
 from .posto import LINEE_CARD, RAGGIO_M, Posto
@@ -82,9 +82,9 @@ def _riga_fonte(ev: Evento) -> str:
     parti = []
     if ev.organizzatore:
         nome = e(ev.organizzatore)
-        parti.append("Organizza: " + (f'<a href="{e(ev.organizzatore_url)}" rel="noopener">{nome}</a>' if ev.organizzatore_url else nome))
+        parti.append("Organizza: " + (link_esterno(ev.organizzatore_url, nome) if ev.organizzatore_url else nome))
     if ev.biglietti:
-        parti.append(f'<a href="{e(ev.biglietti)}" rel="noopener">Biglietti</a>')
+        parti.append(link_esterno(ev.biglietti, "Biglietti"))
     return "".join(f" · {p}" for p in parti)
 
 
@@ -98,7 +98,7 @@ def html_quando(ev: Evento) -> str:
     else:
         dentro, titolo = f'          <p><time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time></p>\n', "Quando"
     fonte = (f'          <p class="fonte">Ultimo controllo: <time datetime="{ev.ultimo_controllo.isoformat()}">'
-             f'{data_lunga(ev.ultimo_controllo)}</time>. <a href="{e(ev.fonte)}" rel="noopener">Fonte</a>{_riga_fonte(ev)}</p>\n')
+             f'{data_lunga(ev.ultimo_controllo)}</time>. {link_esterno(ev.fonte, "Fonte")}{_riga_fonte(ev)}</p>\n')
     return f'        <section class="riquadro-chiaro quando">\n          <h2>{titolo}</h2>\n{dentro}{fonte}        </section>'
 
 

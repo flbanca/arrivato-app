@@ -105,8 +105,8 @@ class PaginaEvento(unittest.TestCase):
         self.assertEqual(j["organizer"], {"@type": "Organization", "name": "Promoter di prova", "url": "https://promoter.example.org/"})
         self.assertEqual(j["offers"], {"@type": "Offer", "url": "https://biglietti.example.org/concerto"})
         # Quello che è nei dati strutturati si vede anche nella pagina.
-        self.assertIn('Organizza: <a href="https://promoter.example.org/" rel="noopener">Promoter di prova</a>', html)
-        self.assertIn('<a href="https://biglietti.example.org/concerto" rel="noopener">Biglietti</a>', html)
+        self.assertIn('Organizza: <a href="https://promoter.example.org/" rel="nofollow noopener">Promoter di prova</a>', html)
+        self.assertIn('<a href="https://biglietti.example.org/concerto" rel="nofollow noopener">Biglietti</a>', html)
 
     def test_artista_fuori_dai_concerti(self):
         ev = evento(categoria='"sport"', artista='"Squadra di prova"')
@@ -128,7 +128,7 @@ class PaginaEvento(unittest.TestCase):
         self.assertIn("martedì 15 dicembre 2026, 21:00–23:30", self.html)
         self.assertIn("Confermato", self.html)
         self.assertNotIn("Date anticipate dalla stampa", self.html)
-        self.assertIn('<a href="https://example.org/concerto" rel="noopener">Fonte</a>', self.html)
+        self.assertIn('<a href="https://example.org/concerto" rel="nofollow noopener">Fonte</a>', self.html)
         self.assertIn('<div class="cover cat-evento">', self.html)
         self.assertIn('<section class="riquadro-chiaro quando">', self.html)
         self.assertIn('href="/come-arrivare/allianz-stadium.html"', self.html)

@@ -6,7 +6,7 @@ from .elenchi import CATEGORIE_LOCALE, SCHEMA_LOCALE
 from .eventi_pagine import OG_POSTO, sezione_fermate_posto
 from .gtfs import Gtfs
 from .icone import icona
-from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
+from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, link_esterno, piede, testata
 from .pagine import html_riquadri_posto
 from .posto import LINEE_CARD
 from .tempo import ROME
@@ -63,7 +63,7 @@ def mesi_in_elenco(locali, oggi: date) -> list[tuple[tuple[int, int], list[Local
 
 
 def _ne_parlano_html(l: Locale) -> str:
-    voci = ", ".join(f'<a href="{e(c.url)}" rel="noopener">{e(c.testata)}</a> ({giorno(c.data)})' for c in l.ne_parlano)
+    voci = ", ".join(f'{link_esterno(c.url, e(c.testata))} ({giorno(c.data)})' for c in l.ne_parlano)
     return f"<p>Ne parlano: {voci}</p>"
 
 
@@ -86,7 +86,7 @@ def pagina_locale(a: Locale, gtfs: Gtfs, adesso: datetime) -> str:
     descrizione = (f"{a.nome} ({CATEGORIE_LOCALE[a.categoria].lower()}), {a.posto.indirizzo}: "
                    "le fermate GTT vicine e le linee per arrivarci con i mezzi.")
     extra = [jsonld(briciole_jsonld([("Locali del mese", "/locali/"), (a.nome, url_locale(a))])), jsonld(_jsonld_locale(a))]
-    sito = f' <a href="{e(a.sito)}" rel="noopener">Sito del locale</a>' if a.sito else ""
+    sito = " " + link_esterno(a.sito, "Sito del locale") if a.sito else ""
     riga = riga_data(a, oggi)
     data_html = (f'<p class="when">{icona("schedule")}<span><time datetime="{a.apertura.isoformat()}">{e(riga)}</time></span></p>\n        '
                  if riga else "")

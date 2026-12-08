@@ -2,6 +2,7 @@ import html
 import re
 from .errori import SchedaError
 from .gtfs import Gtfs
+from .layout import rel_esterno
 
 SEGNAPOSTO = re.compile(r"\{(fermata:)?([^{}|]+)(?:\|([^{}]+))?\}")
 GRASSETTO = re.compile(r"\*\*(.+?)\*\*")
@@ -48,7 +49,7 @@ def _sostituisci(testo: str, gtfs: Gtfs, semplice: bool) -> str:
         etichetta = _inline(etichetta, gtfs, semplice)
         if semplice:
             return etichetta
-        return f'<a href="{html.escape(html.unescape(url))}" rel="noopener">{etichetta}</a>'
+        return f'<a href="{html.escape(html.unescape(url))}" rel="{rel_esterno(html.unescape(url))}">{etichetta}</a>'
 
     out = _inline(LINK.sub(tieni, testo), gtfs, semplice)
     return re.sub(r"\x00(\d+)\x00", ripristina, out)

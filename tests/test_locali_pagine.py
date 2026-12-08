@@ -61,11 +61,11 @@ class PaginaLocale(unittest.TestCase):
         h = self.html
         self.assertIn("Il caffè del mese · dicembre 2026", h)
         self.assertIn("Locali del mese", h)  # briciole
-        self.assertIn('Ne parlano: <a href="https://uno.example/a" rel="noopener">Testata uno</a> (2 dicembre 2026), '
-                      '<a href="https://due.example/b" rel="noopener">Testata due</a> (20 novembre 2026)', h)
+        self.assertIn('Ne parlano: <a href="https://uno.example/a" rel="nofollow noopener">Testata uno</a> (2 dicembre 2026), '
+                      '<a href="https://due.example/b" rel="nofollow noopener">Testata due</a> (20 novembre 2026)', h)
         self.assertNotIn("Aperto dal", h)
         self.assertIn("Aperto dal 1° dicembre 2026", pagina_locale(replace(L0, apertura=date(2026, 12, 1)), GP, ADESSO))
-        self.assertIn('href="https://caffe-di-prova.example/" rel="noopener">Sito del locale', h)
+        self.assertIn('href="https://caffe-di-prova.example/" rel="nofollow noopener">Sito del locale', h)
         self.assertNotIn("Sito del locale", pagina_locale(replace(L0, sito=None), GP, ADESSO))
         self.assertNotIn(">Fonte<", h)
         self.assertIn('<a href="/locali/#come-li-scegliamo">Come li scegliamo</a>', h)
