@@ -353,6 +353,7 @@ ol.tratte .line { margin-right:4px; }
 /* Sotto la fascia: ritorno e fermate a sinistra, la colonna di destra accanto (sotto su telefono). */
 .dettagli { display:grid; gap:clamp(32px,4vw,48px); margin:clamp(16px,3vw,40px) 0 0; }
 @media (min-width: 960px) { .dettagli { grid-template-columns:minmax(0,3fr) minmax(0,2fr); align-items:start; } }
+.guide-main > .dettagli + * { margin-top:clamp(32px,4vw,48px); }
 .col-principale > section + section { margin-top:clamp(32px,4vw,48px); }
 .col-principale h2 { font-size:clamp(24px,2.6vw,28px); line-height:1.1; letter-spacing:-.02em; margin:0 0 10px; }
 dl.ritorno-lista { margin:0 0 14px; border-top:1px solid var(--rule); }

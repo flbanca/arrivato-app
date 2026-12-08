@@ -48,7 +48,7 @@ class PaginaLuogo(unittest.TestCase):
         self.assertEqual(faq["mainEntity"][0]["acceptedAnswer"]["text"], "Circa 40 minuti con il 72.")
 
     def test_corpo(self):
-        self.assertIn('Controllato il 27 novembre 2026</h2>', self.html)
+        self.assertIn('Controllato il <time datetime="2026-11-27">27 novembre 2026</time></h2>', self.html)
         self.assertIn('<p class="fermate-linee">Linee <span class="line">72</span>.', self.html)
         self.assertIn("arrivaTO è un'app non ufficiale", self.html)
         self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", self.html)
@@ -311,6 +311,6 @@ class PezziNuovi(unittest.TestCase):
         from dataclasses import replace
         html = html_laterale_luogo(replace(L, in_questi_giorni="Lavori in corso."), G)
         self.assertIn("<h2>In questi giorni</h2>", html)
-        self.assertIn("<h2>Controllato il 27 novembre 2026</h2>", html)
+        self.assertIn('<h2>Controllato il <time datetime="2026-11-27">27 novembre 2026</time></h2>', html)
         self.assertNotIn("Che cos'è", html)
         self.assertIn("<h2>Che cos'è</h2>", html_laterale_luogo(replace(L, corpo="Un museo."), G))

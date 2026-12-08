@@ -212,7 +212,7 @@ def html_laterale_luogo(l: Luogo, gtfs: Gtfs) -> str:
         parti.append(f'        <section class="riquadro-chiaro">\n          <h2>In questi giorni</h2>\n'
                      f'          {blocchi(l.in_questi_giorni, gtfs)}\n        </section>')
     parti.append(f'        <section class="riquadro-bordo">\n'
-                 f'          <h2>Controllato il {data_lunga(l.ultimo_controllo)}</h2>\n'
+                 f'          <h2>Controllato il <time datetime="{l.ultimo_controllo.isoformat()}">{data_lunga(l.ultimo_controllo)}</time></h2>\n'
                  f'          <p>Su orari GTT e Muoversi a Torino. Prima di partire guarda gli avvisi GTT: deviazioni e scioperi cambiano i percorsi.</p>\n'
                  f'        </section>')
     if l.corpo.strip():
