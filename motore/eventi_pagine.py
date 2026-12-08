@@ -189,10 +189,15 @@ def badge_data(ev: Evento) -> str:
             f'<span class="m">{MESI[ev.inizio.month - 1][:3]}</span></span>')
 
 
+def linee_evento(ev: Evento) -> list[str]:
+    """Le linee da mostrare per un evento: quelle del posto (le prime LINEE_CARD) o quelle dei riquadri della guida."""
+    return list(ev.luogo.linee[:LINEE_CARD]) if isinstance(ev.luogo, Posto) else list(ev.luogo.riquadri.linee)
+
+
 def card_evento(ev: Evento, adesso: datetime, rientro: str = "        ") -> str:
     """Una card evento (li). L'h3 vive dentro una sezione con il suo h2."""
     i = rientro
-    linee = ev.luogo.linee[:LINEE_CARD] if isinstance(ev.luogo, Posto) else ev.luogo.riquadri.linee
+    linee = linee_evento(ev)
     chip = " ".join(f'<span class="line">{e(x)}</span>' for x in linee)
     orari = f" · {e(ev.orari)}" if ev.orari else ""
     note = []
