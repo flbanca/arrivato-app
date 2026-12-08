@@ -1,6 +1,7 @@
 # Le pagine degli eventi: la pagina di ogni evento (eventi/<slug>.html), il calendario (eventi/index.html)
 # e le card degli eventi usate anche dall'archivio «Come arrivare».
 from datetime import datetime
+from .agenda import linee_evento, url_evento
 from .calendario import conclusi, per_mese, prossimi, quando, stato_temporale
 from .elenchi import CATEGORIE_EVENTO
 from .evento import Evento
@@ -9,7 +10,7 @@ from .icone import icona
 from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, link_esterno, piede, testata
 from .luogo import Luogo
 from .pagine import NOTA_RISPOSTE, html_fermate, html_fermate_posto, html_riquadri_posto, html_risposte, html_ritorno
-from .posto import LINEE_CARD, RAGGIO_M, Posto
+from .posto import RAGGIO_M, Posto
 from .tempo import iso
 from .testo import blocchi, testo_semplice
 
@@ -19,10 +20,6 @@ STATI = {
 }
 OG_POSTO = "og-index.jpg"
 OG_ALT_POSTO = "arrivaTO: le fermate di bus, tram e metro vicine all'evento."
-
-
-def url_evento(ev: Evento) -> str:
-    return f"/eventi/{ev.slug}.html"
 
 
 def come_arrivare(l: Luogo) -> str:
@@ -187,11 +184,6 @@ def badge_data(ev: Evento) -> str:
     """Il giorno d'inizio come un foglio di calendario. Decorativo: la data intera è scritta nella card."""
     return (f'<span class="data-badge" aria-hidden="true"><span class="g">{ev.inizio.day}</span>'
             f'<span class="m">{MESI[ev.inizio.month - 1][:3]}</span></span>')
-
-
-def linee_evento(ev: Evento) -> list[str]:
-    """Le linee da mostrare per un evento: quelle del posto (le prime LINEE_CARD) o quelle dei riquadri della guida."""
-    return list(ev.luogo.linee[:LINEE_CARD]) if isinstance(ev.luogo, Posto) else list(ev.luogo.riquadri.linee)
 
 
 def card_evento(ev: Evento, adesso: datetime, rientro: str = "        ") -> str:
