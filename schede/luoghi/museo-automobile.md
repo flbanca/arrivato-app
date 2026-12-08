@@ -23,7 +23,7 @@ Durante saloni e eventi al Lingotto il tratto a piedi dalla metro può essere pi
 [[partenza]]
 da = "Da Porta Nuova"
 minuti = "20–25"
-dopo = "Dalla metro al museo si cammina lungo corso Unità d'Italia. In alternativa: bus fino a {fermata:3764|Mauto} (linee {45} o {63/}), se parti già dalla zona sud."
+dopo = "La metro va presa in direzione Bengasi. Dalla metro al museo si cammina lungo corso Unità d'Italia. In alternativa: bus fino a {fermata:3764|Mauto} (linee {45} o {63/}), se parti già dalla zona sud."
 
 [[partenza.tratta]]
 modo = "metro"
@@ -39,6 +39,7 @@ fino = "al museo"
 [[partenza]]
 da = "Da Porta Susa"
 minuti = "30"
+dopo = "La metro va presa in direzione Bengasi."
 
 [[partenza.tratta]]
 modo = "metro"

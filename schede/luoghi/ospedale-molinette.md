@@ -21,7 +21,7 @@ Accessi e cantieri intorno alla Città della Salute possono allungare il tratto 
 [[partenza]]
 da = "Da Porta Nuova"
 minuti = "15"
-dopo = "In alternativa: bus {67} da {fermata:39} fino a {fermata:2058|Molinette Est}."
+dopo = "La metro va presa in direzione Bengasi. In alternativa: bus {67} da {fermata:39} fino a {fermata:2058|Molinette Est}."
 
 [[partenza.tratta]]
 modo = "metro"
@@ -37,6 +37,7 @@ fino = "all'ospedale"
 [[partenza]]
 da = "Da Porta Susa"
 minuti = "20"
+dopo = "La metro va presa in direzione Bengasi."
 
 [[partenza.tratta]]
 modo = "metro"

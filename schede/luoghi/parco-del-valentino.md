@@ -37,7 +37,7 @@ fino = "all'ingresso del parco"
 [[partenza]]
 da = "Da Porta Susa"
 minuti = "20–30"
-dopo = "In alternativa: a piedi fino a Vinzaglio e tram {9} fino a {fermata:610|Valentino}."
+dopo = "La metro va presa in direzione Bengasi. In alternativa: a piedi fino a Vinzaglio e tram {9} fino a {fermata:610|Valentino}."
 
 [[partenza.tratta]]
 modo = "metro"
