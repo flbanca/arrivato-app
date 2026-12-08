@@ -310,3 +310,20 @@ footer.sitefoot .footlinks a { font-weight: 800; color: var(--accent-deep); text
 .parte-en > .pagina > .meta { margin:0 0 8px; }
 .parte-en > .pagina > .lede { margin:0 0 clamp(20px,3vw,32px); }
 .parte-en .in-pagina { background:#fff; }
+
+/* Android: il telefono sta a destra nella fascia su computer e sotto il testo su telefono.
+   Le regole erano nel <style> della pagina: ora sono qui, legate a body.pagina-android. */
+.pagina-android .fascia-android { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px 48px; align-items:center; }
+.pagina-android .fascia-android .meta { margin:16px 0 0; font-size:14px; font-weight:600; color:rgba(255,255,255,.85); }
+.pagina-android .phone { width:168px; padding:7px; border-radius:30px; background:#111827; box-shadow:0 18px 40px rgba(4,20,70,.35); }
+.pagina-android .phone img { width:100%; height:auto; border-radius:24px; display:block; }
+.pagina-android .steps { margin:0; padding-left:1.3em; }
+.pagina-android .steps li { margin:0 0 10px; }
+.pagina-android .steps li:last-child { margin-bottom:0; }
+.pagina-android .sezioni .meta { margin:16px 0 0; }
+.pagina-android .tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--accent-deep); background:rgba(26,108,255,.1); border-radius:999px; padding:3px 10px; margin-bottom:10px; }
+@media (max-width:639px) {
+  .pagina-android .fascia-android { grid-template-columns:minmax(0,1fr); }
+  .pagina-android .phone { width:150px; justify-self:center; }
+}

@@ -10,29 +10,10 @@
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
-  <style>
-    .intro { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
-    .intro .phone {
-      width: 168px; padding: 7px; border-radius: 30px; background: #111827;
-      box-shadow: 0 18px 40px rgba(16, 32, 64, 0.22);
-    }
-    .intro .phone img { width: 100%; height: auto; border-radius: 24px; display: block; }
-    .steps { margin: 0; padding-left: 1.3em; }
-    .steps li { margin: 0 0 10px; }
-    .steps li:last-child { margin-bottom: 0; }
-    .tag {
-      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-      color: var(--accent-deep); background: rgba(26, 108, 255, 0.1); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px;
-    }
-    @media (max-width: 560px) {
-      .intro { grid-template-columns: 1fr; }
-      .intro .phone { width: 150px; margin: 0 auto; }
-    }
-  </style>
   <!-- Statistiche anonime senza cookie: Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "47b66fd4a26644aebde4c6707370baa8"}'></script>
 </head>
-<body>
+<body class="pagina-android">
   <header class="sitebar">
     <div class="sitebar-in">
       <a class="logo" href="/"><img src="/icon.png" width="34" height="34" alt=""><span>arrivaTO</span></a>
@@ -43,33 +24,35 @@
       </nav>
     </div>
   </header>
-  <div class="wrap">
-    <section class="card intro">
-      <div>
+  <div class="wrap wide servizio">
+    <div class="fascia fascia-android">
+      <div class="fascia-android-testo">
         <h1>arrivaTO per Android</h1>
-        <p class="lede">Arrivi in tempo reale di bus e tram a Torino, Percorso per arrivare dove vai e Segui il viaggio passo passo, anche a telefono bloccato. Stessa app dell'iPhone, in test su Android.</p>
+        <p class="intro">Arrivi in tempo reale di bus e tram a Torino, Percorso per arrivare dove vai e Segui il viaggio passo passo, anche a telefono bloccato. Stessa app dell'iPhone, in test su Android.</p>
         <p class="meta">Gratis · senza pubblicità · senza account · Android 8 o successivo · non ancora pubblica su Google Play</p>
       </div>
       <div class="phone"><img src="shot-android-stop.png" width="540" height="1080" alt="arrivaTO su Android: fermata Giuria, prossimo passaggio linea 9 tra 5 minuti, in tempo reale"></div>
-    </section>
+    </div>
 
-    <section class="card" id="play">
-      <span class="tag">Cerchiamo tester</span>
-      <h2 style="margin-top:0">Diventa tester su Google Play</h2>
-      <p>arrivaTO su Android non è ancora pubblica su Google Play. Prima di pubblicarla la stiamo provando con un gruppo di tester. Se usi Android e prendi bus o tram a Torino, ci dai una mano?</p>
-      <ol class="steps">
-        <li>Scrivi a <a href="mailto:hello@flbanca.it?subject=Tester%20Android%20arrivaTO&amp;body=Ciao%2C%20vorrei%20provare%20arrivaTO%20su%20Android.%20La%20mia%20email%20Google%20%28Gmail%29%20%C3%A8%3A%20">hello@flbanca.it</a> con l'indirizzo Gmail che usi sul telefono.</li>
-        <li>Ti mandiamo un link di invito: apre Google Play <strong>solo se sei nella lista tester</strong>. Non è la scheda pubblica dell’app.</li>
-        <li>Tienila installata e usala quando prendi il bus o il tram. Se qualcosa non va, scrivici.</li>
-      </ol>
-      <p class="meta">Usiamo la tua email solo per aggiungerti all'elenco dei tester su Google Play. Puoi chiedere di essere rimosso quando vuoi.</p>
-      <p class="meta">Avevi installato l'APK 1.0 da questa pagina? È una versione vecchia, firmata in modo diverso: disinstallala prima di installare arrivaTO dal test su Google Play.</p>
-    </section>
+    <div class="pagina sezioni">
+      <section id="play">
+        <span class="tag">Cerchiamo tester</span>
+        <h2>Diventa tester su Google Play</h2>
+        <p>arrivaTO su Android non è ancora pubblica su Google Play. Prima di pubblicarla la stiamo provando con un gruppo di tester. Se usi Android e prendi bus o tram a Torino, ci dai una mano?</p>
+        <ol class="steps">
+          <li>Scrivi a <a href="mailto:hello@flbanca.it?subject=Tester%20Android%20arrivaTO&amp;body=Ciao%2C%20vorrei%20provare%20arrivaTO%20su%20Android.%20La%20mia%20email%20Google%20%28Gmail%29%20%C3%A8%3A%20">hello@flbanca.it</a> con l'indirizzo Gmail che usi sul telefono.</li>
+          <li>Ti mandiamo un link di invito: apre Google Play <strong>solo se sei nella lista tester</strong>. Non è la scheda pubblica dell’app.</li>
+          <li>Tienila installata e usala quando prendi il bus o il tram. Se qualcosa non va, scrivici.</li>
+        </ol>
+        <p class="meta">Usiamo la tua email solo per aggiungerti all'elenco dei tester su Google Play. Puoi chiedere di essere rimosso quando vuoi.</p>
+        <p class="meta">Avevi installato l'APK 1.0 da questa pagina? È una versione vecchia, firmata in modo diverso: disinstallala prima di installare arrivaTO dal test su Google Play.</p>
+      </section>
 
-    <section class="card">
-      <h2 style="margin-top:0">Hai un iPhone?</h2>
-      <p>arrivaTO è sull’App Store: <a href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-android&amp;mt=8" target="_blank" rel="noopener noreferrer">scaricala su iPhone</a>.</p>
-    </section>
+      <section>
+        <h2>Hai un iPhone?</h2>
+        <p>arrivaTO è sull’App Store: <a href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-android&amp;mt=8" target="_blank" rel="noopener noreferrer">scaricala su iPhone</a>.</p>
+      </section>
+    </div>
 
     <footer class="sitefoot">
       <p class="name">arrivaTO</p>
