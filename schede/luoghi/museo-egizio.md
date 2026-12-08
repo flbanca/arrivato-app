@@ -21,7 +21,7 @@ Piazza Castello e via Roma ospitano spesso eventi e manifestazioni: in quei gior
 [[partenza]]
 da = "Da Porta Nuova"
 minuti = "10"
-dopo = "Segui via Roma fino a piazza San Carlo: il museo è a due passi, in via Accademia delle Scienze 6. Sono circa 900 metri. Con i mezzi: tram {4} direzione Falchera, oppure bus {11} o {58}, dalla fermata {fermata:253} fino a {fermata:469|Bertola}, una fermata."
+dopo = "Segui via Roma fino a piazza San Carlo: il museo è a due passi, in via Accademia delle Scienze 6. Sono circa 900 metri. Con i mezzi: tram {4} direzione Falchera, oppure bus {11} o {58}, dalla fermata {fermata:253} fino alla fermata Bertola, una fermata."
 
 [[partenza.tratta]]
 modo = "piedi"
