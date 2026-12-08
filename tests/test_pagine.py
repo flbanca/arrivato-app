@@ -242,10 +242,34 @@ class PezziNuovi(unittest.TestCase):
     def test_testo_tratta_con_mezzo(self):
         html = testo_tratta(PARTENZA.tratte[0], G2)
         self.assertIn('<span class="line">52</span>', html)
-        self.assertIn("da <strong>Porta Nuova</strong> (40) a <strong>Treviso</strong> (1765), 9 fermate", html)
+        self.assertIn("direzione Venaria, da <strong>Porta Nuova</strong> (40) a <strong>Treviso</strong> (1765), 9 fermate", html)
 
     def test_testo_tratta_senza_sali(self):
-        self.assertIn("fino a <strong>Stadio</strong> (2441)", testo_tratta(PARTENZA.tratte[1], G2))
+        self.assertIn("direzione Venaria Reale, fino a <strong>Stadio</strong> (2441)", testo_tratta(PARTENZA.tratte[1], G2))
+
+    def test_testo_tratta_con_direzione(self):
+        html = testo_tratta(PARTENZA.tratte[0], G2)
+        self.assertIn('<span class="line">52</span> direzione Venaria, da <strong>Porta Nuova</strong> (40)', html)
+
+    def test_direzione_da_scendi_senza_sali(self):
+        self.assertIn("direzione Venaria Reale, fino a <strong>Stadio</strong> (2441)", testo_tratta(PARTENZA.tratte[1], G2))
+
+    def test_senza_direzione_nel_gtfs(self):
+        g = Gtfs.da_righe([{"c": "1", "n": "A", "l": ["5"], "d": {}}, {"c": "2", "n": "B", "l": ["5"], "d": {}}])
+        self.assertIn('<span class="line">5</span> da <strong>A</strong> (1)', testo_tratta(Tratta("bus", ("5",), "1", "2"), g))
+
+    def test_metro_senza_direzione_doppia(self):
+        # Le fermate della metro hanno un solo codice per i due sensi: il GTFS dà «Metro Bengasi / Metro Fermi».
+        g = Gtfs.da_righe([{"c": "3492", "n": "Porta Nuova", "l": ["M1S"], "d": {"M1S": "Metro Bengasi / Metro Fermi"}},
+                           {"c": "3500", "n": "Lingotto", "l": ["M1S"], "d": {"M1S": "Metro Bengasi / Metro Fermi"}}])
+        html = testo_tratta(Tratta("metro", ("M1S",), "3492", "3500"), g)
+        self.assertNotIn("direzione", html)
+        self.assertIn("da <strong>Porta Nuova</strong> (3492) a <strong>Lingotto</strong> (3500)", html)
+
+    def test_ritorno_senza_testo(self):
+        from dataclasses import replace
+        l = replace(L, ritorno="", ritorno_per=[RitornoPer("Porta Susa", "Bus {72}.")])
+        self.assertNotIn("ritorno-nota", html_ritorno(l, G))
 
     def test_testo_tratta_una_fermata(self):
         self.assertIn(", una fermata", testo_tratta(Tratta("bus", ("52",), "40", "1765", 1), G2))

@@ -13,29 +13,46 @@ ultimo_controllo = 2026-12-03
 titolo_fermate = "Le fermate alle Molinette"
 og_image = "og-ospedale-molinette.jpg"
 og_alt = "Come arrivare all'ospedale Molinette con metro e bus GTT: guida di arrivaTO con linee e tempi."
-ritorno = """
-Metro {M1} da {fermata:8228|Metro Carducci} verso Fermi / Porta Nuova. In superficie: bus {67} da {fermata:2058|Molinette Est} verso Porta Nuova, oppure bus {18} da {fermata:68|Molinette Ovest}.
-"""
+ritorno = ""
 in_questi_giorni = """
 Accessi e cantieri intorno alla Città della Salute possono allungare il tratto a piedi dalla metro. Gli avvisi sulle linee sono su [gtt.to.it](https://www.gtt.to.it) e in arrivaTO.
 """
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 15 minuti"
-passi = [
-  "Metro {M1} da {fermata:8224|Metro Porta Nuova} direzione Bengasi fino a {fermata:8228|Metro Carducci}.",
-  "A piedi fino all'ospedale, circa 5 minuti.",
-]
-dopo = "In alternativa: bus {67} da {fermata:39} fino a {fermata:2058|Molinette Est}."
+minuti = "15"
+dopo = "La metro va presa in direzione Bengasi. In alternativa: bus {67} da {fermata:39} fino a {fermata:2058|Molinette Est}."
+
+[[partenza.tratta]]
+modo = "metro"
+linee = ["M1"]
+sali = "8224"
+scendi = "8228"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "all'ospedale"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 20 minuti"
-passi = [
-  "Metro {M1} da {fermata:8221|Metro Porta Susa} direzione Bengasi fino a {fermata:8228|Metro Carducci}.",
-  "A piedi fino all'ospedale, circa 5 minuti.",
-]
+minuti = "20"
+dopo = "La metro va presa in direzione Bengasi."
+
+[[partenza.tratta]]
+modo = "metro"
+linee = ["M1"]
+sali = "8221"
+scendi = "8228"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "all'ospedale"
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Metro {M1} dalla fermata {fermata:8228|Metro Carducci} verso Fermi / Porta Nuova. In superficie: bus {67} dalla fermata {fermata:2058|Molinette Est} verso Porta Nuova, oppure bus {18} dalla fermata {fermata:68|Molinette Ovest}."
 
 [[fermata]]
 codice = "8228"

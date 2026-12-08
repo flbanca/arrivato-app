@@ -5,6 +5,8 @@ Uso: python3.12 scripts/confronta_guide.py /tmp/guide-vecchie _site/come-arrivar
 
 I codici fermata si leggono dalla seconda colonna di table.stops (guide vecchie)
 o da li[data-codice] (guida a racconto). JSON-LD di tipi nuovi sono ammessi in più.
+Le domande si leggono solo dentro section.faq: le fermate e la fascia usano anche loro
+<details>. La frase p.answer è facoltativa: se manca in una delle due pagine non conta.
 """
 import json
 import re
@@ -22,6 +24,7 @@ class Estrai(HTMLParser):
         self._in_stops = False
         self._in_places = False
         self._domanda = None
+        self._in_faq = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -32,7 +35,9 @@ class Estrai(HTMLParser):
             self.dati["meta"]["canonical"] = a.get("href")
         if tag == "script" and a.get("type") == "application/ld+json":
             self._inizia("jsonld")
-        if tag in ("title", "h1", "summary"):
+        if tag == "section" and "faq" in cls.split():
+            self._in_faq = True
+        if tag in ("title", "h1") or (tag == "summary" and self._in_faq):
             self._inizia(tag)
         if tag == "p" and cls == "answer":
             self._inizia("answer")
@@ -80,6 +85,8 @@ class Estrai(HTMLParser):
             self._in_stops = False
         elif tag == "ul":
             self._in_places = False
+        elif tag == "section":
+            self._in_faq = False  # section.faq non contiene altre section
         else:
             return
         self._dove = None
@@ -112,6 +119,8 @@ def main(vecchie: str, nuove: str) -> int:
         tipi = {x["@type"] for x in a["jsonld"]}
         b["jsonld"] = [x for x in b["jsonld"] if x["@type"] in tipi]
         a["places"] = {SOSTITUITE.get(x, x) for x in a["places"]}
+        if not (a["answer"] and b["answer"]):
+            a["answer"] = b["answer"] = ""
         for chiave in a:
             if a[chiave] != b[chiave]:
                 differenze += 1

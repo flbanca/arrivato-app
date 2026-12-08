@@ -85,6 +85,7 @@ og_alt = "Come arrivare all'Allianz Stadium con bus e tram GTT: guida di arrivaT
 
 # Ritorno: come tornare indietro. Testo libero su più righe, tra virgolette triple.
 # Segnaposto come sopra, grassetto con **parola**, link con [testo](https://…) (solo https), nota con > all'inizio della riga.
+# Facoltativo se c'è [[ritorno_per]]: in quel caso qui vanno solo le note (la sera, i giorni di partita).
 ritorno = """
 Bus {72} dalla fermata {fermata:2444}, direzione Porta Susa: circa 35 minuti fino a {fermata:29|Questura}, vicino alla stazione di Porta Susa. Per Porta Nuova scendi a {fermata:2436} e prendi il tram {9}.
 

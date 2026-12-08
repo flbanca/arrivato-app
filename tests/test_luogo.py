@@ -315,6 +315,15 @@ class RitornoPerTest(unittest.TestCase):
         self.assertEqual(l.ritorno_per[0].per, "Porta Susa")
         self.assertIn("{72}", l.ritorno_per[0].come)
 
+    def test_ritorno_vuoto_con_ritorno_per(self):
+        testo = scheda(ritorno='""').replace("[riquadri]", '[[ritorno_per]]\nper = "Porta Susa"\ncome = "Bus {72}."\n[riquadri]')
+        self.assertEqual(carica_luogo(testo, "a.md", G).ritorno, "")
+
+    def test_ritorno_vuoto_senza_ritorno_per(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(scheda(ritorno='""'), "a.md", G)
+        self.assertEqual(e.exception.campo, "ritorno")
+
     def test_ritorno_per_assente(self):
         self.assertEqual(carica_luogo(scheda(), "a.md", G).ritorno_per, [])
 

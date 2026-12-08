@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate per Superga"
 og_image = "og-basilica-di-superga.jpg"
 og_alt = "Come arrivare alla Basilica di Superga con i mezzi GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Dalla fermata {fermata:2691|Basilica di Superga Cap} riprendi il bus {79/} fino a {fermata:2685|Sassi Cap}. Da Sassi-Superga il bus {61} o il tram {15} riportano verso il centro e Porta Nuova.
-
 > La sera il {79/} verso la basilica si ferma prima: giovedì 3 dicembre 2026, dopo le 23, a Sassi Cap non risultavano più partenze verso Superga. Controlla gli orari in arrivaTO prima di salire.
 """
 in_questi_giorni = """
@@ -24,21 +22,50 @@ Con neve, vento o lavori sulla collina il {79/} può essere sospeso o limitato. 
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 65–70 minuti"
-passi = [
-  "Bus {61} da {fermata:1830|Vittorio Emanuele II Cap} fino a {fermata:589|Sassi-Superga}.",
-  "A piedi fino a {fermata:2685|Sassi Cap}, un paio di minuti.",
-  "Bus {79/} fino a {fermata:2691|Basilica di Superga Cap}, circa 12 minuti.",
-]
+minuti = "65–70"
+dopo = "Il bus {79/} da Sassi alla basilica impiega circa 12 minuti."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["61"]
+sali = "1830"
+scendi = "589"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 2
+scendi = "2685"
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["79/"]
+sali = "2685"
+scendi = "2691"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 60 minuti"
-passi = [
-  "A piedi fino alla fermata {fermata:2010|Arsenale}, circa 10 minuti.",
-  "Tram {15} fino a {fermata:589|Sassi-Superga}.",
-  "Bus {79/} da {fermata:2685|Sassi Cap} fino a {fermata:2691|Basilica di Superga Cap}.",
-]
+minuti = "60"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 10
+scendi = "2010"
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["15"]
+sali = "2010"
+scendi = "589"
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["79/"]
+sali = "2685"
+scendi = "2691"
+
+[[ritorno_per]]
+per = "il centro e Porta Nuova"
+come = "Dalla fermata {fermata:2691|Basilica di Superga Cap} riprendi il bus {79/} fino a {fermata:2685|Sassi Cap}. Da Sassi-Superga il bus {61} o il tram {15} riportano verso il centro e Porta Nuova."
 
 [[fermata]]
 codice = "2691"

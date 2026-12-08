@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate a Porta Palazzo"
 og_image = "og-porta-palazzo.jpg"
 og_alt = "Come arrivare a Porta Palazzo con tram e bus GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Per Porta Nuova: tram {4} dalla fermata {fermata:200|Porta Palazzo Sud}. Per Porta Susa: bus {51} o {8} da {fermata:200} direzione Porta Susa / XVIII Dicembre.
-
 > Giovedì 3 dicembre 2026, dopo le 23, da Porta Palazzo Sud il tram 4 passa alle 23:03, alle 23:23 e alle 23:48; il bus 51 alle 23:18 e alle 23:53. Controlla il prossimo passaggio prima di lasciare il mercato.
 """
 in_questi_giorni = """
@@ -24,20 +22,33 @@ Il mercato del sabato e le fiere in piazza della Repubblica possono cambiare la 
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 15 minuti"
-passi = [
-  "Tram {4} dalla fermata {fermata:253} fino a {fermata:84|Porta Palazzo Nord}.",
-  "A piedi fino al mercato, un paio di minuti.",
-]
+minuti = "15"
+dopo = "Dalla fermata al mercato sono un paio di minuti a piedi."
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["4"]
+sali = "253"
+scendi = "84"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "15–20 minuti"
-passi = [
-  "A piedi fino a {fermata:1118|Bolzano Cap}, pochi minuti.",
-  "Bus {51} fino a {fermata:84|Porta Palazzo Nord}.",
-]
-dopo = "In alternativa: bus {STAR 2} da {fermata:4109|Bolzano Cap} fino a Corte d'Appello, poi a piedi verso la piazza."
+minuti = "15–20"
+dopo = "Prima vai a piedi fino a {fermata:1118|Bolzano Cap}, in pochi minuti. In alternativa: bus {STAR 2} da {fermata:4109|Bolzano Cap} fino a Corte d'Appello, poi a piedi verso la piazza."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["51"]
+sali = "1118"
+scendi = "84"
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Tram {4} dalla fermata {fermata:200|Porta Palazzo Sud}."
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Bus {51} o {8} da {fermata:200} direzione Porta Susa / XVIII Dicembre."
 
 [[fermata]]
 codice = "84"

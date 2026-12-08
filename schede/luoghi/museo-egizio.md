@@ -13,29 +13,45 @@ ultimo_controllo = 2026-11-27
 titolo_fermate = "Le fermate vicino al museo"
 og_image = "og-museo-egizio.jpg"
 og_alt = "Come arrivare al Museo Egizio con i mezzi GTT: guida di arrivaTO con linee e tempi."
-ritorno = """
-Per Porta Nuova: tram {4} dalla fermata {fermata:246}, due fermate, oppure 10 minuti a piedi. Per Porta Susa: bus {STAR 2} da {fermata:472} direzione Porta Susa, oppure bus {19} da {fermata:244}.
-"""
+ritorno = ""
 in_questi_giorni = """
 Piazza Castello e via Roma ospitano spesso eventi e manifestazioni: in quei giorni alcune linee del centro sono deviate. Gli avvisi aggiornati sono su [gtt.to.it](https://www.gtt.to.it) e, per le linee che segui, anche in arrivaTO.
 """
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "10 minuti a piedi"
-passi = [
-  "Segui via Roma fino a piazza San Carlo: il museo è a due passi, in via Accademia delle Scienze 6. Sono circa 900 metri.",
-]
-dopo = "Con i mezzi: tram {4} direzione Falchera, oppure bus {11} o {58}, dalla fermata {fermata:253} fino a {fermata:469|Bertola}, una fermata."
+minuti = "10"
+dopo = "Segui via Roma fino a piazza San Carlo: il museo è a due passi, in via Accademia delle Scienze 6. Sono circa 900 metri. Con i mezzi: tram {4} direzione Falchera, oppure bus {11} o {58}, dalla fermata {fermata:253} fino alla fermata Bertola, una fermata."
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 10
+fino = "al museo"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 15 minuti"
-passi = [
-  "Bus {8} o {19} dalla fermata {fermata:1300} fino a {fermata:469}, 3 fermate.",
-  "A piedi fino al museo, circa 5 minuti.",
-]
+minuti = "15"
 dopo = "Oppure bus {STAR 2} dalla fermata {fermata:4109} fino a {fermata:4058}, davanti al museo."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["8", "19"]
+sali = "1300"
+scendi = "469"
+fermate = 3
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "al museo"
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Tram {4} dalla fermata {fermata:246}, due fermate, oppure 10 minuti a piedi."
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Bus {STAR 2} da {fermata:472} direzione Porta Susa, oppure bus {19} da {fermata:244}."
 
 [[fermata]]
 codice = "4058"

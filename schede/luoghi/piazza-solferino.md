@@ -16,24 +16,40 @@ og_alt = "Come arrivare in piazza Solferino: guida di arrivaTO con linee e tempi
 # Invito in fondo: il 67, la linea consigliata da Porta Nuova (la prima dei riquadri, l'11, non è quella del percorso).
 cta_linea = "67"
 ritorno = """
-Per Porta Nuova: bus {67} dalla fermata {fermata:527}, in corso Re Umberto, direzione Moncalieri, una fermata. Per Porta Susa: a piedi in un quarto d'ora, oppure bus {59} da {fermata:2531} fino a Siccardi e poi {8} fino a Porta Susa.
-
 > Consiglio: in arrivaTO attiva l'avviso «5′ prima» sulla fermata del ritorno e muoviti quando il mezzo sta arrivando, non prima.
 """
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 10 minuti"
-passi = [
-  "Bus {67} direzione Cittadella dalla fermata {fermata:40} fino a {fermata:1294}, 2 fermate. A piedi sono circa 12 minuti.",
-]
+minuti = "10"
+dopo = "A piedi sono circa 12 minuti."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["67"]
+sali = "40"
+scendi = "1294"
+fermate = 2
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 12 minuti"
-passi = [
-  "Bus {29} dalla fermata {fermata:1298} fino a {fermata:2529}, una fermata. A piedi sono circa 15 minuti.",
-]
+minuti = "12"
+dopo = "A piedi sono circa 15 minuti."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["29"]
+sali = "1298"
+scendi = "2529"
+fermate = 1
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Bus {67} dalla fermata {fermata:527}, in corso Re Umberto, direzione Moncalieri, una fermata."
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "A piedi in un quarto d'ora, oppure bus {59} da {fermata:2531} fino a Siccardi e poi {8} fino a Porta Susa."
 
 [[fermata]]
 codice = "1294"

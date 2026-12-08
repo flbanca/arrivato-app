@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate vicino alla Mole"
 og_image = "og-mole-antonelliana.jpg"
 og_alt = "Come arrivare alla Mole Antonelliana con i mezzi GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Per Porta Nuova: bus {68} o {18} dalla fermata {fermata:3540|Verdi}, oppure a piedi lungo via Po in circa 20 minuti. Per Porta Susa: tram {13} dalla fermata {fermata:474|Accademia Albertina} fino a {fermata:27|XVIII Dicembre}.
-
 > La sera le corse si diradano: giovedì 3 dicembre 2026, dopo le 23, il tram 16 CD passa a Mole Antonelliana alle 23:24 e alle 23:54. Controlla il prossimo passaggio in arrivaTO prima di uscire.
 """
 in_questi_giorni = """
@@ -24,22 +22,48 @@ In via Po e in centro spesso ci sono eventi e lavori: alcune linee possono esser
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 15 minuti"
-passi = [
-  "Bus {68} o {68+} dalla fermata {fermata:39} fino a {fermata:3540|Verdi}.",
-  "A piedi fino alla Mole, circa 5 minuti lungo via Montebello.",
-]
-dopo = "In alternativa: bus {61} da {fermata:1830|Vittorio Emanuele II Cap} fino a {fermata:770|Po}, poi pochi minuti a piedi. A piedi da Porta Nuova sono circa 20 minuti."
+minuti = "15"
+dopo = "L'ultimo tratto a piedi segue via Montebello. In alternativa: bus {61} da {fermata:1830|Vittorio Emanuele II Cap} fino a {fermata:770|Po}, poi pochi minuti a piedi. A piedi da Porta Nuova sono circa 20 minuti."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["68", "68+"]
+sali = "39"
+scendi = "3540"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "alla Mole"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 20 minuti"
-passi = [
-  "A piedi fino a {fermata:27|XVIII Dicembre}, circa 5 minuti.",
-  "Tram {13} fino a {fermata:474|Accademia Albertina}.",
-  "A piedi fino alla Mole, circa 5 minuti.",
-]
+minuti = "20"
 dopo = "Vicino alla Mole ferma anche il tram {16 CD} a {fermata:601}."
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+scendi = "27"
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["13"]
+sali = "27"
+scendi = "474"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "alla Mole"
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Bus {68} o {18} dalla fermata {fermata:3540|Verdi}, oppure a piedi lungo via Po in circa 20 minuti."
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Tram {13} dalla fermata {fermata:474|Accademia Albertina} fino a {fermata:27|XVIII Dicembre}."
 
 [[fermata]]
 codice = "601"

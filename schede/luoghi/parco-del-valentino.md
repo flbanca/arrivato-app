@@ -13,30 +13,50 @@ ultimo_controllo = 2026-12-03
 titolo_fermate = "Le fermate al Valentino"
 og_image = "og-parco-del-valentino.jpg"
 og_alt = "Come arrivare al Parco del Valentino con tram e bus GTT: guida di arrivaTO con linee e tempi."
-ritorno = """
-Tram {9} dalla fermata {fermata:629|Valentino} verso Porta Nuova / Statuto. Per Porta Susa: lo stesso {9} fino a Vinzaglio o XVIII Dicembre, oppure a piedi fino a {fermata:8225|Metro Marconi} e metro {M1}.
-"""
+ritorno = ""
 in_questi_giorni = """
 Durante fiere, concerti al Castello del Valentino o eventi sul Po alcune linee in corso Massimo d'Azeglio possono essere deviate. Gli avvisi aggiornati sono su [gtt.to.it](https://www.gtt.to.it) e in arrivaTO.
 """
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 15 minuti"
-passi = [
-  "Tram {9} dalla fermata {fermata:39} fino a {fermata:610|Valentino}.",
-  "A piedi fino all'ingresso del parco, 5 minuti circa.",
-]
+minuti = "15"
 dopo = "In alternativa: bus {67} da {fermata:39} fino a Marconi, poi a piedi verso il parco."
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["9"]
+sali = "39"
+scendi = "610"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "all'ingresso del parco"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "20–30 minuti"
-passi = [
-  "Metro {M1} da {fermata:8221|Metro Porta Susa} direzione Bengasi fino a {fermata:8225|Metro Marconi}.",
-  "A piedi fino al parco, circa 10 minuti.",
-]
-dopo = "In alternativa: a piedi fino a Vinzaglio e tram {9} fino a {fermata:610|Valentino}."
+minuti = "20–30"
+dopo = "La metro va presa in direzione Bengasi. In alternativa: a piedi fino a Vinzaglio e tram {9} fino a {fermata:610|Valentino}."
+
+[[partenza.tratta]]
+modo = "metro"
+linee = ["M1"]
+sali = "8221"
+scendi = "8225"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 10
+fino = "al parco"
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Tram {9} dalla fermata {fermata:629|Valentino} verso Porta Nuova / Statuto."
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Lo stesso tram {9} fino a Vinzaglio o XVIII Dicembre, oppure a piedi fino a {fermata:8225|Metro Marconi} e metro {M1}."
 
 [[fermata]]
 codice = "610"
