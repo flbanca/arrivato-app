@@ -747,7 +747,18 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18154829545565125",
+          "url": "https://www.instagram.com/p/DgshLRuF8ke/"
+        },
+        "fb": {
+          "id": "1441718615691796_122112492339556033",
+          "url": "https://www.facebook.com/1441718615691796_122112492339556033"
+        }
+      },
+      "published_at": "2026-12-08T17:16:03.671Z"
     },
     {
       "id": "2026-12-04-villaggio-natale-storia",
