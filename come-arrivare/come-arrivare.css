@@ -286,7 +286,7 @@ p.altre-sezioni a { padding:12px 0; }
 
 /* Calendario: un titolo per mese, i conclusi in fondo. */
 .eventi .mese > h2 { margin:28px 0 0; font-size:clamp(24px,2.6vw,30px); line-height:1.2; }
-.eventi .vuoto { margin:20px 0; max-width:60ch; }
+.eventi .vuoto { margin:20px 0; }
 details.conclusi { margin:8px 0 20px; }
 details.conclusi summary { padding-top:10px; padding-bottom:10px; font-weight:700; font-size:18px; cursor:pointer; }
 details.conclusi summary h2 { display:inline; margin:0; padding:0; font:inherit; }
@@ -476,12 +476,8 @@ dl.orari dd { margin:0; font-weight:800; white-space:nowrap; font-variant-numeri
 .fermate-locale > p:not(.nota) { margin:14px 0 0; color:var(--ink-soft); max-width:none; }
 details.fermata { border-top:1px solid var(--rule); border-bottom:0; }
 details.fermata:last-of-type { border-bottom:1px solid var(--rule); }
-/* Una freccia a destra al posto del cerchietto con «+» delle domande frequenti, come nel prototipo. */
-details.fermata summary { flex-wrap:wrap; gap:6px 14px; min-height:48px; padding:14px 32px 14px 0; font-weight:inherit; }
-details.fermata summary::before { content:none; }
-details.fermata summary::after { right:6px; top:50%; width:10px; height:10px; margin-top:-8px; border-radius:0; background:none;
-  border-right:2.5px solid var(--ink-mute); border-bottom:2.5px solid var(--ink-mute); transform:rotate(45deg); }
-details.fermata[open] > summary::after { transform:rotate(-135deg); margin-top:-3px; }
+/* La stessa fisarmonica delle guide (style.css): qui solo il contenuto della riga. */
+details.fermata summary { flex-wrap:wrap; gap:6px 14px; padding:14px 48px 14px 0; font-weight:inherit; }
 details.fermata summary .nome { font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:19px; }
 details.fermata summary .distanza { font-size:15px; font-weight:700; color:var(--ink-mute); }
 details.fermata summary .linee { display:flex; flex-wrap:wrap; gap:5px; }
@@ -498,7 +494,6 @@ ul.pali .line { background:#fff; font-size:14px; }
   .risposta-locale p:first-child { font-size:16px; }
   .corpo-locale .cosa p { font-size:17px; }
 }
-@media (prefers-reduced-motion: reduce) { details.fermata summary::after { transition:none; } }
 
 /* Passo 6: Locali del mese (prototipo approvato proto6). Un titolo per mese con il conteggio a destra; i locali
    sono riquadri chiari su computer e righe sotto i 640 px. .mese-testa e .quanti servono anche al calendario. */
@@ -549,7 +544,7 @@ p.segnala { margin:16px 0 0; font-size:15px; color:var(--ink-soft); max-width:no
 section.mese-eventi { margin:clamp(28px,5vw,52px) 0 0; scroll-margin-top:16px; }
 ul.agenda-mese { list-style:none; margin:0; padding:0; border-top:1px solid var(--rule); }
 ul.agenda-mese > li { display:flex; align-items:center; gap:24px; padding:16px 0; border-bottom:1px solid var(--rule); }
-ul.agenda-mese .quando { flex:0 0 170px; margin:0; white-space:nowrap; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:20px;
+ul.agenda-mese .quando { flex:0 0 170px; min-width:0; margin:0; white-space:normal; overflow-wrap:break-word; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:20px;
   line-height:1.15; letter-spacing:-.02em; color:var(--accent-deep); }
 ul.agenda-mese .quando .sotto { display:block; font-family:"Manrope",system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:0;
   color:var(--ink-mute); margin-top:2px; }

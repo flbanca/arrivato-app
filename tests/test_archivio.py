@@ -126,7 +126,7 @@ class Archivio(unittest.TestCase):
         self.assertIn('<ul class="agenda" id="agenda" tabindex="0" aria-label="Eventi di questa settimana">', sezione)
         self.assertLess(sezione.index("Villaggio di prova"), sezione.index("Concerto di prova"))
         self.assertIn('<li><a class="riga" href="/eventi/concerto-di-prova-2026.html">', sezione)
-        self.assertIn('<span class="quando"><time datetime="2026-12-15">15 dic</time><span class="sotto">Martedì</span></span>', sezione)
+        self.assertIn('<span class="quando"><time datetime="2026-12-15">15 dic</time> <span class="sotto">Martedì</span></span>', sezione)
         self.assertIn('<span class="cosa"><strong>Concerto di prova</strong><span class="dove">Allianz Stadium</span></span>', sezione)
         self.assertIn('<span class="linee"><span class="sr">Linee: </span><span class="line">72</span>', sezione)
         self.assertNotIn("Corteo di prova", sezione)

@@ -1,12 +1,13 @@
 # motore/locali_pagine.py
 # Le pagine dei locali: una per locale (locali/<slug>.html) e l'elenco (locali/index.html).
+import re
 from datetime import date, datetime
 from urllib.parse import urlsplit
 from .locale import FONTI_INFO, GIORNI_BREVI, Locale, giorni_mostrati, telefono_mostrato
 from .elenchi import CATEGORIE_LOCALE, SCHEMA_LOCALE
 from .eventi_pagine import OG_POSTO
 from .gtfs import Gtfs
-from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, link_esterno, piede, testata
+from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, link_esterno, piede, testata
 from .pagine import gruppi_fermate
 from .posto import LINEE_CARD, LINEE_RIQUADRO, RAGGIO_M, Posto
 from .tempo import ROME
@@ -36,6 +37,15 @@ def url_locale(l: Locale) -> str:
 
 def giorno(d: date) -> str:
     return f"{'1°' if d.day == 1 else d.day} {MESI[d.month - 1]} {d.year}"
+
+
+def _articolo(d: date) -> str:
+    return "l'" if d.day in (8, 11, 18) else "il "
+
+
+def giorno_con_articolo(d: date) -> str:
+    """«il 5 dicembre 2026», «l'8 dicembre 2026», «l'11 …», «il 1° …»."""
+    return f"{_articolo(d)}{giorno(d)}"
 
 
 def nome_mese(m: tuple[int, int]) -> str:
@@ -126,12 +136,16 @@ def _tel(numero: str) -> str:
 
 def _prenotazione(l: Locale) -> str:
     i = l.info
-    online = link_esterno(i.prenota_url, "Online") if i.prenota_url else "Online dal sito del locale"
+    online = (link_esterno(i.prenota_url, "Online") if i.prenota_url
+              else "Online dal sito del locale" if l.sito else "Online")
     al_telefono = f"al telefono {_tel(i.telefono)}" if i.telefono else "al telefono"
     return {"online": f"{online}.",
             "telefono": f"{al_telefono[:1].upper()}{al_telefono[1:]}.",
             "online e telefono": f"{online}, oppure {al_telefono}.",
             "non serve": "Non serve prenotare."}[i.prenotazione]
+
+
+_PROFILO_INSTAGRAM = re.compile(r"^https://(?:www\.)?instagram\.com/([A-Za-z0-9._]+)/?$")
 
 
 def _dominio(url: str) -> str:
@@ -158,21 +172,24 @@ def html_info_utili(l: Locale, oggi: date) -> str:
         righe.append(("Menu", link_esterno(i.menu_url, "Il menu sul sito del locale")))
     if i.pagamenti:
         righe.append(("Pagamenti", e(", ".join(i.pagamenti))))
-    if l.sito:
+    profilo_sito = _PROFILO_INSTAGRAM.match(l.sito).group(1) if l.sito and _PROFILO_INSTAGRAM.match(l.sito) else None
+    if l.sito and not (profilo_sito and (not i.instagram or profilo_sito.lower() == i.instagram.lower())):
         righe.append(("Sito", link_esterno(l.sito, e(_dominio(l.sito)))))
-    if i.instagram:
-        righe.append(("Instagram", link_esterno(_instagram_url(i.instagram), f"@{e(i.instagram)}")))
+    nome_ig = i.instagram or profilo_sito
+    if nome_ig:
+        righe.append(("Instagram", link_esterno(_instagram_url(nome_ig), f"@{e(nome_ig)}")))
     if i.servizi:
         righe.append(("Servizi", '<ul class="chips">' + "".join(f"<li>{e(x)}</li>" for x in i.servizi) + "</ul>"))
     dl = "".join(f'<div class="riga"><dt>{dt}</dt><dd>{dd}</dd></div>' for dt, dd in righe)
-    quando = f'<time datetime="{l.ultimo_controllo.isoformat()}">{data_lunga(l.ultimo_controllo)}</time>'
+    quando = (f'{_articolo(l.ultimo_controllo)}<time datetime="{l.ultimo_controllo.isoformat()}">'
+              f'{giorno(l.ultimo_controllo)}</time>')
     if i.fonte_info:
-        controllo = f"Abbiamo controllato queste informazioni {FONTI_INFO[i.fonte_info]} il {quando}."
+        controllo = f"Abbiamo controllato queste informazioni {FONTI_INFO[i.fonte_info]} {quando}."
         if not i.orario and i.prenotazione in ("online", "telefono", "online e telefono"):
             controllo += f" {ORARI_NON_PUBBLICATI}"
     else:
-        controllo = f"Ultimo controllo il {quando}."
-    manca = f'        <p class="manca">{INFO_MANCANO}</p>\n' if i.vuota else ""
+        controllo = f"Ultimo controllo {quando}."
+    manca = f'        <p class="manca">{INFO_MANCANO}</p>\n' if i.vuota and not l.sito else ""
     lista = f"        <dl>{dl}</dl>\n" if dl else ""
     return (f'      <aside class="info-utili" aria-labelledby="info-h">\n'
             f'        <h2 id="info-h">Info utili</h2>\n'
@@ -182,7 +199,7 @@ def html_info_utili(l: Locale, oggi: date) -> str:
 
 
 def _chip(linee) -> str:
-    return "".join(f'<span class="line">{e(x)}</span>' for x in linee)
+    return " ".join(f'<span class="line">{e(x)}</span>' for x in linee)
 
 
 def _gruppi(p: Posto, gtfs: Gtfs) -> list[tuple[str, int, list[str], list[tuple[str, str]]]]:
@@ -202,7 +219,7 @@ def html_fermate_fisarmonica(p: Posto, gtfs: Gtfs) -> str:
         pali = "\n".join(f'            <li data-codice="{e(c)}"><span class="codice">Codice <strong>{e(c)}</strong></span> '
                          f'<span class="lines">{linee_html}</span></li>' for c, linee_html in codici)
         voci.append(f'        <details class="fermata"{" open" if n == 0 else ""}>\n'
-                    f'          <summary><span class="nome">{e(nome)}</span><span class="distanza">circa {metri} m</span>'
+                    f'          <summary><span class="nome">{e(nome)}</span> <span class="distanza">circa {metri} m</span> '
                     f'<span class="linee"><span class="sr">Linee: </span>{_chip(linee)}</span></summary>\n'
                     f'          <ul class="pali">\n{pali}\n          </ul>\n'
                     f'        </details>')

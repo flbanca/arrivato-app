@@ -229,7 +229,7 @@ def _riga_mese(r: RigaAgenda) -> str:
         link = " ".join(f'<a href="{e(href)}">{e(g)}</a>' for g, href in r.date)
         extra += f'\n            <p class="date">Ogni data ha la sua pagina: {link}</p>'
     return (f'          <li>\n'
-            f'            <p class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time><span class="sotto">{e(r.sotto)}</span></p>\n'
+            f'            <p class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time> <span class="sotto">{e(r.sotto)}</span></p>\n'
             f'            <div class="cosa">\n'
             f'            <h3><a href="{e(r.url)}">{e(r.titolo)}</a></h3>\n'
             f'            <p class="dove">{categoria}{e(r.luogo)}</p>{extra}\n'
@@ -257,7 +257,7 @@ def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str
     if not mesi:
         mesi.append('      <p class="vuoto">Per ora non ci sono eventi in calendario. '
                     'Le guide dei luoghi sono sempre qui: <a href="/come-arrivare/">Come arrivare</a>.</p>')
-    salto = (f'\n        <nav class="mesi-salto" aria-label="Mesi">{"".join(salti)}</nav>' if len(salti) > 1 else "")
+    salto = (f'\n        <nav class="mesi-salto" aria-label="Mesi">{" ".join(salti)}</nav>' if len(salti) > 1 else "")
     passati = conclusi(eventi, adesso)
     fondo = ""
     if passati:

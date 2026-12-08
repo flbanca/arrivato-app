@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from motore.locale import InfoLocale, Orario, carica_locale
-from motore.locali_pagine import (ELENCO_LEDE, _jsonld_locale, giorno, mesi_in_elenco, nome_mese, pagina_locale, pagina_elenco_locali,
+from motore.locali_pagine import (ELENCO_LEDE, giorno_con_articolo, _jsonld_locale, giorno, mesi_in_elenco, nome_mese, pagina_locale, pagina_elenco_locali,
                                   riga_data)
 from tests.test_locale import L0, SCHEDA_LOCALE
 from tests.test_pagine import jsonld
@@ -19,6 +19,12 @@ def locale(slug, **campi):
 
 
 class Mesi(unittest.TestCase):
+    def test_giorno_con_articolo(self):
+        self.assertEqual(giorno_con_articolo(date(2026, 12, 8)), "l'8 dicembre 2026")
+        self.assertEqual(giorno_con_articolo(date(2026, 12, 11)), "l'11 dicembre 2026")
+        self.assertEqual(giorno_con_articolo(date(2026, 12, 1)), "il 1° dicembre 2026")
+        self.assertEqual(giorno_con_articolo(date(2026, 12, 5)), "il 5 dicembre 2026")
+
     def test_giorno(self):
         self.assertEqual(giorno(date(2026, 12, 1)), "1° dicembre 2026")
         self.assertEqual(giorno(date(2026, 12, 20)), "20 dicembre 2026")
@@ -139,6 +145,33 @@ class PaginaLocaleInfo(unittest.TestCase):
         self.assertIn("<dt>Aperto dal</dt><dd>18 novembre 2026</dd>", h)
         self.assertIn("Il locale non ha ancora un sito con orari e prenotazioni. Quando li pubblica, li aggiungiamo qui.", h)
         self.assertIn("Ultimo controllo il ", h)
+
+    def test_info_mancano_solo_senza_sito(self):
+        l = replace(self.locale, sito="https://x.example/", info=InfoLocale(), ultimo_controllo=date(2026, 12, 8))
+        h = pagina_locale(l, self.gtfs, self.adesso)
+        self.assertNotIn("non ha ancora un sito", h)
+        self.assertIn("<dt>Sito</dt>", h)
+        self.assertIn("Ultimo controllo l'<time datetime=\"2026-12-08\">8 dicembre 2026</time>.", h)
+
+    def test_sito_instagram_diventa_riga_instagram(self):
+        l = replace(self.locale, sito="https://www.instagram.com/smelt.torino/", info=InfoLocale())
+        h = pagina_locale(l, self.gtfs, self.adesso)
+        self.assertIn("<dt>Instagram</dt>", h)
+        self.assertIn(">@smelt.torino</a>", h)
+        self.assertNotIn("<dt>Sito</dt>", h)
+        l2 = replace(l, info=InfoLocale(instagram="smelt.torino", telefono="+393348244232", fonte_info="sito"))
+        self.assertEqual(pagina_locale(l2, self.gtfs, self.adesso).count("<dt>Instagram</dt>"), 1)
+
+    def test_online_senza_sito_ne_link(self):
+        l = replace(self.locale, sito=None, info=InfoLocale(prenotazione="online e telefono", telefono="+393348244232", fonte_info="instagram"))
+        h = pagina_locale(l, self.gtfs, self.adesso)
+        self.assertIn("<dd>Online, oppure al telefono", h)
+        self.assertNotIn("dal sito del locale", h)
+
+    def test_catene_con_spazi(self):
+        h = pagina_locale(self.locale, self.gtfs, self.adesso)
+        self.assertIn('<span class="line">4</span> <span class="line">15</span>', h)
+        self.assertIn('</span> <span class="distanza">', h)
 
     def test_prenotazione_varianti(self):
         tel = '<a href="tel:+393348244232">334&nbsp;824&nbsp;4232</a>'

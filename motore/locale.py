@@ -25,6 +25,7 @@ FILE_PROFILI = "dati/profili-locali.toml"
 MESE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 GIORNI_BREVI = {"lun": "lunedì", "mar": "martedì", "mer": "mercoledì", "gio": "giovedì", "ven": "venerdì",
                 "sab": "sabato", "dom": "domenica"}
+GIORNI_ORDINE = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
 _G = "(?:lun|mar|mer|gio|ven|sab|dom)"
 GIORNI_RE = re.compile(rf"^{_G}(?:-{_G})?(?:,{_G}(?:-{_G})?)*$")
 ORA = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
@@ -187,6 +188,12 @@ def _orario(valore, file: str) -> tuple[Orario, ...]:
         for k in ("dalle", "alle"):
             if not isinstance(v[k], str) or not ORA.match(v[k]):
                 raise SchedaError(f"{k}: serve l'ora come HH:MM, per esempio 19:00", file, "orario")
+        for parte in v["giorni"].split(","):
+            if "-" in parte:
+                a, b = parte.split("-")
+                if GIORNI_ORDINE.index(a) > GIORNI_ORDINE.index(b):
+                    raise SchedaError(f"{parte} va dalla fine alla settimana all'inizio: dividi in due intervalli, "
+                                      "per esempio sab-dom,lun-mar", file, "orario")
         fasce.append(Orario(v["giorni"], v["dalle"], v["alle"]))
     return tuple(fasce)
 
@@ -197,7 +204,7 @@ def _info(c: dict, file: str) -> InfoLocale:
             raise SchedaError("fonte_info serve solo se la scheda ha delle info utili", file, "fonte_info")
         return InfoLocale()
     fonte = c.get("fonte_info")
-    if fonte not in FONTI_INFO:
+    if not isinstance(fonte, str) or fonte not in FONTI_INFO:
         raise SchedaError(f"serve fonte_info, uno tra: {', '.join(FONTI_INFO)}. Le info utili vengono solo dai canali del locale",
                           file, "fonte_info")
     telefono = None

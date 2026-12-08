@@ -211,12 +211,21 @@ fonte_info = "sito"
             'servizi = []\nfonte_info = "sito"': "servizi",
             'telefono = "+393348244232"': "fonte_info",
             'fonte_info = "giornale"\nchiuso = "lunedì"': "fonte_info",
+            'fonte_info = 3\nchiuso = "lunedì"': "fonte_info",
+            'orario = [{ giorni = "sab-mar", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"': "orario",
+            'orario = [{ giorni = "lun,sab-mar", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"': "orario",
         }
         for extra, campo in casi.items():
             with self.subTest(extra=extra):
                 with self.assertRaises(SchedaError) as err:
                     carica_locale(self.scheda(extra), "schede/locali/prova.md", self.gtfs)
                 self.assertEqual(err.exception.campo, campo)
+
+    def test_giorni_invertiti_suggeriscono_di_dividere(self):
+        extra = 'orario = [{ giorni = "sab-mar", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"'
+        with self.assertRaises(SchedaError) as err:
+            carica_locale(self.scheda(extra), "schede/locali/prova.md", self.gtfs)
+        self.assertIn("sab-dom,lun-mar", err.exception.messaggio)
 
     def test_telefono_mostrato(self):
         self.assertEqual(telefono_mostrato("+393348244232"), "334 824 4232")

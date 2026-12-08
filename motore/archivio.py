@@ -208,7 +208,7 @@ def _altre_sezioni(eventi: list[Evento], locali, adesso: datetime | None) -> str
 
 def _riga_agenda(r: RigaAgenda) -> str:
     return (f'          <li><a class="riga" href="{e(r.url)}">'
-            f'<span class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time><span class="sotto">{e(r.sotto)}</span></span>'
+            f'<span class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time> <span class="sotto">{e(r.sotto)}</span></span>'
             f'<span class="cosa"><strong>{e(r.titolo)}</strong><span class="dove">{e(r.luogo)}</span></span>'
             f'{_chip(r.linee)}</a></li>')
 
