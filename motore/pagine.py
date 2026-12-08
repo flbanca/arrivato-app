@@ -293,13 +293,9 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
                          "geo": {"@type": "GeoCoordinates", "latitude": l.coordinate[0], "longitude": l.coordinate[1]},
                          "url": url}))
 
-    r = l.riquadri
     domande = "\n".join(
         f"        <details>\n          <summary>{in_linea(d.d, gtfs)}</summary>\n          <p>{in_linea(d.r, gtfs)}</p>\n        </details>"
         for d in l.domande)
-    giorni = ""
-    if l.in_questi_giorni:
-        giorni = f'      <section class="card days">\n        <h2>In questi giorni</h2>\n        {blocchi(l.in_questi_giorni, gtfs)}\n      </section>\n'
     faq = ""
     if l.domande:
         faq = f'      <section class="card faq">\n        <h2>Domande frequenti</h2>\n{domande}\n      </section>\n'
@@ -312,22 +308,23 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
 {testata("guide")}
   <div class="wrap wide guide">
     <main class="guide-main">
-      <header class="cover cat-{e(l.categoria)}">
-        <p class="tag">{icona(ICONA_CATEGORIA[l.categoria])}<a href="/come-arrivare/{e(l.categoria)}/">{e(categoria)}</a><a class="sep" href="/come-arrivare/zona/{e(l.zona)}/"><span>{e(zona)}</span></a></p>
-        {crumbs}
-        <h1>{e(l.h1)}</h1>
-        <p class="answer">{in_linea(l.risposta, gtfs)}</p>
-        <p class="meta">Ultimo controllo: <time datetime="{l.ultimo_controllo.isoformat()}">{data_lunga(l.ultimo_controllo)}</time>, su orari GTT e Muoversi a Torino. Prima di partire guarda gli avvisi GTT: deviazioni e scioperi cambiano i percorsi.</p>
-      </header>
-{html_riquadri(l, gtfs)}
-{eventi_qui}      <div class="story">
-      <div class="col">
-{html_partenze(l, gtfs)}
-{_html_ritorno_vecchia(l, gtfs)}
+      <div class="cover cat-{e(l.categoria)}">
+        <header class="cover-testa">
+          <p class="tag">{icona(ICONA_CATEGORIA[l.categoria])}<a href="/come-arrivare/{e(l.categoria)}/">{e(categoria)}</a><a class="sep" href="/come-arrivare/zona/{e(l.zona)}/"><span>{e(zona)}</span></a></p>
+          {crumbs}
+          <h1>{e(l.h1)}</h1>
+          <p class="sottotitolo">{e(zona)} · {in_linea(l.indirizzo, gtfs)}</p>
+        </header>
+{html_risposte(l, gtfs, NOTA_RISPOSTE)}
       </div>
-      <div class="col">
-{_html_fermate_vecchia(l, gtfs)}
-{giorni}      </div>
+{eventi_qui}      <div class="dettagli">
+        <div class="col-principale">
+{html_ritorno(l, gtfs)}
+{html_fermate(l, gtfs)}
+        </div>
+        <aside class="col-laterale" aria-label="Avvisi e controlli">
+{html_laterale_luogo(l, gtfs)}
+        </aside>
       </div>
 {faq}{con_arrivato(l.linea_invito)}
     </main>

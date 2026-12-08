@@ -48,8 +48,8 @@ class PaginaLuogo(unittest.TestCase):
         self.assertEqual(faq["mainEntity"][0]["acceptedAnswer"]["text"], "Circa 40 minuti con il 72.")
 
     def test_corpo(self):
-        self.assertIn('<p class="answer">Bus <span class="line">72</span> da <strong>Porta Susa Cap</strong> (1197).</p>', self.html)
-        self.assertIn('<time datetime="2026-11-27">27 novembre 2026</time>', self.html)
+        self.assertIn('Controllato il 27 novembre 2026</h2>', self.html)
+        self.assertIn('<p class="fermate-linee">Linee <span class="line">72</span>.', self.html)
         self.assertIn("arrivaTO è un'app non ufficiale", self.html)
         self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", self.html)
         self.assertNotIn("{72}", self.html)
@@ -60,10 +60,9 @@ class PaginaLuogo(unittest.TestCase):
 
     def test_riquadri_e_copertina(self):
         h = pagina_luogo(L, G)
-        self.assertIn('<header class="cover cat-stadi-e-arene">', h)
-        self.assertIn('<section class="facts" aria-label="In breve">', h)
-        self.assertIn('<span class="k">Da Porta Susa</span>', h)
-        self.assertIn("circa 40 minuti", h)
+        self.assertIn('<div class="cover cat-stadi-e-arene">', h)
+        self.assertIn('<header class="cover-testa">', h)
+        self.assertIn('<h3>Da Porta Susa</h3><p class="tempo">circa 40 minuti</p>', h)
 
     def test_etichetta_categoria_e_zona(self):
         h = pagina_luogo(L, G)
@@ -73,7 +72,7 @@ class PaginaLuogo(unittest.TestCase):
     def test_linea_del_tempo_con_icone(self):
         h = pagina_luogo(L, G)
         self.assertIn('<ol class="timeline">', h)
-        self.assertIn('class="ic"', h)
+        self.assertIn('<li><svg class="ic"', h)
 
     def test_prossimi_eventi_qui(self):
         from tests.test_eventi_pagine import CONCERTO, DOPO, PRIMA
@@ -83,8 +82,8 @@ class PaginaLuogo(unittest.TestCase):
         self.assertIn("Prossimi eventi qui</h2>", sezione)
         self.assertIn('href="/eventi/concerto-di-prova-2026.html"', sezione)
         self.assertIn('aria-label="Concerto di prova, martedì 15 dicembre 2026, 21:00–23:30"', sezione)
-        self.assertLess(h.index('class="facts"'), h.index('class="card prossimi-eventi"'))
-        self.assertLess(h.index('class="card prossimi-eventi"'), h.index('class="story"'))
+        self.assertLess(h.index('class="risposte"'), h.index('class="card prossimi-eventi"'))
+        self.assertLess(h.index('class="card prossimi-eventi"'), h.index('class="dettagli"'))
         self.assertNotIn("prossimi-eventi", pagina_luogo(L, G, [CONCERTO], DOPO))
 
     def test_prossimi_eventi_una_card_per_artista(self):
@@ -164,6 +163,7 @@ class PaginaLuogo(unittest.TestCase):
     def test_fermate_come_righe(self):
         h = pagina_luogo(L, G)
         self.assertIn('<li data-codice="2442">', h)
+        self.assertIn('<p class="fermate-linee">', h)
         self.assertNotIn('<table', h)
 
     def test_tourist_attraction(self):
@@ -186,6 +186,26 @@ class PaginaLuogo(unittest.TestCase):
         from dataclasses import replace
         l = replace(L, riquadri=Riquadri(["72", "72/"], "2442", "a", "b"), cta_linea="72/")
         self.assertIn("Quando passa il prossimo 72/?", pagina_luogo(l, G))
+
+    def test_ordine_delle_sezioni(self):
+        h = self.html
+        posizioni = [h.index(x) for x in ('<div class="cover', 'class="risposte"', '<div class="dettagli">',
+                                           '<section class="ritorno">', '<section class="fermate">',
+                                           '<aside class="col-laterale"', 'class="card faq"', 'class="invito')]
+        self.assertEqual(posizioni, sorted(posizioni))
+
+    def test_risposte_nella_fascia(self):
+        fascia = self.html[self.html.index('<div class="cover'):self.html.index('<div class="dettagli">')]
+        self.assertIn('<article class="risposta">', fascia)
+        self.assertIn(NOTA_RISPOSTE, fascia)
+
+    def test_sottotitolo_zona_e_indirizzo(self):
+        from motore.elenchi import ZONE
+        self.assertIn(f'<p class="sottotitolo">{ZONE["nord-ovest"]} · Corso Scirea 50</p>', self.html)
+
+    def test_niente_riquadri_in_breve(self):
+        self.assertNotIn('class="facts"', self.html)
+        self.assertNotIn('class="answer"', self.html)
 
     def test_titoli_in_ordine(self):
         livelli = [int(x) for x in re.findall(r"<h([1-6])", pagina_luogo(L, G))]

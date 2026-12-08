@@ -21,12 +21,10 @@
    lì la fascia resta sotto l'avviso. */
 .guide-main > .cover:first-child { margin-top:-24px; }
 .cover h1 { color:#fff; font-size:clamp(30px,4.4vw,52px); line-height:1.05; margin:8px 0 12px; max-width:22ch; overflow-wrap:break-word; }
-.cover .answer { border:none; padding:0; margin:0 0 14px; color:rgba(255,255,255,.95); font-size:clamp(17px,1.6vw,20px); font-weight:600; max-width:60ch; }
-.cover .answer strong { color:#fff; }
-/* Il chip bianco con testo blu: il chip bianco trasparente sul blu non arriva a 4.5:1. */
-.cover .answer .line { background:#fff; color:var(--accent-deep); }
 .cover .meta, .cover .crumbs, .cover .crumbs a, .cover .tag a { color:rgba(255,255,255,.95); }
 .cover .meta { margin:0; max-width:75ch; }
+.cover .cover-testa { max-width:none; }
+.cover .cover-testa > :last-child { margin-bottom:clamp(20px,3vw,32px); }
 .cover .tag { display:inline-flex; flex-wrap:wrap; gap:0 8px; align-items:center; margin:0; font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
 .cover .tag .ic { width:22px; height:22px; }
 .cover .tag a, .cover .crumbs a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
@@ -45,7 +43,7 @@ nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 .fact .code { font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink-mute); margin-left:4px; }
 
 /* Il racconto: partenze, ritorno, fermate. */
-.story h2, .faq h2, .days h2 { margin:0 0 12px; }
+.story h2, .faq h2 { margin:0 0 12px; }
 .story .col > section { margin:0 0 20px; }
 .story .card { margin:0 0 20px; }
 .route { background:var(--glass); border:1px solid var(--glass-line); border-radius:20px; box-shadow:var(--shadow); padding:18px 20px; margin:0 0 12px; }
