@@ -537,3 +537,45 @@ p.segnala { margin:16px 0 0; font-size:15px; color:var(--ink-soft); max-width:no
   li.locale .fonti { flex-basis:100%; font-size:13px; }
   li.locale .line { background:rgba(26,108,255,.12); font-size:13px; }
 }
+
+/* Passo 6: Eventi a Torino (prototipo approvato proto6). Un'agenda a righe per mese: le date a sinistra,
+   l'evento al centro, le linee a destra; sotto i 640 px tutto in colonna. ul.agenda dell'indice resta com'è.
+   I salti ai mesi stanno sulla fascia blu: bordo e fondo bianchi semitrasparenti. */
+.cover .mesi-salto { margin:0; display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; }
+.cover .mesi-salto a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:999px;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); color:#fff; font-weight:800; text-decoration:none; }
+.cover .mesi-salto a:hover { background:rgba(255,255,255,.24); }
+.cover .mesi-salto a:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+section.mese-eventi { margin:clamp(28px,5vw,52px) 0 0; scroll-margin-top:16px; }
+ul.agenda-mese { list-style:none; margin:0; padding:0; border-top:1px solid var(--rule); }
+ul.agenda-mese > li { display:flex; align-items:center; gap:24px; padding:16px 0; border-bottom:1px solid var(--rule); }
+ul.agenda-mese .quando { flex:0 0 170px; margin:0; white-space:nowrap; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:20px;
+  line-height:1.15; letter-spacing:-.02em; color:var(--accent-deep); }
+ul.agenda-mese .quando .sotto { display:block; font-family:"Manrope",system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:0;
+  color:var(--ink-mute); margin-top:2px; }
+ul.agenda-mese .cosa { flex:1 1 auto; min-width:0; }
+ul.agenda-mese .cosa > p { margin:0; max-width:none; }
+ul.agenda-mese h3 { margin:0; font-size:20px; line-height:1.25; overflow-wrap:break-word; }
+ul.agenda-mese h3 a { color:inherit; text-decoration:none; }
+ul.agenda-mese h3 a:hover { text-decoration:underline; }
+ul.agenda-mese .dove { font-size:15px; color:var(--ink-soft); }
+ul.agenda-mese .orari { font-size:14px; color:var(--ink-mute); margin-top:2px; }
+ul.agenda-mese .cosa > .stato { display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px; background:#fff4e5;
+  border:1.5px solid #b45309; color:#7a3d00; font-size:13px; font-weight:700; }
+ul.agenda-mese .cosa > .date { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:14px; font-weight:700; color:var(--ink-mute); align-items:center; }
+/* La pillola si vede alta 32 px; ::after allarga la zona da toccare a 44 px. */
+ul.agenda-mese .date a { position:relative; display:inline-flex; align-items:center; min-height:32px; padding:0 10px; border-radius:999px;
+  border:1px solid rgba(15,79,208,.35); color:var(--accent-deep); text-decoration:none; font-weight:800; }
+ul.agenda-mese .date a::after { content:""; position:absolute; inset:-6px 0; }
+ul.agenda-mese .date a:hover { background:rgba(26,108,255,.08); }
+ul.agenda-mese .linee { flex:0 0 auto; margin:0; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:220px; }
+ul.agenda-mese .line { padding:2px .45em; font-size:15px; font-weight:800; }
+@media (max-width: 639px) {
+  ul.agenda-mese > li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding:14px 0; }
+  ul.agenda-mese .quando { font-size:15px; flex:none; white-space:normal; }
+  ul.agenda-mese .quando .sotto { display:inline; margin-left:6px; font-size:13px; }
+  ul.agenda-mese h3 { font-size:18px; }
+  ul.agenda-mese .dove { font-size:14px; }
+  ul.agenda-mese .linee { justify-content:flex-start; max-width:none; margin-top:4px; }
+  ul.agenda-mese .line { font-size:13px; }
+}

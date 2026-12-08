@@ -22,7 +22,7 @@ def linee_evento(ev: Evento) -> list[str]:
 
 @dataclass(frozen=True)
 class RigaAgenda:
-    """Una riga di «Questa settimana»: più serate dello stesso evento nello stesso posto diventano una riga sola."""
+    """Una riga dell'agenda: più serate dello stesso evento nello stesso posto diventano una riga sola."""
     quando: str            # «9, 10, 12 dic», «12 dic», «Fino al 6 gen», «5 dic – 6 gen»
     sotto: str             # «3 date», «Sabato», «In corso», «Da sabato»
     titolo: str            # il nome breve: «Cesare Cremonini»
@@ -30,6 +30,10 @@ class RigaAgenda:
     url: str               # la prima data non ancora passata
     linee: tuple[str, ...]
     data_iso: str          # per <time datetime>: il giorno della prima data, o della fine con «Fino al …»
+    date: tuple[tuple[str, str], ...] = ()   # («mer 9», "/eventi/….html") per ogni serata, solo se sono più di una
+    orari: str | None = None
+    da_confermare: bool = False
+    categoria: str = ""    # la chiave di CATEGORIE_EVENTO del primo evento
 
 
 def _giorno_mese(d) -> str:
@@ -55,17 +59,26 @@ def _quando_riga(lista: list[Evento], adesso: datetime) -> tuple[str, str]:
     return _giorno_mese(i), "In corso" if in_corso else GIORNI[i.weekday()].capitalize()
 
 
-def righe_settimana(eventi: list[Evento], adesso: datetime) -> list[RigaAgenda]:
+def righe_agenda(eventi: list[Evento], adesso: datetime) -> list[RigaAgenda]:
+    """Una riga per evento e posto, nell'ordine dato (già per inizio): le serate dello stesso evento stanno insieme."""
     gruppi: dict[tuple[str, str], list[Evento]] = {}
-    for ev in questa_settimana(eventi, adesso):  # già in ordine di inizio, solo eventi non finiti
+    for ev in eventi:
         gruppi.setdefault((nome_breve(ev), ev.luogo.slug), []).append(ev)
     righe = []
     for (breve, _), lista in gruppi.items():
         primo = lista[0]
         quando, sotto = _quando_riga(lista, adesso)
         giorno = primo.fine if quando.startswith("Fino al") else primo.inizio  # la data che il testo mostra
+        date = ()
+        if len(lista) > 1:
+            date = tuple((f"{GIORNI[g.weekday()][:3]} {g.day}", url_evento(x))
+                         for x in lista for g in (x.inizio.astimezone(ROME),))
         righe.append(RigaAgenda(quando, sotto, breve, primo.luogo.nome, url_evento(primo),
-                                tuple(linee_evento(primo)), giorno.astimezone(ROME).date().isoformat()))
+                                tuple(linee_evento(primo)), giorno.astimezone(ROME).date().isoformat(),
+                                date=date, orari=primo.orari,
+                                da_confermare=any(x.stato != "confermato" for x in lista), categoria=primo.categoria))
     return righe
 
 
+def righe_settimana(eventi: list[Evento], adesso: datetime) -> list[RigaAgenda]:
+    return righe_agenda(questa_settimana(eventi, adesso), adesso)

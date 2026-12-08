@@ -1,7 +1,7 @@
 # Le pagine degli eventi: la pagina di ogni evento (eventi/<slug>.html), il calendario (eventi/index.html)
 # e le card degli eventi usate anche dall'archivio «Come arrivare».
 from datetime import datetime
-from .agenda import linee_evento, url_evento
+from .agenda import RigaAgenda, linee_evento, righe_agenda, url_evento
 from .calendario import conclusi, per_mese, prossimi, quando, stato_temporale
 from .elenchi import CATEGORIE_EVENTO
 from .evento import Evento
@@ -216,20 +216,48 @@ def _lista(eventi: list[Evento], adesso: datetime, classe: str = "cards", rientr
     return f'{rientro}<ul class="{classe}">\n{voci}\n{rientro}</ul>'
 
 
+def _riga_mese(r: RigaAgenda) -> str:
+    """Una riga dell'agenda del mese: le date a sinistra, l'evento al centro, le linee a destra."""
+    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in r.linee)
+    categoria = f"{e(CATEGORIE_EVENTO[r.categoria])} · " if r.categoria else ""
+    extra = ""
+    if r.orari:
+        extra += f'\n            <p class="orari">{e(r.orari)}</p>'
+    if r.da_confermare:
+        extra += '\n            <p class="stato">Date da confermare</p>'
+    if r.date:
+        link = " ".join(f'<a href="{e(href)}">{e(g)}</a>' for g, href in r.date)
+        extra += f'\n            <p class="date">Ogni data ha la sua pagina: {link}</p>'
+    return (f'          <li>\n'
+            f'            <p class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time><span class="sotto">{e(r.sotto)}</span></p>\n'
+            f'            <div class="cosa">\n'
+            f'            <h3><a href="{e(r.url)}">{e(r.titolo)}</a></h3>\n'
+            f'            <p class="dove">{categoria}{e(r.luogo)}</p>{extra}\n'
+            f'            </div>\n'
+            f'            <p class="linee"><span class="sr">Linee: </span>{chip}</p>\n'
+            f'          </li>')
+
+
 def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str:
     ld = briciole_jsonld([("Eventi", "/eventi/")])
     testa = head(CALENDARIO_TITOLO, CALENDARIO_DESCRIZIONE, "eventi/", f"{BASE}come-arrivare/og-index.jpg",
                  CALENDARIO_OG_ALT, [jsonld(ld)], og_type="website")
-    mesi = []
+    mesi, salti = [], []
     for nome, lista in per_mese(prossimi(eventi, adesso)):
         primo = lista[0].inizio
         ident = f"mese-{primo.year}-{primo.month:02d}"
-        mesi.append(f'      <section class="mese" aria-labelledby="{ident}">\n'
-                    f'        <h2 id="{ident}">{e(nome[:1].upper() + nome[1:])}</h2>\n'
-                    f'{_lista(lista, adesso)}\n      </section>')
+        titolo = e(nome[:1].upper() + nome[1:])
+        righe = righe_agenda(lista, adesso)
+        quanti = "1 evento" if len(righe) == 1 else f"{len(righe)} eventi"
+        voci = "\n".join(_riga_mese(r) for r in righe)
+        salti.append(f'<a href="#{ident}">{titolo}</a>')
+        mesi.append(f'      <section class="mese-eventi" aria-labelledby="{ident}">\n'
+                    f'        <div class="mese-testa"><h2 id="{ident}">{titolo}</h2><p class="quanti">{quanti}</p></div>\n'
+                    f'        <ul class="agenda-mese">\n{voci}\n        </ul>\n      </section>')
     if not mesi:
         mesi.append('      <p class="vuoto">Per ora non ci sono eventi in calendario. '
                     'Le guide dei luoghi sono sempre qui: <a href="/come-arrivare/">Come arrivare</a>.</p>')
+    salto = (f'\n        <nav class="mesi-salto" aria-label="Mesi">{"".join(salti)}</nav>' if len(salti) > 1 else "")
     passati = conclusi(eventi, adesso)
     fondo = ""
     if passati:
@@ -239,9 +267,9 @@ def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str
 {testata("guide")}
   <div class="wrap wide guide archivio eventi">
     <main class="guide-main">
-      <div class="hero-archivio">
+      <div class="cover cover-indice">
         <h1>{e(CALENDARIO_H1)}</h1>
-        <p class="lede">{e(CALENDARIO_LEDE)}</p>
+        <p class="sottotitolo">{e(CALENDARIO_LEDE)}</p>{salto}
       </div>
 {chr(10).join(mesi)}
 {fondo}{con_arrivato(None, "eventi")}
