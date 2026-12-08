@@ -23,7 +23,9 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* overflow-x: clip: la fascia blu e l'invito escono dalla colonna fino ai bordi (margin-inline: calc(50% - 50vw)),
+   e 100vw comprende la barra di scorrimento; clip taglia quei pochi pixel senza creare un contenitore che scorre. */
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 
 body {
   margin: 0;

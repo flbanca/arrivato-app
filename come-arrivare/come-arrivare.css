@@ -11,11 +11,15 @@
   font-weight:700; font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap;
 }
 
-/* Copertina blu. Il colore di partenza è più scuro di --accent e il riflesso è leggero:
-   così anche il testo piccolo resta sopra 4.5:1 nel punto più chiaro (vedi rapporto Task 5). */
-.cover { position:relative; overflow:hidden; border-radius:28px; padding:28px; color:#fff;
-  background:radial-gradient(420px 260px at 100% 0%, rgba(255,255,255,.1), transparent 60%), linear-gradient(150deg,#1458d6 0%,#0b3a9e 75%);
-  box-shadow:0 18px 40px rgba(16,64,160,.25); }
+/* Fascia blu da bordo a bordo con il motivo di icone (icone/motivo.svg, generato dalla build).
+   Esce dalla colonna con margin-inline: calc(50% - 50vw); il padding laterale riallinea il testo alla colonna
+   da 1120 px. Testo bianco su #0f4fd0: 6,89:1; sopra un'icona del motivo il fondo schiarisce, 5,27:1 nel punto peggiore. */
+.cover { position:relative; color:#fff; margin:0 calc(50% - 50vw) 24px; border-radius:0;
+  padding:clamp(24px,5vw,56px) max(16px, calc(50vw - 560px)) clamp(28px,6vw,64px);
+  background:#0f4fd0 url("/icone/motivo.svg") 0 0 / 620px 390px repeat; box-shadow:none; }
+/* Quando è il primo blocco, la fascia tocca la testata. Nella pagina di un evento concluso sopra c'è l'avviso:
+   lì la fascia resta sotto l'avviso. */
+.guide-main > .cover:first-child { margin-top:-24px; }
 .cover h1 { color:#fff; font-size:clamp(30px,4.4vw,52px); line-height:1.05; margin:8px 0 12px; max-width:22ch; overflow-wrap:break-word; }
 .cover .answer { border:none; padding:0; margin:0 0 14px; color:rgba(255,255,255,.95); font-size:clamp(17px,1.6vw,20px); font-weight:600; max-width:60ch; }
 .cover .answer strong { color:#fff; }
@@ -125,7 +129,7 @@ li.card-luogo:focus-within, li.card-evento:focus-within { outline:3px solid var(
 .per-zona { margin:0 0 20px; }
 .per-zona h2, .criterio h2 { margin:0 0 12px; }
 /* Riquadri brevi: il testo usa tutta la larghezza; il limite di 75ch resta per i testi lunghi delle guide. */
-.wrap.wide .guide-main .card.criterio > *, .wrap.wide .guide-main .card.con-arrivato > * { max-width:none; }
+.wrap.wide .guide-main .card.criterio > * { max-width:none; }
 .criterio p:last-child { margin-bottom:0; }
 ul.zone-links { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
 ul.zone-links a { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px; border-radius:14px;
@@ -151,7 +155,6 @@ ul.zone-links a:focus-visible { border-radius:14px; }
 @media (max-width: 900px) { .facts { grid-template-columns:repeat(2,1fr); } }
 @media (max-width: 720px) { .wrap.wide .card { padding:22px 18px; } }
 @media (max-width: 480px) {
-  .cover { padding:22px 18px; border-radius:22px; }
   .facts { grid-template-columns:1fr; }
   .route { padding:16px; }
 }
@@ -320,3 +323,14 @@ a.foglio:focus-visible { border-radius:12px; }
   .faq details[open] > summary ~ *, details.conclusi[open] > summary ~ * { animation:none; }
 }
 .wrap.wide .guide-main .card > details { max-width:none; }
+
+/* Invito finale: fascia chiara da bordo a bordo, titolo a sinistra e pulsanti a destra (sotto su telefono). */
+.invito { margin:40px calc(50% - 50vw) 0; padding:clamp(28px,5vw,56px) max(16px, calc(50vw - 560px));
+  background:#eef3fb; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px 32px; }
+.invito-testo { flex:1 1 380px; min-width:0; }
+.invito h2 { font-size:clamp(24px,3vw,36px); line-height:1.08; letter-spacing:-.02em; margin:0 0 8px; }
+.invito p { margin:0; color:var(--ink-soft); max-width:none; }
+.invito .cta { display:flex; flex-wrap:wrap; gap:10px; margin:0; }
+.invito .button { min-height:48px; display:inline-flex; align-items:center; }
+/* Il piede segue l'invito senza spazio bianco in mezzo. */
+.guide-main:has(> .invito:last-child) + footer.sitefoot { margin-top:0; }
