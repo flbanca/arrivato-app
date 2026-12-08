@@ -89,104 +89,132 @@
 <body>
   <header class="sitebar">
     <div class="sitebar-in">
-      <a class="logo" href="./"><img src="icon.png" width="34" height="34" alt=""><span>arrivaTO</span></a>
+      <a class="logo" href="/"><img src="/icon.png" width="34" height="34" alt=""><span>arrivaTO</span></a>
       <nav aria-label="Sezioni">
-        <a class="keep" href="come-arrivare/">Come arrivare</a>
-        <a href="supporto.html" aria-current="page">Assistenza</a>
-        <a href="privacy.html">Privacy</a>
-        <a class="cta-sm" href="./#scarica">Provala gratis</a>
+        <a class="keep" href="/come-arrivare/">Come arrivare</a>
+        <a href="/supporto.html" aria-current="page">Assistenza</a>
+        <a class="cta-sm" href="/#scarica">Scarica l'app</a>
       </nav>
     </div>
   </header>
-  <div class="wrap wide">
+  <div class="wrap wide servizio">
 
-    <p class="lang-switch"><a href="#en">English version ↓</a></p>
+    <div class="fascia">
+      <div class="fascia-testa">
+        <h1>Assistenza</h1>
+        <a class="lingua" href="#en" lang="en">English version</a>
+      </div>
+      <p class="intro">Hai un problema o un suggerimento? Scrivi a <a href="mailto:hello@flbanca.it?subject=arrivaTO">hello@flbanca.it</a>: rispondiamo appena possibile.</p>
+      <div class="contatto">
+        <div class="contatto-indirizzo">
+          <p class="contatto-etichetta">Scrivi a</p>
+          <p class="contatto-email"><a href="mailto:hello@flbanca.it?subject=arrivaTO">hello@flbanca.it</a></p>
+        </div>
+        <div class="contatto-dettagli">
+          <p class="contatto-etichetta">Se segnali un problema, aiutaci con</p>
+          <ul class="chips">
+            <li>la fermata</li>
+            <li>la linea</li>
+            <li>l'ora</li>
+            <li>iPhone o Android</li>
+          </ul>
+        </div>
+        <a class="contatto-pulsante" href="mailto:hello@flbanca.it?subject=arrivaTO">Scrivi un'email</a>
+      </div>
+    </div>
 
-    <section class="card">
-      <h1>Assistenza</h1>
-      <p class="lede">Hai un problema o un suggerimento? Scrivi a <a href="mailto:hello@flbanca.it?subject=arrivaTO">hello@flbanca.it</a>: rispondiamo appena possibile.</p>
-      <p>Se segnali un problema, indica se puoi la fermata, la linea, l'ora e il modello di telefono (iPhone o Android).</p>
-    </section>
+    <div class="pagina colonne">
+      <section class="larga domande" aria-labelledby="domande">
+        <h2 id="domande">Domande frequenti</h2>
 
-    <section class="card">
-      <h2 style="margin-top:0">Domande frequenti</h2>
+        <details>
+          <summary>L'orario mostrato non corrisponde a quello reale.</summary>
+          <p>I passaggi vengono dal servizio pubblico Muoversi a Torino. Quando c'è l'etichetta «live» il dato arriva dal tempo reale del mezzo; con «programmato» è l'orario previsto. Se il servizio non risponde, l'app mostra gli ultimi dati scaricati segnandoli come non aggiornati. Possono esserci imprecisioni che non dipendono dall'app.</p>
+        </details>
 
-      <details>
-        <summary>L'orario mostrato non corrisponde a quello reale.</summary>
-        <p>I passaggi vengono dal servizio pubblico Muoversi a Torino. Quando c'è l'etichetta «live» il dato arriva dal tempo reale del mezzo; con «programmato» è l'orario previsto. Se il servizio non risponde, l'app mostra gli ultimi dati scaricati segnandoli come non aggiornati. Possono esserci imprecisioni che non dipendono dall'app.</p>
-      </details>
+        <details>
+          <summary>Non trovo la mia fermata.</summary>
+          <p>Prova a cercarla con il codice palina, che trovi sul cartello della fermata.</p>
+        </details>
 
-      <details>
-        <summary>Non trovo la mia fermata.</summary>
-        <p>Prova a cercarla con il codice palina, che trovi sul cartello della fermata.</p>
-      </details>
+        <details>
+          <summary>L'avviso «5 minuti prima» non è arrivato.</summary>
+          <p>Controlla che le notifiche per arrivaTO siano attive in Impostazioni › Notifiche. Con l'app chiusa, iOS decide in autonomia quando permettere l'aggiornamento in background, quindi l'avviso non è garantito: per i viaggi importanti tieni d'occhio anche l'app. Su Android controlla anche Impostazioni › App › arrivaTO: notifiche attive e, per un avviso puntuale, «Sveglie e promemoria» consentito. Con l'app chiusa Android aggiorna gli orari circa ogni 15 minuti.</p>
+        </details>
 
-      <details>
-        <summary>L'avviso «5 minuti prima» non è arrivato.</summary>
-        <p>Controlla che le notifiche per arrivaTO siano attive in Impostazioni › Notifiche. Con l'app chiusa, iOS decide in autonomia quando permettere l'aggiornamento in background, quindi l'avviso non è garantito: per i viaggi importanti tieni d'occhio anche l'app. Su Android controlla anche Impostazioni › App › arrivaTO: notifiche attive e, per un avviso puntuale, «Sveglie e promemoria» consentito. Con l'app chiusa Android aggiorna gli orari circa ogni 15 minuti.</p>
-      </details>
+        <details>
+          <summary>Come elimino una fermata dai preferiti?</summary>
+          <p>In Home scorri la fermata verso sinistra e tocca «Rimuovi», oppure tocca «Modifica». Per riordinarle tieni premuta una fermata e trascinala.</p>
+        </details>
 
-      <details>
-        <summary>Come elimino una fermata dai preferiti?</summary>
-        <p>In Home scorri la fermata verso sinistra e tocca «Rimuovi», oppure tocca «Modifica». Per riordinarle tieni premuta una fermata e trascinala.</p>
-      </details>
+        <details>
+          <summary>Percorso non trova il mio indirizzo.</summary>
+          <p>Percorso cerca solo nell'area servita da GTT, per non proporti luoghi omonimi in altre città. Prova a scrivere anche il comune («via Roma, Moncalieri») oppure cerca la fermata più vicina. Gli indirizzi e i luoghi vengono cercati con Apple Maps.</p>
+        </details>
 
-      <details>
-        <summary>Percorso non trova il mio indirizzo.</summary>
-        <p>Percorso cerca solo nell'area servita da GTT, per non proporti luoghi omonimi in altre città. Prova a scrivere anche il comune («via Roma, Moncalieri») oppure cerca la fermata più vicina. Gli indirizzi e i luoghi vengono cercati con Apple Maps.</p>
-      </details>
-      <details>
-        <summary>Con «Segui il viaggio» l'avviso per scendere arriva troppo presto o troppo tardi.</summary>
-        <p>Con l'app aperta la guida usa la tua posizione. Quando blocchi il telefono, l'app non usa la posizione: il conto alla rovescia e l'avviso «scendi» sono calcolati sugli orari previsti al momento del blocco, quindi se il mezzo accumula ritardo o anticipo possono essere sfasati. Riaprendo l'app tutto si riallinea.</p>
-      </details>
-      <details>
-        <summary>Posso comprare i biglietti?</summary>
-        <p>No, arrivaTO non vende biglietti. Usa i canali ufficiali GTT.</p>
-      </details>
+        <details>
+          <summary>Con «Segui il viaggio» l'avviso per scendere arriva troppo presto o troppo tardi.</summary>
+          <p>Con l'app aperta la guida usa la tua posizione. Quando blocchi il telefono, l'app non usa la posizione: il conto alla rovescia e l'avviso «scendi» sono calcolati sugli orari previsti al momento del blocco, quindi se il mezzo accumula ritardo o anticipo possono essere sfasati. Riaprendo l'app tutto si riallinea.</p>
+        </details>
 
-      <details>
-        <summary>arrivaTO è l'app ufficiale di GTT?</summary>
-        <p>No. È un progetto indipendente, non affiliato né approvato da GTT S.p.A. o 5T S.r.l. Per reclami sul servizio di trasporto rivolgiti a <a href="https://www.gtt.to.it" rel="noopener">GTT</a>.</p>
-      </details>
-    </section>
+        <details>
+          <summary>Posso comprare i biglietti?</summary>
+          <p>No, arrivaTO non vende biglietti. Usa i canali ufficiali GTT.</p>
+        </details>
 
-    <section class="card">
-      <h2 style="margin-top:0">Fonti dei dati</h2>
-      <ul>
-        <li>Fermate, linee e orari: open data GTFS di <a href="https://www.gtt.to.it" rel="noopener">GTT S.p.A. – Gruppo Torinese Trasporti</a> (<a href="https://www.gtt.to.it/gtt_gtfs_license.html" rel="noopener">licenza</a>).</li>
-        <li>Passaggi in tempo reale e calcolo dei percorsi: <a href="https://www.muoversiatorino.it" rel="noopener">Muoversi a Torino</a> (5T S.r.l.).</li>
-        <li>Ricerca di indirizzi e luoghi, mappe: Apple Maps (su iPhone).</li>
-      </ul>
-      <p class="note">I dati sono forniti così come sono, senza garanzia di completezza o puntualità.</p>
-    </section>
+        <details>
+          <summary>arrivaTO è l'app ufficiale di GTT?</summary>
+          <p>No. È un progetto indipendente, non affiliato né approvato da GTT S.p.A. o 5T S.r.l. Per reclami sul servizio di trasporto rivolgiti a <a href="https://www.gtt.to.it" rel="noopener">GTT</a>.</p>
+        </details>
+      </section>
 
-    <hr id="en">
+      <aside class="stretta">
+        <div class="riquadro fonti">
+          <h2>Fonti dei dati</h2>
+          <dl>
+            <div><dt>Fermate, linee e orari</dt><dd>open data GTFS di <a href="https://www.gtt.to.it" rel="noopener">GTT S.p.A. – Gruppo Torinese Trasporti</a> (<a href="https://www.gtt.to.it/gtt_gtfs_license.html" rel="noopener">licenza</a>).</dd></div>
+            <div><dt>Passaggi in tempo reale e calcolo dei percorsi</dt><dd><a href="https://www.muoversiatorino.it" rel="noopener">Muoversi a Torino</a> (5T S.r.l.).</dd></div>
+            <div><dt>Ricerca di indirizzi e luoghi, mappe</dt><dd>Apple Maps (su iPhone).</dd></div>
+          </dl>
+          <p class="note">I dati sono forniti così come sono, senza garanzia di completezza o puntualità.</p>
+        </div>
+        <div class="riquadro-bordo reclamo">
+          <h2>Un reclamo sul servizio?</h2>
+          <p>Per reclami sul servizio di trasporto rivolgiti a <a href="https://www.gtt.to.it" rel="noopener">GTT</a>.</p>
+        </div>
+      </aside>
+    </div>
 
-    <section class="card" lang="en">
-      <h1>Support</h1>
-      <p class="lede">Having a problem or a suggestion? Email <a href="mailto:hello@flbanca.it?subject=arrivaTO">hello@flbanca.it</a> and we'll get back to you as soon as we can.</p>
-
-      <h2>FAQ</h2>
-      <details>
-        <summary>The arrival time is wrong.</summary>
-        <p>Arrivals come from the public Muoversi a Torino service. “live” means real-time vehicle data; “programmato” means the scheduled time. If the service is unavailable, the app shows the last downloaded data marked as out of date.</p>
-      </details>
-      <details>
-        <summary>The “5 minutes before” alert didn't arrive.</summary>
-        <p>Check that notifications are enabled for arrivaTO. When the app is closed, iOS decides when background refresh may run, so alerts are not guaranteed. On Android, also check Settings › Apps › arrivaTO: notifications on and, for on-time alerts, “Alarms &amp; reminders” allowed. With the app closed, Android refreshes arrivals about every 15 minutes.</p>
-      </details>
-      <details>
-        <summary>Percorso can't find my address.</summary>
-        <p>Percorso only searches the area GTT serves, so it doesn't suggest places with the same name in other cities. Try adding the town (“via Roma, Moncalieri”) or search for the nearest stop. Addresses and places are looked up with Apple Maps.</p>
-      </details>
-      <details>
-        <summary>With “Segui il viaggio” the get-off alert comes too early or too late.</summary>
-        <p>While the app is open, the guide uses your location. When you lock the phone the app does not use your location: the countdown and the get-off alert are based on the times expected when you locked it, so they can drift if the vehicle runs late or early. Opening the app again brings everything back in line.</p>
-      </details>
-      <details>
-        <summary>Is this the official GTT app?</summary>
-        <p>No. arrivaTO is an independent project, not affiliated with or endorsed by GTT S.p.A. or 5T S.r.l. It does not sell tickets.</p>
-      </details>
+    <section id="en" class="parte-en" lang="en">
+      <div class="pagina colonne">
+        <div class="stretta">
+          <h2 class="parte-en-titolo">Support</h2>
+          <p class="lede">Having a problem or a suggestion? Email <a href="mailto:hello@flbanca.it?subject=arrivaTO">hello@flbanca.it</a> and we'll get back to you as soon as we can.</p>
+        </div>
+        <div class="larga domande">
+          <h3 class="parte-en-sotto">FAQ</h3>
+          <details>
+            <summary>The arrival time is wrong.</summary>
+            <p>Arrivals come from the public Muoversi a Torino service. “live” means real-time vehicle data; “programmato” means the scheduled time. If the service is unavailable, the app shows the last downloaded data marked as out of date.</p>
+          </details>
+          <details>
+            <summary>The “5 minutes before” alert didn't arrive.</summary>
+            <p>Check that notifications are enabled for arrivaTO. When the app is closed, iOS decides when background refresh may run, so alerts are not guaranteed. On Android, also check Settings › Apps › arrivaTO: notifications on and, for on-time alerts, “Alarms &amp; reminders” allowed. With the app closed, Android refreshes arrivals about every 15 minutes.</p>
+          </details>
+          <details>
+            <summary>Percorso can't find my address.</summary>
+            <p>Percorso only searches the area GTT serves, so it doesn't suggest places with the same name in other cities. Try adding the town (“via Roma, Moncalieri”) or search for the nearest stop. Addresses and places are looked up with Apple Maps.</p>
+          </details>
+          <details>
+            <summary>With “Segui il viaggio” the get-off alert comes too early or too late.</summary>
+            <p>While the app is open, the guide uses your location. When you lock the phone the app does not use your location: the countdown and the get-off alert are based on the times expected when you locked it, so they can drift if the vehicle runs late or early. Opening the app again brings everything back in line.</p>
+          </details>
+          <details>
+            <summary>Is this the official GTT app?</summary>
+            <p>No. arrivaTO is an independent project, not affiliated with or endorsed by GTT S.p.A. or 5T S.r.l. It does not sell tickets.</p>
+          </details>
+        </div>
+      </div>
     </section>
 
     <footer class="sitefoot">

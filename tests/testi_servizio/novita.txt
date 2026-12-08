@@ -1,0 +1,47 @@
+Novità
+Che cosa è cambiato in arrivaTO per iPhone e iPad, versione per versione: le funzioni nuove e le correzioni.
+Hai trovato un problema o ti manca qualcosa? Scrivi a hello@flbanca.it: molte di queste novità sono nate da un messaggio.
+1.6: widget, iPad e iPhone Duo, Consigli dalla città
+In arrivo a dicembre 2026: la versione è in verifica presso Apple.
+Widget. I prossimi passaggi alla tua fermata preferita nella schermata Home («Fermata preferita») e nella schermata di blocco («Prossimo passaggio»), con l'orario, i minuti che scorrono e l'ora dell'ultimo aggiornamento. «Casa e Lavoro» mostra il prossimo mezzo tra i due posti salvati: verso il lavoro la mattina, verso casa dopo l'ora che scegli. Nel Centro di Controllo e sul tasto Azione (iOS 18 o successivo) trovi «Portami a casa» e «Portami al lavoro». I widget non usano la tua posizione.
+arrivaTO su iPad e su iPhone Duo aperto. Con lo schermo largo ogni scheda mostra due colonne: a sinistra l'elenco, a destra la fermata scelta, la mappa delle fermate vicine o il tragitto. Su iPad, in Segui il viaggio, la guida sta di lato e la mappa è grande. L'app ruota anche in orizzontale.
+Consigli dalla città. Quando in città c'è un evento servito dalle tue fermate o dalle tue linee, in Home, nella fermata e in Vicino compare una scheda con il consiglio su come arrivarci e il collegamento alla guida. Un consiglio alla volta; con la X lo nascondi per sette giorni. I consigli sono gratuiti, non sono pubblicità e arrivano da un elenco pubblico di questo sito: l'app lo scarica uguale per tutti, senza inviare la tua posizione né i tuoi preferiti.
+Correzioni
+Cerca su iPad: dopo aver scritto il codice della palina, «Apri» apre la fermata al primo tocco. Ora il codice si scrive con la tastiera completa, e anche il tasto «vai» apre la fermata.
+1.5: Percorso con orario, Casa e Lavoro, Home più ordinata
+Sull'App Store dal 28 novembre 2026.
+Home più ordinata. I preferiti sono subito in alto, sotto «Dove vai?» trovi Casa e Lavoro a un tocco e gli avvisi GTT stanno in una riga che si apre quando la tocchi.
+Percorso con orario. Scegli «Parti alle» o «Arriva entro» per oggi o domani, oltre a «Parti adesso». «Segui il viaggio» compare 30 minuti prima della partenza.
+Casa, Lavoro e ultime destinazioni. In Percorso, sotto i campi, trovi Casa, Lavoro e le ultime cinque destinazioni. Tutto resta sul tuo iPhone.
+Percorsi con meno cammino. Percorso propone più spesso un secondo mezzo al posto di un lungo tratto a piedi, mette per primo il tragitto migliore e non riempie la lista con lo stesso tragitto a orari diversi.
+Suggerimenti di Percorso. Scrivendo la partenza o la destinazione compaiono prima i luoghi e gli indirizzi, poi le fermate.
+Avvisi GTT per il giorno del viaggio. In Percorso gli avvisi valgono per il giorno che hai scelto, non solo per oggi, e compaiono su ogni percorso e sul tratto interessato.
+Fermata preferita su tutte le linee. Aprendo una fermata dove segui una linea vedi i passaggi di tutte le linee; quella che segui ha una stellina.
+Segui il viaggio a telefono bloccato. Le fermate che mancano e l'avviso «scendi» seguono la tua posizione anche con il telefono bloccato, fino all'arrivo. La posizione non lascia il telefono.
+Correzioni
+In modalità scura i testi grigi e azzurri e il riquadro di Segui il viaggio sopra la mappa si leggono meglio.
+Segui il viaggio chiede il permesso delle notifiche la prima volta, così l'avviso «scendi» arriva anche a chi non aveva mai attivato un avviso di arrivo.
+Con il testo molto grande, in Segui il viaggio il pulsante «Avvisa chi ti aspetta» non finisce più sopra le indicazioni.
+1.4: Avvisa chi ti aspetta
+Sull'App Store dal 23 novembre 2026.
+Avvisa chi ti aspetta. Mentre segui un viaggio mandi a chi vuoi la linea, la fermata dove scendi e l'orario di arrivo; a destinazione, «Tutto bene, sono a destinazione.» con un tocco. Se te ne dimentichi, l'app te lo ricorda. Nessuna posizione condivisa.
+Novità e suggerimenti. Dopo l'aggiornamento una schermata con le novità (si riapre da Info) e piccoli suggerimenti la prima volta che servono.
+Testi per chiunque. «Sei a destinazione» invece di «Sei arrivato», «Sono a bordo» invece di «Sono salito».
+Correzioni
+Avvisi GTT: una linea risulta «deviata» dal primo giorno indicato nell'avviso, non più solo dall'ultimo.
+Nei nomi delle fermate i numeri romani restano maiuscoli («Vittorio Emanuele II», «XX Settembre») e VoiceOver li legge giusti.
+Con il telefono impostato su un altro fuso orario, gli orari sono sempre l'ora di Torino.
+Segui il viaggio: a bordo il conteggio delle fermate segue la tua posizione anche quando il mezzo è in anticipo, e non torna mai indietro; in metro usa la partenza aggiornata dalla fermata; se sei ancora alla fermata dopo il passaggio previsto, non salta più alla destinazione.
+La notifica «Scendi» resta nel Centro notifiche anche quando torni nell'app, e non suona due volte.
+All'arrivo, con «Fine» e quando esci dall'app, Segui il viaggio smette subito di usare la posizione.
+In Home, toccando il logo o il titolo non si apre più il canale degli avvisi GTT.
+Accessibilità: sotto gli avvisi GTT, «Altri avvisi» e «Mostra meno» sono più facili da toccare.
+1.3: Percorso e Segui il viaggio
+Sull'App Store dal 19 novembre 2026.
+Percorso. Scrivi dove vai e arrivaTO ti propone come arrivarci con bus, tram e metro GTT, con i passaggi in tempo reale. In Home c'è il campo «Dove vai?».
+Segui il viaggio. Una guida passo passo sulla mappa: i minuti a piedi fino alla fermata, quando passa il mezzo, le fermate che mancano e l'avviso quando devi scendere. Con il telefono bloccato trovi la Live Activity e una notifica.
+Avvisi GTT più visibili. In evidenza sopra i preferiti; scioperi e chiusure annunciati in anticipo restano visibili fino al giorno in cui valgono.
+Nuova grafica in vetro su tutta l'app.
+Accessibilità. VoiceOver più preciso, testo grande senza tagli, supporto ad «Aumenta contrasto».
+E per Android?
+arrivaTO per Android è in test su Google Play. Come partecipare lo trovi nella pagina Android.

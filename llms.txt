@@ -22,7 +22,7 @@ arrivaTO is a free, unofficial app for public transport in Turin, Italy (GTT bus
 - Fermate vicine, calcolate sul telefono.
 - Preferiti e avviso qualche minuto prima dell'arrivo del mezzo.
 - Avvisi GTT su deviazioni e manifestazioni, per le linee seguite.
-- In arrivo con la versione 1.6 (dicembre 2026, in verifica presso Apple): widget per la schermata Home e la schermata di blocco, due colonne su iPad e su iPhone Duo aperto, Consigli dalla città su come arrivare agli eventi.
+- Versione 1.6, sull'App Store dal 7 dicembre 2026: widget per la schermata Home e la schermata di blocco, due colonne su iPad e su iPhone Duo aperto, Consigli dalla città su come arrivare agli eventi.
 
 ## Cosa non fa
 
