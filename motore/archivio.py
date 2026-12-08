@@ -108,7 +108,7 @@ class RigaAgenda:
     luogo: str
     url: str               # la prima data non ancora passata
     linee: tuple[str, ...]
-    data_iso: str          # per <time datetime>: il giorno della prima data
+    data_iso: str          # per <time datetime>: il giorno della prima data, o della fine con «Fino al …»
 
 
 def _giorno_mese(d) -> str:
@@ -142,8 +142,9 @@ def righe_settimana(eventi: list[Evento], adesso: datetime) -> list[RigaAgenda]:
     for (breve, _), lista in gruppi.items():
         primo = lista[0]
         quando, sotto = _quando_riga(lista, adesso)
+        giorno = primo.fine if quando.startswith("Fino al") else primo.inizio  # la data che il testo mostra
         righe.append(RigaAgenda(quando, sotto, breve, primo.luogo.nome, url_evento(primo),
-                                tuple(linee_evento(primo)), primo.inizio.astimezone(ROME).date().isoformat()))
+                                tuple(linee_evento(primo)), giorno.astimezone(ROME).date().isoformat()))
     return righe
 
 

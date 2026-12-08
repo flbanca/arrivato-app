@@ -256,6 +256,7 @@ class Agenda(unittest.TestCase):
     def test_evento_lungo_in_corso(self):
         r = [x for x in righe_settimana(TUTTI, PRIMA) if x.titolo == "Villaggio di prova"][0]
         self.assertEqual((r.quando, r.sotto), ("Fino al 6 gen", "In corso"))
+        self.assertEqual(r.data_iso, "2027-01-06")
 
     def test_evento_lungo_che_deve_iniziare(self):
         adesso = datetime(2026, 12, 1, 10, 0, tzinfo=R)
