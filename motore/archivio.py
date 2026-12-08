@@ -1,16 +1,19 @@
 # motore/archivio.py
 # L'archivio «Come arrivare» (ricerca, pillole, card), le pagine di categoria e di zona, l'indice di ricerca.
+import re
 import unicodedata
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime
-from .calendario import prossimi, questa_settimana
+from .calendario import GIORNI, prossimi, questa_settimana, stato_temporale
 from .evento import Evento
 from .elenchi import CATEGORIE, ZONE
 from .gtfs import Gtfs
 from .icone import ICONA_CATEGORIA, icona
-from .layout import BASE, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
+from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 from .luogo import Luogo
-from .eventi_pagine import card_evento
+from .eventi_pagine import card_evento, linee_evento, url_evento
+from .pagine import nome_breve
 from .locali_pagine import mesi_in_elenco
 from .tempo import ROME
 from .testo import testo_semplice
@@ -94,6 +97,80 @@ def indice_ricerca(luoghi: list[Luogo], gtfs: Gtfs) -> list[dict]:
              "zona": l.zona, "zona_nome": ZONE[l.zona],
              "linee": linee_luogo(l, gtfs), "risposta": _una_riga(l.risposta, gtfs)}
             for l in _ordinati(luoghi)]
+
+
+@dataclass(frozen=True)
+class RigaAgenda:
+    """Una riga di «Questa settimana»: più serate dello stesso evento nello stesso posto diventano una riga sola."""
+    quando: str            # «9, 10, 12 dic», «12 dic», «Fino al 6 gen», «5 dic – 6 gen»
+    sotto: str             # «3 date», «Sabato», «In corso», «Da sabato»
+    titolo: str            # il nome breve: «Cesare Cremonini»
+    luogo: str
+    url: str               # la prima data non ancora passata
+    linee: tuple[str, ...]
+    data_iso: str          # per <time datetime>: il giorno della prima data
+
+
+def _giorno_mese(d) -> str:
+    return f"{d.day} {MESI[d.month - 1][:3]}"
+
+
+def _quando_riga(lista: list[Evento], adesso: datetime) -> tuple[str, str]:
+    primo = lista[0]
+    i, f = primo.inizio.astimezone(ROME), primo.fine.astimezone(ROME)
+    if len(lista) > 1:
+        giorni = [x.inizio.astimezone(ROME) for x in lista]
+        if len({(g.year, g.month) for g in giorni}) == 1:
+            quando = ", ".join(str(g.day) for g in giorni) + " " + MESI[giorni[0].month - 1][:3]
+        else:
+            quando = ", ".join(_giorno_mese(g) for g in giorni)
+        return quando, f"{len(lista)} date"
+    in_corso = stato_temporale(primo, adesso) == "in_corso"
+    if i.date() != f.date():
+        if in_corso:
+            return f"Fino al {_giorno_mese(f)}", "In corso"
+        quando = f"{i.day}–{_giorno_mese(f)}" if (i.year, i.month) == (f.year, f.month) else f"{_giorno_mese(i)} – {_giorno_mese(f)}"
+        return quando, f"Da {GIORNI[i.weekday()]}"
+    return _giorno_mese(i), "In corso" if in_corso else GIORNI[i.weekday()].capitalize()
+
+
+def righe_settimana(eventi: list[Evento], adesso: datetime) -> list[RigaAgenda]:
+    gruppi: dict[tuple[str, str], list[Evento]] = {}
+    for ev in questa_settimana(eventi, adesso):  # già in ordine di inizio, solo eventi non finiti
+        gruppi.setdefault((nome_breve(ev), ev.luogo.slug), []).append(ev)
+    righe = []
+    for (breve, _), lista in gruppi.items():
+        primo = lista[0]
+        quando, sotto = _quando_riga(lista, adesso)
+        righe.append(RigaAgenda(quando, sotto, breve, primo.luogo.nome, url_evento(primo),
+                                tuple(linee_evento(primo)), primo.inizio.astimezone(ROME).date().isoformat()))
+    return righe
+
+
+@dataclass(frozen=True)
+class PrimaPartenza:
+    da: str | None          # «Da Porta Nuova»; None se la guida non ha partenze a tratte
+    da_breve: str | None    # «P. Nuova», per la lista compatta su telefono
+    linee: tuple[str, ...]
+    minuti: str | None      # «45–50»
+
+
+def da_breve(da: str) -> str:
+    s = re.sub(r"\s*\(.*?\)", "", da)                      # «Dal centro (piazza Castello)» → «Dal centro»
+    s = re.sub(r"^(?:Dall'|Dallo|Dalla|Dal|Da)\b\s*", "", s)
+    s = s.replace("Porta ", "P. ")
+    return s[:1].upper() + s[1:]
+
+
+def prima_partenza(l: Luogo) -> PrimaPartenza:
+    """La prima partenza a tratte della guida: da dove, le linee dei mezzi in ordine e senza doppioni, i minuti."""
+    for p in l.partenze:
+        if p.tratte:
+            linee: list[str] = []
+            for t in p.tratte:
+                linee += [x for x in t.linee if x not in linee]
+            return PrimaPartenza(p.da, da_breve(p.da), tuple(linee), p.minuti)
+    return PrimaPartenza(None, None, tuple(l.riquadri.linee), None)
 
 
 def _card(l: Luogo, gtfs: Gtfs) -> str:

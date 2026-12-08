@@ -147,5 +147,87 @@ class Archivio(unittest.TestCase):
         self.assertEqual(i[0]["risposta"], "Bus 72 da Porta Susa Cap (1197).")
         json.dumps(i)
 
+from motore.archivio import RigaAgenda, PrimaPartenza, da_breve, prima_partenza, righe_settimana
+from motore.luogo import Partenza, Tratta
+from tests.test_eventi_pagine import evento
+R = ZoneInfo("Europe/Rome")
+
+def _serata(giorno: int, mese: int = 12, anno: int = 2026, nome: str = "Cantante di prova all'{luogo}, {g} dicembre 2026"):
+    # Stesso nome breve, stesso luogo, date diverse: come i concerti di Cremonini all'Inalpi Arena.
+    # Il file di un evento deve finire con l'anno: lo slug «senza anno» si imposta dopo il caricamento.
+    ev = evento(f"cantante-di-prova-{giorno:02d}-{mese:02d}-{anno}", nome=f'"{nome.format(luogo=L.nome, g=giorno)}"',
+                inizio=f"{anno}-{mese:02d}-{giorno:02d}T21:00:00", fine=f"{anno}-{mese:02d}-{giorno:02d}T23:30:00")
+    return replace(ev, slug=f"cantante-di-prova-{giorno:02d}-{mese:02d}")
+
+class Agenda(unittest.TestCase):
+    def test_serate_dello_stesso_artista_in_una_riga(self):
+        adesso = datetime(2026, 12, 8, 10, 0, tzinfo=R)
+        righe = righe_settimana([_serata(9), _serata(10), _serata(12)], adesso)
+        self.assertEqual(len(righe), 1)
+        r = righe[0]
+        self.assertEqual(r.quando, "9, 10, 12 dic")
+        self.assertEqual(r.sotto, "3 date")
+        self.assertEqual(r.titolo, "Cantante di prova")
+        self.assertEqual(r.url, "/eventi/cantante-di-prova-09-12.html")
+
+    def test_link_alla_prima_data_non_passata(self):
+        adesso = datetime(2026, 12, 10, 8, 0, tzinfo=R)  # la sera del 9 è passata
+        r = righe_settimana([_serata(9), _serata(10), _serata(12)], adesso)[0]
+        self.assertEqual(r.quando, "10, 12 dic")
+        self.assertEqual(r.url, "/eventi/cantante-di-prova-10-12.html")
+
+    def test_date_a_cavallo_del_mese(self):
+        adesso = datetime(2026, 12, 28, 10, 0, tzinfo=R)
+        r = righe_settimana([_serata(30), _serata(2, 1, 2027)], adesso)[0]
+        self.assertEqual(r.quando, "30 dic, 2 gen")
+
+    def test_una_data_sola(self):
+        r = righe_settimana([_serata(12)], datetime(2026, 12, 8, 10, 0, tzinfo=R))[0]
+        self.assertEqual((r.quando, r.sotto), ("12 dic", "Sabato"))
+        self.assertEqual(r.data_iso, "2026-12-12")
+
+    def test_evento_lungo_in_corso(self):
+        r = [x for x in righe_settimana(TUTTI, PRIMA) if x.titolo == "Villaggio di prova"][0]
+        self.assertEqual((r.quando, r.sotto), ("Fino al 6 gen", "In corso"))
+
+    def test_evento_lungo_che_deve_iniziare(self):
+        adesso = datetime(2026, 12, 1, 10, 0, tzinfo=R)
+        r = [x for x in righe_settimana(TUTTI, adesso) if x.titolo == "Villaggio di prova"][0]
+        self.assertEqual((r.quando, r.sotto), ("5 dic – 6 gen", "Da sabato"))
+
+    def test_ordine_e_fuso(self):
+        # Ordine per prima data; le date in Europe/Rome anche se il Mac di CI è su un altro fuso.
+        righe = righe_settimana(TUTTI, PRIMA)
+        self.assertEqual([x.titolo for x in righe][:2], ["Villaggio di prova", nome_breve_concerto()])
+
+    def test_linee_come_card_evento(self):
+        from motore.eventi_pagine import linee_evento
+        r = [x for x in righe_settimana(TUTTI, PRIMA) if x.titolo == "Villaggio di prova"][0]
+        self.assertEqual(list(r.linee), linee_evento(VILLAGGIO))
+
+def nome_breve_concerto():
+    from motore.pagine import nome_breve
+    return nome_breve(CONCERTO)
+
+class PrimaPartenzaPosto(unittest.TestCase):
+    def test_prima_partenza_con_tratte(self):
+        p0 = Partenza("Dal centro (piazza Castello)", "circa 35 minuti", ["Bus {72}."], None)  # a testo: saltata
+        p1 = Partenza("Da Porta Nuova", None, [], None, "45–50", None,
+                      [Tratta("bus", ("52",), "40", "1765"), Tratta("bus", ("72", "72/"), "1765", "2441"),
+                       Tratta("piedi", minuti=5, fino="allo stadio"), Tratta("bus", ("72",), "2441", "2442")])
+        pp = prima_partenza(replace(L, partenze=[p0, p1]))
+        self.assertEqual(pp, PrimaPartenza("Da Porta Nuova", "P. Nuova", ("52", "72", "72/"), "45–50"))
+
+    def test_senza_tratte_le_linee_dei_riquadri(self):
+        pp = prima_partenza(replace(L, partenze=[Partenza("In treno", "circa 20 minuti", ["Treno SFM A."], None)]))
+        self.assertEqual(pp, PrimaPartenza(None, None, tuple(L.riquadri.linee), None))
+
+    def test_da_breve(self):
+        self.assertEqual(da_breve("Da Porta Nuova"), "P. Nuova")
+        self.assertEqual(da_breve("Da Porta Susa"), "P. Susa")
+        self.assertEqual(da_breve("Dal centro (piazza Castello)"), "Centro")
+        self.assertEqual(da_breve("Dalla stazione"), "Stazione")
+
+
 if __name__ == "__main__":
     unittest.main()
