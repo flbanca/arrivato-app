@@ -87,10 +87,13 @@ def testo_tratta(t: Tratta, gtfs: Gtfs) -> str:
         meta = f"a {_nome_codice(t.scendi, gtfs)}" if t.scendi else e(t.fino)
         return f"{icona(ICONA_MODO['piedi'])}{t.minuti} min fino {meta}"
     chip = "".join(f'<span class="line">{e(x)}</span>' for x in t.linee)
+    fermata_dir = gtfs.fermata(t.sali or t.scendi)
+    direzione = fermata_dir.direzioni.get(t.linee[0], "") if fermata_dir else ""
+    verso = f" direzione {e(direzione)}," if direzione else ""
     tratto = (f"da {_nome_codice(t.sali, gtfs)} a {_nome_codice(t.scendi, gtfs)}" if t.sali
               else f"fino a {_nome_codice(t.scendi, gtfs)}")
     fermate = "" if t.fermate is None else (", una fermata" if t.fermate == 1 else f", {t.fermate} fermate")
-    return f"{chip} {tratto}{fermate}"
+    return f"{chip}{verso} {tratto}{fermate}"
 
 def html_risposta(p: Partenza, gtfs: Gtfs) -> str:
     """Un riquadro bianco nella fascia: da dove, quanto, come. Senza tratte: il tempo e i passi di oggi."""
@@ -126,7 +129,7 @@ def html_ritorno(l: Luogo, gtfs: Gtfs) -> str:
     if l.ritorno_per:
         righe = "\n".join(f'          <div><dt>Per {e(r.per)}</dt><dd>{in_linea(r.come, gtfs)}</dd></div>' for r in l.ritorno_per)
         lista = f'        <dl class="ritorno-lista">\n{righe}\n        </dl>\n'
-    nota = f'        <div class="ritorno-nota">{blocchi(l.ritorno, gtfs)}</div>\n'
+    nota = f'        <div class="ritorno-nota">{blocchi(l.ritorno, gtfs)}</div>\n' if l.ritorno.strip() else ""
     return f'      <section class="ritorno">\n        <h2>Il ritorno</h2>\n{lista}{nota}      </section>'
 
 def gruppi_fermate(l: Luogo | Posto, gtfs: Gtfs) -> list[tuple[str, list[tuple[str, str]]]]:

@@ -11,14 +11,14 @@ from .testo import blocchi, in_linea
 OG_IMAGE = re.compile(r"^[a-z0-9-]+\.(jpg|png)$")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Campi di testo libero: passano anche da in_linea (segnaposto, link, grassetto).
-TESTI_LIBERI = ("indirizzo", "risposta", "ritorno")
+TESTI_LIBERI = ("indirizzo", "risposta")
 # Etichette di testo semplice: finiscono nell'HTML con e() e nei metadati, quindi niente segnaposto.
 ETICHETTE_SEMPLICI = ("nome", "titolo", "h1", "descrizione", "titolo_fermate", "og_alt")
 VIETATI_IN_ETICHETTA = re.compile(r"[{}\[\]]|\*\*")
 # Campi-etichetta: testo non vuoto, ma niente segnaposto.
 ETICHETTE = ("categoria", "zona", "og_image")
 TESTI = TESTI_LIBERI + ETICHETTE_SEMPLICI + ETICHETTE
-FACOLTATIVI = ("in_questi_giorni", "cta_linea", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo", "ritorno_per")
+FACOLTATIVI = ("in_questi_giorni", "cta_linea", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo", "ritorno_per", "ritorno")
 NOTI = set(TESTI) | set(FACOLTATIVI) | {"tipo", "coordinate", "ultimo_controllo"}
 CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo", "minuti", "titolo", "tratta"}
 CHIAVI_TRATTA = {"modo", "linee", "sali", "scendi", "fermate", "minuti", "fino"}
@@ -363,10 +363,18 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         ritorno_per.append(RitornoPer(_etichetta(r.get("per"), file, f"{campo}.per"),
                                       _testo(r.get("come"), gtfs, file, f"{campo}.come")))
 
+    ritorno = c.get("ritorno", "")
+    if not isinstance(ritorno, str):
+        raise SchedaError("deve essere un testo", file, "ritorno")
+    if ritorno.strip():
+        _verifica_testo(ritorno, gtfs, file, "ritorno")
+    elif not ritorno_per:
+        raise SchedaError("manca o è vuoto: scrivi il ritorno, oppure usa [[ritorno_per]]", file, "ritorno")
+
     return Luogo(
         slug=slug, nome=c["nome"], titolo=c["titolo"], h1=c["h1"], descrizione=c["descrizione"],
         categoria=c["categoria"], zona=c["zona"], indirizzo=c["indirizzo"], coordinate=(coord[0], coord[1]),
-        risposta=c["risposta"], ultimo_controllo=ultimo, partenze=partenze, ritorno=c["ritorno"],
+        risposta=c["risposta"], ultimo_controllo=ultimo, partenze=partenze, ritorno=ritorno,
         fermate=fermate, titolo_fermate=c["titolo_fermate"], in_questi_giorni=c.get("in_questi_giorni"),
         domande=domande, consiglio=consiglio, og_image=c["og_image"], og_alt=c["og_alt"], riquadri=riquadri, corpo=corpo,
         cta_linea=cta_linea, ritorno_per=ritorno_per,
