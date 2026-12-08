@@ -1,15 +1,16 @@
 # Le pagine degli eventi: la pagina di ogni evento (eventi/<slug>.html), il calendario (eventi/index.html)
 # e le card degli eventi usate anche dall'archivio «Come arrivare».
 from datetime import datetime
+from .agenda import RigaAgenda, linee_evento, righe_agenda, url_evento
 from .calendario import conclusi, per_mese, prossimi, quando, stato_temporale
 from .elenchi import CATEGORIE_EVENTO
 from .evento import Evento
 from .gtfs import Gtfs
 from .icone import icona
-from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
+from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, link_esterno, piede, testata
 from .luogo import Luogo
 from .pagine import NOTA_RISPOSTE, html_fermate, html_fermate_posto, html_riquadri_posto, html_risposte, html_ritorno
-from .posto import LINEE_CARD, RAGGIO_M, Posto
+from .posto import RAGGIO_M, Posto
 from .tempo import iso
 from .testo import blocchi, testo_semplice
 
@@ -19,10 +20,6 @@ STATI = {
 }
 OG_POSTO = "og-index.jpg"
 OG_ALT_POSTO = "arrivaTO: le fermate di bus, tram e metro vicine all'evento."
-
-
-def url_evento(ev: Evento) -> str:
-    return f"/eventi/{ev.slug}.html"
 
 
 def come_arrivare(l: Luogo) -> str:
@@ -82,9 +79,9 @@ def _riga_fonte(ev: Evento) -> str:
     parti = []
     if ev.organizzatore:
         nome = e(ev.organizzatore)
-        parti.append("Organizza: " + (f'<a href="{e(ev.organizzatore_url)}" rel="noopener">{nome}</a>' if ev.organizzatore_url else nome))
+        parti.append("Organizza: " + (link_esterno(ev.organizzatore_url, nome) if ev.organizzatore_url else nome))
     if ev.biglietti:
-        parti.append(f'<a href="{e(ev.biglietti)}" rel="noopener">Biglietti</a>')
+        parti.append(link_esterno(ev.biglietti, "Biglietti"))
     return "".join(f" · {p}" for p in parti)
 
 
@@ -98,7 +95,7 @@ def html_quando(ev: Evento) -> str:
     else:
         dentro, titolo = f'          <p><time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time></p>\n', "Quando"
     fonte = (f'          <p class="fonte">Ultimo controllo: <time datetime="{ev.ultimo_controllo.isoformat()}">'
-             f'{data_lunga(ev.ultimo_controllo)}</time>. <a href="{e(ev.fonte)}" rel="noopener">Fonte</a>{_riga_fonte(ev)}</p>\n')
+             f'{data_lunga(ev.ultimo_controllo)}</time>. {link_esterno(ev.fonte, "Fonte")}{_riga_fonte(ev)}</p>\n')
     return f'        <section class="riquadro-chiaro quando">\n          <h2>{titolo}</h2>\n{dentro}{fonte}        </section>'
 
 
@@ -189,11 +186,6 @@ def badge_data(ev: Evento) -> str:
             f'<span class="m">{MESI[ev.inizio.month - 1][:3]}</span></span>')
 
 
-def linee_evento(ev: Evento) -> list[str]:
-    """Le linee da mostrare per un evento: quelle del posto (le prime LINEE_CARD) o quelle dei riquadri della guida."""
-    return list(ev.luogo.linee[:LINEE_CARD]) if isinstance(ev.luogo, Posto) else list(ev.luogo.riquadri.linee)
-
-
 def card_evento(ev: Evento, adesso: datetime, rientro: str = "        ") -> str:
     """Una card evento (li). L'h3 vive dentro una sezione con il suo h2."""
     i = rientro
@@ -224,20 +216,48 @@ def _lista(eventi: list[Evento], adesso: datetime, classe: str = "cards", rientr
     return f'{rientro}<ul class="{classe}">\n{voci}\n{rientro}</ul>'
 
 
+def _riga_mese(r: RigaAgenda) -> str:
+    """Una riga dell'agenda del mese: le date a sinistra, l'evento al centro, le linee a destra."""
+    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in r.linee)
+    categoria = f"{e(CATEGORIE_EVENTO[r.categoria])} · " if r.categoria else ""
+    extra = ""
+    if r.orari:
+        extra += f'\n            <p class="orari">{e(r.orari)}</p>'
+    if r.da_confermare:
+        extra += '\n            <p class="stato">Date da confermare</p>'
+    if r.date:
+        link = " ".join(f'<a href="{e(href)}">{e(g)}</a>' for g, href in r.date)
+        extra += f'\n            <p class="date">Ogni data ha la sua pagina: {link}</p>'
+    return (f'          <li>\n'
+            f'            <p class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time> <span class="sotto">{e(r.sotto)}</span></p>\n'
+            f'            <div class="cosa">\n'
+            f'            <h3><a href="{e(r.url)}">{e(r.titolo)}</a></h3>\n'
+            f'            <p class="dove">{categoria}{e(r.luogo)}</p>{extra}\n'
+            f'            </div>\n'
+            f'            <p class="linee"><span class="sr">Linee: </span>{chip}</p>\n'
+            f'          </li>')
+
+
 def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str:
     ld = briciole_jsonld([("Eventi", "/eventi/")])
     testa = head(CALENDARIO_TITOLO, CALENDARIO_DESCRIZIONE, "eventi/", f"{BASE}come-arrivare/og-index.jpg",
                  CALENDARIO_OG_ALT, [jsonld(ld)], og_type="website")
-    mesi = []
+    mesi, salti = [], []
     for nome, lista in per_mese(prossimi(eventi, adesso)):
         primo = lista[0].inizio
         ident = f"mese-{primo.year}-{primo.month:02d}"
-        mesi.append(f'      <section class="mese" aria-labelledby="{ident}">\n'
-                    f'        <h2 id="{ident}">{e(nome[:1].upper() + nome[1:])}</h2>\n'
-                    f'{_lista(lista, adesso)}\n      </section>')
+        titolo = e(nome[:1].upper() + nome[1:])
+        righe = righe_agenda(lista, adesso)
+        quanti = "1 evento" if len(righe) == 1 else f"{len(righe)} eventi"
+        voci = "\n".join(_riga_mese(r) for r in righe)
+        salti.append(f'<a href="#{ident}">{titolo}</a>')
+        mesi.append(f'      <section class="mese-eventi" aria-labelledby="{ident}">\n'
+                    f'        <div class="mese-testa"><h2 id="{ident}">{titolo}</h2><p class="quanti">{quanti}</p></div>\n'
+                    f'        <ul class="agenda-mese">\n{voci}\n        </ul>\n      </section>')
     if not mesi:
         mesi.append('      <p class="vuoto">Per ora non ci sono eventi in calendario. '
                     'Le guide dei luoghi sono sempre qui: <a href="/come-arrivare/">Come arrivare</a>.</p>')
+    salto = (f'\n        <nav class="mesi-salto" aria-label="Mesi">{" ".join(salti)}</nav>' if len(salti) > 1 else "")
     passati = conclusi(eventi, adesso)
     fondo = ""
     if passati:
@@ -247,9 +267,9 @@ def pagina_calendario(eventi: list[Evento], gtfs: Gtfs, adesso: datetime) -> str
 {testata("guide")}
   <div class="wrap wide guide archivio eventi">
     <main class="guide-main">
-      <div class="hero-archivio">
+      <div class="cover cover-indice">
         <h1>{e(CALENDARIO_H1)}</h1>
-        <p class="lede">{e(CALENDARIO_LEDE)}</p>
+        <p class="sottotitolo">{e(CALENDARIO_LEDE)}</p>{salto}
       </div>
 {chr(10).join(mesi)}
 {fondo}{con_arrivato(None, "eventi")}

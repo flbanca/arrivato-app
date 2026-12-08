@@ -12,5 +12,12 @@ ne_parlano = [
 ]
 sito = "https://smelttorino.eatbu.com"
 descrizione = "Bodega di via Mazzini dello chef Sinan e della sua famiglia, arrivati da Istanbul: meze da dividere tra Turchia, Grecia e Spagna."
-ultimo_controllo = 2026-12-05
+ultimo_controllo = 2026-12-08
+prenotazione = "online e telefono"
+telefono = "+393348244232"
+menu_url = "https://cdn.website.dish.co/media/f8/62/10246919/SMELT-MENU-ITA.pdf"
+pagamenti = ["contanti", "carte", "Apple Pay"]
+instagram = "smelt.torino"
+servizi = ["Accessibile", "Aria condizionata", "Da asporto", "Animali ammessi", "Eventi privati"]
+fonte_info = "sito"
 +++

@@ -286,7 +286,7 @@ p.altre-sezioni a { padding:12px 0; }
 
 /* Calendario: un titolo per mese, i conclusi in fondo. */
 .eventi .mese > h2 { margin:28px 0 0; font-size:clamp(24px,2.6vw,30px); line-height:1.2; }
-.eventi .vuoto { margin:20px 0; max-width:60ch; }
+.eventi .vuoto { margin:20px 0; }
 details.conclusi { margin:8px 0 20px; }
 details.conclusi summary { padding-top:10px; padding-bottom:10px; font-weight:700; font-size:18px; cursor:pointer; }
 details.conclusi summary h2 { display:inline; margin:0; padding:0; font:inherit; }
@@ -432,3 +432,145 @@ dl.orari dd { margin:0; font-weight:800; white-space:nowrap; font-variant-numeri
 .col-laterale .fonte a { padding:12px 2px; }
 .col-principale > .arrivare > h2:first-child { margin-top:0; }
 .cover .sottotitolo + .stato { margin-top:-8px; }
+
+/* Passo 6: pagina del locale (prototipo approvato proto6loc). La fascia è .cover; sotto, il testo a sinistra
+   e «Info utili» a destra, che sotto i 900 px va dopo «Che cos'è». */
+.cover .etichetta-mese { margin:0; font-size:15px; font-weight:700; color:rgba(255,255,255,.95); }
+.cover-locale h1 { margin:4px 0 0; max-width:18ch; font-size:clamp(34px,5.6vw,60px); line-height:1.02; letter-spacing:-.035em; }
+.cover-locale .sottotitolo { margin:10px 0 0; font-weight:700; }
+.cover-locale .cover-testa > :last-child { margin-bottom:0; }
+.risposta-locale { margin-top:clamp(20px,3vw,32px); background:#fff; color:var(--ink); border-radius:20px; padding:16px 20px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px; box-shadow:0 18px 40px rgba(4,20,70,.25); }
+.risposta-locale p { margin:0; max-width:none; }
+.risposta-locale p:first-child { font-size:17px; font-weight:600; }
+.risposta-locale .linee { display:flex; flex-wrap:wrap; gap:6px; }
+.risposta-locale .line, details.fermata summary .line { padding:2px .45em; font-weight:800; }
+.risposta-locale .line { font-size:15px; }
+.corpo-locale { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,380px); grid-template-areas:"cosa info" "parlano info" "fermate info";
+  gap:0 clamp(24px,4vw,56px); align-items:start; padding-top:clamp(28px,4vw,48px); }
+.corpo-locale h2 { font-size:clamp(20px,2.2vw,24px); letter-spacing:-.02em; margin:0 0 10px; }
+.corpo-locale > section { padding-bottom:clamp(24px,3.5vw,36px); }
+.corpo-locale .cosa { grid-area:cosa; }
+.corpo-locale .cosa p { margin:0; font-size:18px; line-height:1.5; max-width:none; }
+.corpo-locale .parlano { grid-area:parlano; }
+.corpo-locale .fermate-locale { grid-area:fermate; }
+.info-utili { grid-area:info; background:#eef3fb; border-radius:22px; padding:20px 22px; position:sticky; top:72px; }
+.info-utili dl { margin:0; }
+.info-utili .riga { padding:12px 0; border-top:1px solid var(--rule); }
+.info-utili .riga:first-child { border-top:0; padding-top:0; }
+.info-utili dt { font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--accent-deep); margin-bottom:3px; }
+.info-utili dd { margin:0; font-size:16px; font-weight:600; }
+.info-utili a { color:var(--accent-deep); font-weight:700; padding:12px 0; }
+.info-utili .chips { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.info-utili .chips li { background:#fff; border-radius:999px; padding:4px 12px; font-size:14px; font-weight:700; }
+.info-utili .manca { margin:12px 0 0; padding-top:12px; border-top:1px solid var(--rule); font-size:15px; color:var(--ink-soft); }
+.info-utili dl + .manca { margin-top:12px; }
+.info-utili .controllo { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--rule); font-size:14px; color:var(--ink-mute); }
+.info-utili h2 + .manca, .info-utili h2 + .controllo { margin-top:0; padding-top:0; border-top:0; }
+.parlano ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 20px; font-size:17px; font-weight:700; }
+.parlano ul a { display:inline-flex; align-items:center; min-height:44px; }
+.parlano .data { font-weight:600; color:var(--ink-mute); font-size:15px; }
+.corpo-locale .nota { margin:10px 0 0; font-size:15px; color:var(--ink-soft); max-width:none; }
+.corpo-locale .nota a { font-weight:700; padding:12px 2px; }
+.fermate-locale .nota { margin:0 0 12px; }
+.fermate-locale > p:not(.nota) { margin:14px 0 0; color:var(--ink-soft); max-width:none; }
+details.fermata { border-top:1px solid var(--rule); border-bottom:0; }
+details.fermata:last-of-type { border-bottom:1px solid var(--rule); }
+/* La stessa fisarmonica delle guide (style.css): qui solo il contenuto della riga. */
+details.fermata summary { flex-wrap:wrap; gap:6px 14px; padding:14px 48px 14px 0; font-weight:inherit; }
+details.fermata summary .nome { font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:19px; }
+details.fermata summary .distanza { font-size:15px; font-weight:700; color:var(--ink-mute); }
+details.fermata summary .linee { display:flex; flex-wrap:wrap; gap:5px; }
+details.fermata summary .line { font-size:13px; }
+ul.pali { list-style:none; margin:0 0 14px; padding:0; display:grid; gap:8px; }
+ul.pali li { background:#eef3fb; border-radius:16px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; }
+ul.pali .codice { font-size:14px; font-weight:700; color:var(--ink-soft); white-space:nowrap; }
+ul.pali .codice strong { font-family:"Sora","Manrope",sans-serif; color:var(--ink); font-size:16px; }
+ul.pali .lines { font-size:15px; font-weight:600; color:var(--ink-soft); line-height:1.8; }
+ul.pali .line { background:#fff; font-size:14px; }
+@media (max-width: 899px) {
+  .corpo-locale { grid-template-columns:minmax(0,1fr); grid-template-areas:"cosa" "info" "parlano" "fermate"; }
+  .info-utili { position:static; margin-bottom:clamp(24px,3.5vw,36px); }
+  .risposta-locale p:first-child { font-size:16px; }
+  .corpo-locale .cosa p { font-size:17px; }
+}
+
+/* Passo 6: Locali del mese (prototipo approvato proto6). Un titolo per mese con il conteggio a destra; i locali
+   sono riquadri chiari su computer e righe sotto i 640 px. .mese-testa e .quanti servono anche al calendario. */
+.mese-testa { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
+.mese-testa h2 { margin:0; font-size:clamp(22px,2.6vw,28px); line-height:1.1; letter-spacing:-.02em; }
+.mese-testa .quanti { margin:0; font-size:15px; font-weight:700; color:var(--ink-mute); white-space:nowrap; }
+section.mese-locali { margin:clamp(28px,5vw,52px) 0 0; }
+ul.locali-griglia { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,320px),1fr)); gap:14px; }
+li.locale { position:relative; display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:22px; background:#eef3fb; min-height:190px; }
+li.locale .etichetta { margin:0; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--accent-deep); }
+li.locale h3 { margin:0; font-size:22px; line-height:1.15; letter-spacing:-.02em; }
+li.locale h3 a { color:inherit; text-decoration:none; }
+li.locale h3 a::after { content:""; position:absolute; inset:0; border-radius:22px; }
+li.locale h3 a:focus-visible { outline:none; }
+li.locale:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
+li.locale:hover h3 a { text-decoration:underline; }
+li.locale .dove { margin:0; font-size:15px; color:var(--ink-soft); }
+li.locale .piede { margin-top:auto; padding-top:12px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; align-items:center;
+  justify-content:space-between; gap:8px 12px; }
+li.locale .fonti { margin:0; font-size:14px; font-weight:600; color:var(--ink-mute); min-width:0; }
+li.locale .linee { margin:0; display:flex; flex-wrap:wrap; gap:6px; }
+li.locale .line { padding:2px .45em; font-size:15px; font-weight:800; background:#fff; }
+section.criterio { margin:clamp(24px,4vw,40px) 0 0; display:flex; flex-wrap:wrap; gap:16px 40px; padding:clamp(18px,2.4vw,24px);
+  border-radius:20px; border:1px solid rgba(12,18,32,.12); }
+section.criterio h2 { flex:0 0 auto; font-size:20px; margin:0; }
+section.criterio p { flex:1 1 380px; margin:0; color:var(--ink-soft); max-width:none; }
+p.segnala { margin:16px 0 0; font-size:15px; color:var(--ink-soft); max-width:none; }
+@media (max-width: 639px) {
+  ul.locali-griglia { display:block; border-top:1px solid var(--rule); }
+  li.locale { display:grid; grid-template-columns:1fr; gap:3px; padding:14px 0; min-height:0; border-radius:0; background:none; border-bottom:1px solid var(--rule); }
+  li.locale h3 a::after { border-radius:0; }
+  li.locale .etichetta { font-size:12px; order:-1; }
+  li.locale h3 { font-size:18px; }
+  li.locale .dove { font-size:14px; }
+  li.locale .piede { border:0; padding-top:4px; justify-content:flex-start; }
+  li.locale .fonti { flex-basis:100%; font-size:13px; }
+  li.locale .line { background:rgba(26,108,255,.12); font-size:13px; }
+}
+
+/* Passo 6: Eventi a Torino (prototipo approvato proto6). Un'agenda a righe per mese: le date a sinistra,
+   l'evento al centro, le linee a destra; sotto i 640 px tutto in colonna. ul.agenda dell'indice resta com'è.
+   I salti ai mesi stanno sulla fascia blu: bordo e fondo bianchi semitrasparenti. */
+.cover .mesi-salto { margin:0; display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; }
+.cover .mesi-salto a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:999px;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); color:#fff; font-weight:800; text-decoration:none; }
+.cover .mesi-salto a:hover { background:rgba(255,255,255,.24); }
+.cover .mesi-salto a:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+section.mese-eventi { margin:clamp(28px,5vw,52px) 0 0; scroll-margin-top:16px; }
+ul.agenda-mese { list-style:none; margin:0; padding:0; border-top:1px solid var(--rule); }
+ul.agenda-mese > li { display:flex; align-items:center; gap:24px; padding:16px 0; border-bottom:1px solid var(--rule); }
+ul.agenda-mese .quando { flex:0 0 170px; min-width:0; margin:0; white-space:normal; overflow-wrap:break-word; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:20px;
+  line-height:1.15; letter-spacing:-.02em; color:var(--accent-deep); }
+ul.agenda-mese .quando .sotto { display:block; font-family:"Manrope",system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:0;
+  color:var(--ink-mute); margin-top:2px; }
+ul.agenda-mese .cosa { flex:1 1 auto; min-width:0; }
+ul.agenda-mese .cosa > p { margin:0; max-width:none; }
+ul.agenda-mese h3 { margin:0; font-size:20px; line-height:1.25; overflow-wrap:break-word; }
+ul.agenda-mese h3 a { color:inherit; text-decoration:none; }
+ul.agenda-mese h3 a:hover { text-decoration:underline; }
+ul.agenda-mese .dove { font-size:15px; color:var(--ink-soft); }
+ul.agenda-mese .orari { font-size:14px; color:var(--ink-mute); margin-top:2px; }
+ul.agenda-mese .cosa > .stato { display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px; background:#fff4e5;
+  border:1.5px solid #b45309; color:#7a3d00; font-size:13px; font-weight:700; }
+ul.agenda-mese .cosa > .date { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:14px; font-weight:700; color:var(--ink-mute); align-items:center; }
+/* La pillola si vede alta 32 px; ::after allarga la zona da toccare a 44 px. */
+ul.agenda-mese .date a { position:relative; display:inline-flex; align-items:center; min-height:32px; padding:0 10px; border-radius:999px;
+  border:1px solid rgba(15,79,208,.35); color:var(--accent-deep); text-decoration:none; font-weight:800; }
+ul.agenda-mese .date a::after { content:""; position:absolute; inset:-6px 0; }
+ul.agenda-mese .date a:hover { background:rgba(26,108,255,.08); }
+ul.agenda-mese .linee { flex:0 0 auto; margin:0; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:220px; }
+ul.agenda-mese .line { padding:2px .45em; font-size:15px; font-weight:800; }
+@media (max-width: 639px) {
+  ul.agenda-mese > li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding:14px 0; }
+  ul.agenda-mese .quando { font-size:15px; flex:none; white-space:normal; }
+  ul.agenda-mese .quando .sotto { display:inline; margin-left:6px; font-size:13px; }
+  ul.agenda-mese h3 { font-size:18px; }
+  ul.agenda-mese .dove { font-size:14px; }
+  ul.agenda-mese .linee { justify-content:flex-start; max-width:none; margin-top:4px; }
+  ul.agenda-mese .line { font-size:13px; }
+}

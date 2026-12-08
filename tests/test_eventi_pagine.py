@@ -105,8 +105,8 @@ class PaginaEvento(unittest.TestCase):
         self.assertEqual(j["organizer"], {"@type": "Organization", "name": "Promoter di prova", "url": "https://promoter.example.org/"})
         self.assertEqual(j["offers"], {"@type": "Offer", "url": "https://biglietti.example.org/concerto"})
         # Quello che è nei dati strutturati si vede anche nella pagina.
-        self.assertIn('Organizza: <a href="https://promoter.example.org/" rel="noopener">Promoter di prova</a>', html)
-        self.assertIn('<a href="https://biglietti.example.org/concerto" rel="noopener">Biglietti</a>', html)
+        self.assertIn('Organizza: <a href="https://promoter.example.org/" rel="nofollow noopener">Promoter di prova</a>', html)
+        self.assertIn('<a href="https://biglietti.example.org/concerto" rel="nofollow noopener">Biglietti</a>', html)
 
     def test_artista_fuori_dai_concerti(self):
         ev = evento(categoria='"sport"', artista='"Squadra di prova"')
@@ -128,7 +128,7 @@ class PaginaEvento(unittest.TestCase):
         self.assertIn("martedì 15 dicembre 2026, 21:00–23:30", self.html)
         self.assertIn("Confermato", self.html)
         self.assertNotIn("Date anticipate dalla stampa", self.html)
-        self.assertIn('<a href="https://example.org/concerto" rel="noopener">Fonte</a>', self.html)
+        self.assertIn('<a href="https://example.org/concerto" rel="nofollow noopener">Fonte</a>', self.html)
         self.assertIn('<div class="cover cat-evento">', self.html)
         self.assertIn('<section class="riquadro-chiaro quando">', self.html)
         self.assertIn('href="/come-arrivare/allianz-stadium.html"', self.html)
@@ -199,9 +199,9 @@ class Calendario(unittest.TestCase):
         self.assertLess(dicembre.index("/eventi/villaggio-di-prova-2026.html"), dicembre.index("/eventi/concerto-di-prova-2026.html"))
         self.assertIn("/eventi/concerto-di-gennaio-2027.html", gennaio)
         self.assertNotIn("corteo-di-prova-2026", prossimi)
-        self.assertIn("martedì 15 dicembre 2026, 21:00–23:30", dicembre)
+        self.assertIn('<time datetime="2026-12-15">15 dic</time> <span class="sotto">Martedì</span>', dicembre)
         self.assertIn('<span class="line">72</span>', dicembre)
-        self.assertIn('class="data-badge"', dicembre)
+        self.assertNotIn('class="data-badge"', dicembre)
 
     def test_conclusi_nel_details(self):
         dettagli = re.search(r"<details class=\"conclusi\">(.*?)</details>", self.html, re.S).group(1)
@@ -222,6 +222,42 @@ class Calendario(unittest.TestCase):
         h = pagina_calendario([], G, PRIMA)
         self.assertIn("<h1>Eventi a Torino</h1>", h)
         self.assertNotIn("data-badge", h)
+        self.assertNotIn("mesi-salto", h)
+        self.assertIn("Per ora non ci sono eventi in calendario.", h)
+
+    def test_quanti_e_salto(self):
+        prossimi = self.html.partition("<details")[0]
+        self.assertIn('<nav class="mesi-salto" aria-label="Mesi"><a href="#mese-2026-12">Dicembre 2026</a>'
+                      ' <a href="#mese-2027-01">Gennaio 2027</a></nav>', prossimi)
+        self.assertIn('<div class="mese-testa"><h2 id="mese-2027-01">Gennaio 2027</h2><p class="quanti">1 evento</p></div>', prossimi)
+        self.assertNotIn("mesi-salto", pagina_calendario([CONCERTO], G, PRIMA))
+
+
+class CalendarioAgenda(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tests.test_agenda import eventi_veri
+        cls.eventi, cls.gtfs = eventi_veri()
+
+    def test_calendario_agenda(self):
+        adesso = datetime(2026, 12, 1, 12, 0, tzinfo=ZoneInfo("Europe/Rome"))
+        h = pagina_calendario(self.eventi, self.gtfs, adesso)
+        self.assertIn('<div class="cover cover-indice">', h)
+        self.assertIn('<nav class="mesi-salto" aria-label="Mesi">', h)
+        self.assertIn('<ul class="agenda-mese">', h)
+        self.assertIn("Ogni data ha la sua pagina:", h)
+        self.assertNotIn('class="data-badge"', h.split('<details class="conclusi">')[0])
+
+    def test_riga_cremonini(self):
+        adesso = datetime(2026, 12, 1, 12, 0, tzinfo=ZoneInfo("Europe/Rome"))
+        h = pagina_calendario(self.eventi, self.gtfs, adesso)
+        self.assertIn('<p class="quando"><time datetime="2026-12-09">9, 10, 12 dic</time> <span class="sotto">3 date</span></p>', h)
+        self.assertIn('<h3><a href="/eventi/cesare-cremonini-inalpi-arena-09-dicembre-2026.html">Cesare Cremonini</a></h3>', h)
+        self.assertIn('<p class="dove">Concerti · Inalpi Arena</p>', h)
+        self.assertIn('<p class="date">Ogni data ha la sua pagina: '
+                      '<a href="/eventi/cesare-cremonini-inalpi-arena-09-dicembre-2026.html">mer 9</a> '
+                      '<a href="/eventi/cesare-cremonini-inalpi-arena-10-dicembre-2026.html">gio 10</a> '
+                      '<a href="/eventi/cesare-cremonini-inalpi-arena-12-dicembre-2026.html">sab 12</a></p>', h)
 
 
 

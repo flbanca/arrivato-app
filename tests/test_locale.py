@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from datetime import date
-from motore.locale import carica_locale, leggi_profili
+from motore.locale import Orario, carica_locale, giorni_mostrati, leggi_profili, telefono_mostrato
 from motore.errori import SchedaError
 from tests.test_posto import GP
 
@@ -168,3 +168,71 @@ class CaricaLocale(unittest.TestCase):
         self.assertIn("campi non previsti: orari", self.errore(SCHEDA_LOCALE(orari='"9-18"')).messaggio)
         self.assertEqual(self.errore(SCHEDA_LOCALE().replace('tipo = "locale"', 'tipo = "posto"')).campo, "tipo")
         self.assertIn("minuscolo", self.errore(SCHEDA_LOCALE(), "schede/locali/Caffe_Prova.md").messaggio)
+
+
+class InfoUtili(unittest.TestCase):
+    gtfs = GP
+
+    def scheda(self, extra):
+        return SCHEDA_LOCALE().replace("\n+++\n", "\n" + extra.strip() + "\n+++\n", 1)
+
+    def test_info_complete(self):
+        extra = '''orario = [{ giorni = "mar-sab", dalle = "19:00", alle = "23:30" }, { giorni = "dom", dalle = "12:00", alle = "15:00" }]
+chiuso = "lunedì"
+prenotazione = "online e telefono"
+telefono = "+393348244232"
+prenota_url = "https://prenota.example.it/smelt"
+prezzo = "da 4 a 18 euro a piatto"
+menu_url = "https://example.it/menu.pdf"
+pagamenti = ["contanti", "carte", "Apple Pay"]
+instagram = "smelt.torino"
+servizi = ["Accessibile", "Da asporto"]
+fonte_info = "sito"
+'''
+        l = carica_locale(self.scheda(extra), "schede/locali/prova.md", self.gtfs)
+        i = l.info
+        self.assertEqual(i.orario, (Orario("mar-sab", "19:00", "23:30"), Orario("dom", "12:00", "15:00")))
+        self.assertEqual(i.prenotazione, "online e telefono")
+        self.assertEqual(i.pagamenti, ("contanti", "carte", "Apple Pay"))
+        self.assertFalse(i.vuota)
+
+    def test_info_assenti(self):
+        l = carica_locale(self.scheda(""), "schede/locali/prova.md", self.gtfs)
+        self.assertTrue(l.info.vuota)
+
+    def test_info_errori(self):
+        casi = {
+            'orario = [{ giorni = "mar-sab", dalle = "19", alle = "23:30" }]\nfonte_info = "sito"': "orario",
+            'orario = [{ giorni = "martedì", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"': "orario",
+            'telefono = "3348244232"\nfonte_info = "sito"': "telefono",
+            'prenotazione = "sì"\nfonte_info = "sito"': "prenotazione",
+            'instagram = "@smelt"\nfonte_info = "sito"': "instagram",
+            'menu_url = "http://x.it"\nfonte_info = "sito"': "menu_url",
+            'servizi = []\nfonte_info = "sito"': "servizi",
+            'telefono = "+393348244232"': "fonte_info",
+            'fonte_info = "giornale"\nchiuso = "lunedì"': "fonte_info",
+            'fonte_info = 3\nchiuso = "lunedì"': "fonte_info",
+            'orario = [{ giorni = "sab-mar", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"': "orario",
+            'orario = [{ giorni = "lun,sab-mar", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"': "orario",
+        }
+        for extra, campo in casi.items():
+            with self.subTest(extra=extra):
+                with self.assertRaises(SchedaError) as err:
+                    carica_locale(self.scheda(extra), "schede/locali/prova.md", self.gtfs)
+                self.assertEqual(err.exception.campo, campo)
+
+    def test_giorni_invertiti_suggeriscono_di_dividere(self):
+        extra = 'orario = [{ giorni = "sab-mar", dalle = "19:00", alle = "23:30" }]\nfonte_info = "sito"'
+        with self.assertRaises(SchedaError) as err:
+            carica_locale(self.scheda(extra), "schede/locali/prova.md", self.gtfs)
+        self.assertIn("sab-dom,lun-mar", err.exception.messaggio)
+
+    def test_telefono_mostrato(self):
+        self.assertEqual(telefono_mostrato("+393348244232"), "334 824 4232")
+        self.assertEqual(telefono_mostrato("+390118923994"), "011 8923 994")
+
+    def test_giorni_mostrati(self):
+        self.assertEqual(giorni_mostrati("mar-sab"), "da martedì a sabato")
+        self.assertEqual(giorni_mostrati("dom"), "domenica")
+        self.assertEqual(giorni_mostrati("lun,mer"), "lunedì e mercoledì")
+        self.assertEqual(giorni_mostrati("lun,mer,ven"), "lunedì, mercoledì e venerdì")
