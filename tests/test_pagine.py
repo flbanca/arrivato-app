@@ -258,6 +258,14 @@ class PezziNuovi(unittest.TestCase):
         g = Gtfs.da_righe([{"c": "1", "n": "A", "l": ["5"], "d": {}}, {"c": "2", "n": "B", "l": ["5"], "d": {}}])
         self.assertIn('<span class="line">5</span> da <strong>A</strong> (1)', testo_tratta(Tratta("bus", ("5",), "1", "2"), g))
 
+    def test_metro_senza_direzione_doppia(self):
+        # Le fermate della metro hanno un solo codice per i due sensi: il GTFS dà «Metro Bengasi / Metro Fermi».
+        g = Gtfs.da_righe([{"c": "3492", "n": "Porta Nuova", "l": ["M1S"], "d": {"M1S": "Metro Bengasi / Metro Fermi"}},
+                           {"c": "3500", "n": "Lingotto", "l": ["M1S"], "d": {"M1S": "Metro Bengasi / Metro Fermi"}}])
+        html = testo_tratta(Tratta("metro", ("M1S",), "3492", "3500"), g)
+        self.assertNotIn("direzione", html)
+        self.assertIn("da <strong>Porta Nuova</strong> (3492) a <strong>Lingotto</strong> (3500)", html)
+
     def test_ritorno_senza_testo(self):
         from dataclasses import replace
         l = replace(L, ritorno="", ritorno_per=[RitornoPer("Porta Susa", "Bus {72}.")])

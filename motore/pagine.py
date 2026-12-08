@@ -88,7 +88,8 @@ def testo_tratta(t: Tratta, gtfs: Gtfs) -> str:
         return f"{icona(ICONA_MODO['piedi'])}{t.minuti} min fino {meta}"
     chip = "".join(f'<span class="line">{e(x)}</span>' for x in t.linee)
     fermata_dir = gtfs.fermata(t.sali or t.scendi)
-    direzione = fermata_dir.direzioni.get(t.linee[0], "") if fermata_dir else ""
+    # La metro ha un codice solo per i due sensi: il GTFS dà entrambi i capolinea, che non dicono nulla.
+    direzione = "" if t.modo == "metro" or not fermata_dir else fermata_dir.direzioni.get(t.linee[0], "")
     verso = f" direzione {e(direzione)}," if direzione else ""
     tratto = (f"da {_nome_codice(t.sali, gtfs)} a {_nome_codice(t.scendi, gtfs)}" if t.sali
               else f"fino a {_nome_codice(t.scendi, gtfs)}")
