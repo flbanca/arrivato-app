@@ -40,7 +40,7 @@ def giorno(d: date) -> str:
 
 
 def _articolo(d: date) -> str:
-    return "l'" if d.day in (8, 11, 18) else "il "
+    return "l'" if d.day in (8, 11) else "il "
 
 
 def giorno_con_articolo(d: date) -> str:

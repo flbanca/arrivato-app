@@ -24,6 +24,7 @@ class Mesi(unittest.TestCase):
         self.assertEqual(giorno_con_articolo(date(2026, 12, 11)), "l'11 dicembre 2026")
         self.assertEqual(giorno_con_articolo(date(2026, 12, 1)), "il 1° dicembre 2026")
         self.assertEqual(giorno_con_articolo(date(2026, 12, 5)), "il 5 dicembre 2026")
+        self.assertEqual(giorno_con_articolo(date(2026, 12, 18)), "il 18 dicembre 2026")
 
     def test_giorno(self):
         self.assertEqual(giorno(date(2026, 12, 1)), "1° dicembre 2026")
