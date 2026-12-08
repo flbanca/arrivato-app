@@ -8,7 +8,7 @@ from .gtfs import Gtfs
 from .icone import icona
 from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
 from .luogo import Luogo
-from .pagine import html_fermate, html_fermate_posto, html_partenze, html_riquadri, html_riquadri_posto, html_ritorno
+from .pagine import _html_fermate_vecchia, html_fermate_posto, html_partenze, html_riquadri, html_riquadri_posto, _html_ritorno_vecchia
 from .posto import LINEE_CARD, RAGGIO_M, Posto
 from .tempo import iso
 from .testo import blocchi, testo_semplice
@@ -58,10 +58,10 @@ def _arrivare_luogo(l: Luogo, gtfs: Gtfs) -> str:
       <div class="story">
       <div class="col">
 {html_partenze(l, gtfs)}
-{html_ritorno(l, gtfs)}
+{_html_ritorno_vecchia(l, gtfs)}
       </div>
       <div class="col">
-{html_fermate(l, gtfs)}
+{_html_fermate_vecchia(l, gtfs)}
       </div>
       </div>
       </section>'''

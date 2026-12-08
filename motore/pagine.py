@@ -8,7 +8,7 @@ from .gtfs import Gtfs
 from .elenchi import CATEGORIE, CATEGORIE_EVENTO, ZONE
 from .icone import ICONA_CATEGORIA, ICONA_MODO, icona
 from .layout import BASE, APP_STORE, MESI, e, data_lunga, jsonld, head, testata, piede, con_arrivato, briciole  # noqa: F401
-from .luogo import Luogo
+from .luogo import Luogo, Partenza, Tratta
 from .posto import LINEE_RIQUADRO, Posto
 from .tempo import iso
 from .testo import blocchi, in_linea, testo_semplice
@@ -78,7 +78,7 @@ def html_partenze(l: Luogo, gtfs: Gtfs) -> str:
 {chr(10).join(partenze)}
       </section>'''
 
-def html_ritorno(l: Luogo, gtfs: Gtfs) -> str:
+def _html_ritorno_vecchia(l: Luogo, gtfs: Gtfs) -> str:
     return f'''      <section class="card back">
         <h2>Il ritorno</h2>
         {blocchi(l.ritorno, gtfs)}
@@ -112,7 +112,7 @@ def html_fermate_posto(p: Posto, gtfs: Gtfs) -> str:
         <p class="meta">Il codice è scritto sul cartello della fermata: in arrivaTO lo cerchi per vedere i passaggi in tempo reale.</p>'''
 
 
-def html_fermate(l: Luogo, gtfs: Gtfs) -> str:
+def _html_fermate_vecchia(l: Luogo, gtfs: Gtfs) -> str:
     fermate = "\n".join(
         f'          <li data-codice="{e(c)}">{icona("location_on")}<span class="name">{e(n)}</span>'
         f'<span class="code"><span class="sr">codice </span>{e(c)}</span><span class="lines">{linee}</span></li>'
@@ -124,6 +124,100 @@ def html_fermate(l: Luogo, gtfs: Gtfs) -> str:
         </ul>
         <p class="meta">Il codice è scritto sul cartello della fermata: in arrivaTO lo cerchi per vedere i passaggi in tempo reale.</p>
       </section>'''
+
+NOTA_RISPOSTE = "I tempi comprendono i tratti a piedi. I numeri tra parentesi sono i codici scritti sul cartello della fermata."
+
+def _nome_codice(codice: str, gtfs: Gtfs) -> str:
+    return f"<strong>{e(gtfs.fermata(codice).nome)}</strong> ({e(codice)})"
+
+def testo_tratta(t: Tratta, gtfs: Gtfs) -> str:
+    """Il testo accanto al punto della linea del tempo: «52 da Porta Nuova (40) a Treviso (1765), 9 fermate»."""
+    if t.modo == "piedi":
+        meta = f"a {_nome_codice(t.scendi, gtfs)}" if t.scendi else e(t.fino)
+        return f"{icona(ICONA_MODO['piedi'])}{t.minuti} min fino {meta}"
+    chip = "".join(f'<span class="line">{e(x)}</span>' for x in t.linee)
+    tratto = (f"da {_nome_codice(t.sali, gtfs)} a {_nome_codice(t.scendi, gtfs)}" if t.sali
+              else f"fino a {_nome_codice(t.scendi, gtfs)}")
+    fermate = "" if t.fermate is None else (", una fermata" if t.fermate == 1 else f", {t.fermate} fermate")
+    return f"{chip} {tratto}{fermate}"
+
+def html_risposta(p: Partenza, gtfs: Gtfs) -> str:
+    """Un riquadro bianco nella fascia: da dove, quanto, come. Senza tratte: il tempo e i passi di oggi."""
+    alt = f'\n            <p class="alt">{in_linea(p.dopo, gtfs)}</p>' if p.dopo else ""
+    if not p.tratte:
+        passi = "\n".join(_passo(x, gtfs) for x in p.passi)
+        return (f'          <article class="risposta">\n'
+                f'            <div class="risposta-testa"><h3>{e(p.da)}</h3><p class="tempo">{e(p.tempo)}</p></div>\n'
+                f'            <ol class="timeline">\n{passi}\n            </ol>{alt}\n'
+                f'          </article>')
+    tratte = "\n".join(
+        f'              <li class="tratta {"piedi" if t.modo == "piedi" else "mezzo"}">'
+        f'<span class="punto" aria-hidden="true"></span><span class="testo">{testo_tratta(t, gtfs)}</span></li>'
+        for t in p.tratte)
+    return (f'          <article class="risposta">\n'
+            f'            <div class="risposta-testa"><h3>{e(p.da)}</h3><p class="minuti">{e(p.minuti)} <span>min</span></p></div>\n'
+            f'            <p class="titolo-percorso">{e(p.titolo_mostrato)}</p>\n'
+            f'            <ol class="tratte">\n{tratte}\n            </ol>{alt}\n'
+            f'          </article>')
+
+def html_risposte(l: Luogo, gtfs: Gtfs, nota: str) -> str:
+    """Le risposte nella fascia blu: al massimo tre riquadri affiancati, la nota sotto."""
+    riquadri = "\n".join(html_risposta(p, gtfs) for p in l.partenze)
+    return (f'        <section class="risposte" aria-labelledby="risposte-h">\n'
+            f'          <h2 id="risposte-h" class="sr">Da dove parti</h2>\n'
+            f'          <div class="risposte-griglia">\n{riquadri}\n          </div>\n'
+            f'          <p class="nota">{nota}</p>\n'
+            f'        </section>')
+
+def html_ritorno(l: Luogo, gtfs: Gtfs) -> str:
+    """Il ritorno: la lista «Per Porta Susa | come», se la scheda ce l'ha, e sotto il testo con le note."""
+    lista = ""
+    if l.ritorno_per:
+        righe = "\n".join(f'          <div><dt>Per {e(r.per)}</dt><dd>{in_linea(r.come, gtfs)}</dd></div>' for r in l.ritorno_per)
+        lista = f'        <dl class="ritorno-lista">\n{righe}\n        </dl>\n'
+    nota = f'        <div class="ritorno-nota">{blocchi(l.ritorno, gtfs)}</div>\n'
+    return f'      <section class="ritorno">\n        <h2>Il ritorno</h2>\n{lista}{nota}      </section>'
+
+def gruppi_fermate(l: Luogo | Posto, gtfs: Gtfs) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Le fermate con lo stesso nome insieme, nell'ordine della scheda: [(nome, [(codice, linee_html), ...]), ...]."""
+    gruppi: dict[str, list[tuple[str, str]]] = {}
+    for nome, codice, linee in fermate_righe(l, gtfs):
+        gruppi.setdefault(nome, []).append((codice, linee))
+    return list(gruppi.items())
+
+def html_fermate(l: Luogo, gtfs: Gtfs) -> str:
+    """Le fermate: le linee della piazza, poi una fisarmonica per nome di fermata."""
+    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in l.riquadri.linee)
+    voci = []
+    for nome, codici in gruppi_fermate(l, gtfs):
+        nota = f"· fermata {e(codici[0][0])}" if len(codici) == 1 else f"· {len(codici)} fermate"
+        righe = "\n".join(
+            f'            <li data-codice="{e(c)}"><span class="code"><span class="sr">codice </span>{e(c)}</span> '
+            f'<span class="lines">{linee}</span></li>' for c, linee in codici)
+        voci.append(f'        <details>\n'
+                    f'          <summary><strong>{e(nome)}</strong> <span class="nota">{nota}</span></summary>\n'
+                    f'          <ul class="fermate-codici">\n{righe}\n          </ul>\n'
+                    f'        </details>')
+    return (f'      <section class="fermate">\n'
+            f'        <h2>{e(l.titolo_fermate)}</h2>\n'
+            f'        <p class="fermate-linee">Linee {chip}. Apri una fermata per vedere direzioni e codici.</p>\n'
+            f'        <div class="fermate-gruppi">\n{chr(10).join(voci)}\n        </div>\n'
+            f'        <p class="meta">Il codice è scritto sul cartello della fermata: in arrivaTO lo cerchi per vedere i passaggi in tempo reale.</p>\n'
+            f'      </section>')
+
+def html_laterale_luogo(l: Luogo, gtfs: Gtfs) -> str:
+    """Colonna di destra della guida: avvisi di questi giorni, data di controllo, racconto se c'è."""
+    parti = []
+    if l.in_questi_giorni:
+        parti.append(f'        <section class="riquadro-chiaro">\n          <h2>In questi giorni</h2>\n'
+                     f'          {blocchi(l.in_questi_giorni, gtfs)}\n        </section>')
+    parti.append(f'        <section class="riquadro-bordo">\n'
+                 f'          <h2>Controllato il {data_lunga(l.ultimo_controllo)}</h2>\n'
+                 f'          <p>Su orari GTT e Muoversi a Torino. Prima di partire guarda gli avvisi GTT: deviazioni e scioperi cambiano i percorsi.</p>\n'
+                 f'        </section>')
+    if l.corpo.strip():
+        parti.append(f'        <section class="racconto">\n          <h2>Che cos\'è</h2>\n          {blocchi(l.corpo, gtfs)}\n        </section>')
+    return "\n".join(parti)
 
 _DATA_IN_CODA = re.compile(r",\s*(?:\w+\s+)?\d{1,2}(?:\s*[–-]\s*\d{1,2})?\s+(?:" + "|".join(MESI) + r")(?:\s+\d{4})?$")
 _PREPOSIZIONI = ("all'", "al ", "allo ", "alla ", "ai ", "agli ", "alle ", "a ")
@@ -229,10 +323,10 @@ def pagina_luogo(l: Luogo, gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: da
 {eventi_qui}      <div class="story">
       <div class="col">
 {html_partenze(l, gtfs)}
-{html_ritorno(l, gtfs)}
+{_html_ritorno_vecchia(l, gtfs)}
       </div>
       <div class="col">
-{html_fermate(l, gtfs)}
+{_html_fermate_vecchia(l, gtfs)}
 {giorni}      </div>
       </div>
 {faq}{con_arrivato(l.linea_invito)}
