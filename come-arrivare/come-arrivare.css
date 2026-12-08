@@ -365,7 +365,7 @@ dl.ritorno-lista dd { flex:1 1 260px; min-width:0; margin:0; }
 .ritorno-nota > :last-child { margin-bottom:0; }
 .fermate-linee { margin:0 0 10px; color:var(--ink-soft); line-height:1.9; }
 .fermate-gruppi { border-top:1px solid var(--rule); }
-.fermate-gruppi summary .nota { color:var(--ink-mute); font-weight:700; }
+.fermate-gruppi summary .nota { color:var(--ink-mute); font-weight:700; margin-left:.35em; }
 ul.fermate-codici { list-style:none; margin:0 0 16px; padding:0 48px 0 0; display:grid; gap:8px; }
 ul.fermate-codici li { line-height:1.9; color:var(--ink-soft); }
 ul.fermate-codici .code { font-weight:800; font-variant-numeric:tabular-nums; background:rgba(12,18,32,.06); border-radius:8px; padding:2px 8px; margin-right:4px; color:var(--ink); }
