@@ -23,8 +23,20 @@ INSTAGRAM = re.compile(r"^https://(www\.)?instagram\.com/")
 PROFILO = re.compile(r"^[a-z0-9._]{1,30}$")
 FILE_PROFILI = "dati/profili-locali.toml"
 MESE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
+GIORNI_BREVI = {"lun": "lunedì", "mar": "martedì", "mer": "mercoledì", "gio": "giovedì", "ven": "venerdì",
+                "sab": "sabato", "dom": "domenica"}
+_G = "(?:lun|mar|mer|gio|ven|sab|dom)"
+GIORNI_RE = re.compile(rf"^{_G}(?:-{_G})?(?:,{_G}(?:-{_G})?)*$")
+ORA = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+TELEFONO = re.compile(r"^\+39\d{6,11}$")
+PRENOTAZIONI = ("online", "telefono", "online e telefono", "non serve")
+FONTI_INFO = {"sito": "sul sito del locale", "instagram": "sul profilo Instagram del locale",
+              "prenotazione": "sulla pagina di prenotazione del locale"}
+CAMPI_INFO = ("orario", "chiuso", "prenotazione", "telefono", "prenota_url", "prezzo", "menu_url", "pagamenti",
+              "instagram", "servizi")
+ELENCO_MAX = 8
 NOTI = {"tipo", "nome", "categoria", "etichetta", "mese", "indirizzo", "coordinate", "ne_parlano", "apertura",
-        "sito", "descrizione", "ultimo_controllo"}
+        "sito", "descrizione", "ultimo_controllo", *CAMPI_INFO, "fonte_info"}
 CAMPI_CITAZIONE = {"testata", "url", "data"}
 
 
@@ -33,6 +45,32 @@ class Citazione:
     testata: str
     url: str
     data: date
+
+
+@dataclass(frozen=True)
+class Orario:
+    giorni: str   # «mar-sab», «dom», «lun,mer»
+    dalle: str    # «19:00»
+    alle: str     # «23:30»
+
+
+@dataclass(frozen=True)
+class InfoLocale:
+    orario: tuple[Orario, ...] = ()
+    chiuso: str | None = None
+    prenotazione: str | None = None      # "online", "telefono", "online e telefono", "non serve"
+    telefono: str | None = None          # "+393348244232"
+    prenota_url: str | None = None
+    prezzo: str | None = None
+    menu_url: str | None = None
+    pagamenti: tuple[str, ...] = ()
+    instagram: str | None = None         # "smelt.torino", senza @
+    servizi: tuple[str, ...] = ()
+    fonte_info: str | None = None        # "sito", "instagram", "prenotazione"
+
+    @property
+    def vuota(self) -> bool:
+        return not any(getattr(self, k) for k in CAMPI_INFO)
 
 
 @dataclass
@@ -48,6 +86,7 @@ class Locale:
     descrizione: str
     ultimo_controllo: date
     posto: Posto
+    info: InfoLocale = InfoLocale()
 
 
 def _data(valore, file: str, campo: str, esempio: str) -> date:
@@ -130,6 +169,82 @@ def _ne_parlano(valore, ultimo: date, file: str, profili: dict[str, str | None])
     return citazioni
 
 
+def _elenco(valore, file: str, campo: str) -> tuple[str, ...]:
+    if not isinstance(valore, list) or not valore or len(valore) > ELENCO_MAX:
+        raise SchedaError(f"serve un elenco da 1 a {ELENCO_MAX} voci", file, campo)
+    return tuple(_etichetta(v, file, campo) for v in valore)
+
+
+def _orario(valore, file: str) -> tuple[Orario, ...]:
+    if not isinstance(valore, list) or not valore:
+        raise SchedaError('serve un elenco di { giorni = "mar-sab", dalle = "19:00", alle = "23:30" }', file, "orario")
+    fasce = []
+    for v in valore:
+        if not isinstance(v, dict) or set(v) != {"giorni", "dalle", "alle"}:
+            raise SchedaError("ogni fascia vuole solo giorni, dalle e alle", file, "orario")
+        if not isinstance(v["giorni"], str) or not GIORNI_RE.match(v["giorni"]):
+            raise SchedaError("giorni come lun, mar, mer, gio, ven, sab, dom; intervalli con il trattino: mar-sab", file, "orario")
+        for k in ("dalle", "alle"):
+            if not isinstance(v[k], str) or not ORA.match(v[k]):
+                raise SchedaError(f"{k}: serve l'ora come HH:MM, per esempio 19:00", file, "orario")
+        fasce.append(Orario(v["giorni"], v["dalle"], v["alle"]))
+    return tuple(fasce)
+
+
+def _info(c: dict, file: str) -> InfoLocale:
+    if not any(k in c for k in CAMPI_INFO):
+        if "fonte_info" in c:
+            raise SchedaError("fonte_info serve solo se la scheda ha delle info utili", file, "fonte_info")
+        return InfoLocale()
+    fonte = c.get("fonte_info")
+    if fonte not in FONTI_INFO:
+        raise SchedaError(f"serve fonte_info, uno tra: {', '.join(FONTI_INFO)}. Le info utili vengono solo dai canali del locale",
+                          file, "fonte_info")
+    telefono = None
+    if "telefono" in c:
+        telefono = _stringa(c["telefono"], file, "telefono")
+        if not TELEFONO.match(telefono):
+            raise SchedaError('serve il numero con il prefisso, senza spazi: "+393348244232"', file, "telefono")
+    prenotazione = None
+    if "prenotazione" in c:
+        prenotazione = _stringa(c["prenotazione"], file, "prenotazione")
+        if prenotazione not in PRENOTAZIONI:
+            raise SchedaError(f"scegli tra: {', '.join(PRENOTAZIONI)}", file, "prenotazione")
+    instagram = None
+    if "instagram" in c:
+        instagram = _stringa(c["instagram"], file, "instagram")
+        if not PROFILO.match(instagram):
+            raise SchedaError("il nome del profilo, minuscolo e senza @", file, "instagram")
+    return InfoLocale(
+        orario=_orario(c["orario"], file) if "orario" in c else (),
+        chiuso=_etichetta(c["chiuso"], file, "chiuso") if "chiuso" in c else None,
+        prenotazione=prenotazione, telefono=telefono,
+        prenota_url=_https(c["prenota_url"], file, "prenota_url") if "prenota_url" in c else None,
+        prezzo=_etichetta(c["prezzo"], file, "prezzo") if "prezzo" in c else None,
+        menu_url=_https(c["menu_url"], file, "menu_url") if "menu_url" in c else None,
+        pagamenti=_elenco(c["pagamenti"], file, "pagamenti") if "pagamenti" in c else (),
+        instagram=instagram,
+        servizi=_elenco(c["servizi"], file, "servizi") if "servizi" in c else (),
+        fonte_info=fonte)
+
+
+def telefono_mostrato(numero: str) -> str:
+    n = numero.removeprefix("+39")
+    return f"{n[:3]} {n[3:6]} {n[6:]}" if n.startswith("3") else f"{n[:3]} {n[3:7]} {n[7:]}"
+
+
+def _un_giorno(parte: str) -> str:
+    if "-" in parte:
+        a, b = parte.split("-")
+        return f"da {GIORNI_BREVI[a]} a {GIORNI_BREVI[b]}"
+    return GIORNI_BREVI[parte]
+
+
+def giorni_mostrati(giorni: str) -> str:
+    parti = [_un_giorno(p) for p in giorni.split(",")]
+    return parti[0] if len(parti) == 1 else ", ".join(parti[:-1]) + " e " + parti[-1]
+
+
 def carica_locale(testo: str, file: str, gtfs: Gtfs, profili: dict[str, str | None] | None = None) -> Locale:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
@@ -165,6 +280,7 @@ def carica_locale(testo: str, file: str, gtfs: Gtfs, profili: dict[str, str | No
         apertura = _data(c["apertura"], file, "apertura", "2026-12-01")
         if apertura > ultimo + timedelta(days=GIORNI_IN_ANTICIPO):
             raise SchedaError(f"l'apertura è più di {GIORNI_IN_ANTICIPO} giorni dopo l'ultimo controllo", file, "apertura")
+    info = _info(c, file)
     posto = crea_posto(slug, nome, indirizzo, c.get("coordinate"), sito or ne_parlano[0].url, ultimo, gtfs, file)
     return Locale(slug=slug, nome=nome, categoria=categoria, etichetta=etichetta, mese=mese, ne_parlano=ne_parlano,
-                  apertura=apertura, sito=sito, descrizione=descrizione, ultimo_controllo=ultimo, posto=posto)
+                  apertura=apertura, sito=sito, descrizione=descrizione, ultimo_controllo=ultimo, posto=posto, info=info)
