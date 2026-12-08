@@ -1,5 +1,5 @@
 # motore/archivio.py
-# L'archivio «Come arrivare» (ricerca, pillole, card), le pagine di categoria e di zona, l'indice di ricerca.
+# L'archivio «Come arrivare» (fascia con ricerca, agenda della settimana, elenco dei posti), le pagine di categoria e di zona, l'indice di ricerca.
 import re
 import unicodedata
 from collections.abc import Iterable
@@ -12,8 +12,8 @@ from .gtfs import Gtfs
 from .icone import ICONA_CATEGORIA, icona
 from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 from .luogo import Luogo
-from .eventi_pagine import card_evento, linee_evento, url_evento
-from .pagine import nome_breve
+from .eventi_pagine import linee_evento, url_evento
+from .pagine import SCRIPT_SLIDER, nome_breve
 from .locali_pagine import mesi_in_elenco
 from .tempo import ROME
 from .testo import testo_semplice
@@ -23,7 +23,7 @@ ARCHIVIO_TITOLO = "Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo 
 ARCHIVIO_DESCRIZIONE = "Guide pratiche per arrivare con bus, tram e metro GTT nei luoghi più cercati di Torino: Allianz Stadium, Inalpi Arena, Museo Egizio, Villaggio di Natale, aeroporto di Caselle."
 ARCHIVIO_OG_ALT = "Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto: guida di arrivaTO con linee e tempi."
 ARCHIVIO_H1 = "Come arrivare con i mezzi a Torino"
-ARCHIVIO_LEDE = "Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino."
+ARCHIVIO_LEDE = "Per ogni posto: che linea prendere, da dove e quanto ci metti."
 OG_INDICE = f"{BASE}come-arrivare/og-index.jpg"
 
 # Scritti a mano: articoli e preposizioni cambiano da categoria a categoria.
@@ -173,21 +173,27 @@ def prima_partenza(l: Luogo) -> PrimaPartenza:
     return PrimaPartenza(None, None, tuple(l.riquadri.linee), None)
 
 
-def _card(l: Luogo, gtfs: Gtfs) -> str:
-    chip = " ".join(f'<span class="line">{e(x)}</span>' for x in l.riquadri.linee)
-    return (f'        <li class="card-luogo" data-categoria="{e(l.categoria)}" data-zona="{e(l.zona)}" data-linee="{e(" ".join(_senza_accenti(x) for x in linee_luogo(l, gtfs)))}" data-cerca="{e(_testo_cerca(l, gtfs))}">\n'
-            f'          <span class="card-ic">{icona(ICONA_CATEGORIA[l.categoria])}</span>\n'
-            f'          <div class="card-body">\n'
-            f'            <h2><a href="/come-arrivare/{e(l.slug)}.html">{e(l.h1)}</a></h2>\n'
-            f'            <p class="card-tag">{e(CATEGORIE[l.categoria])} · {e(ZONE[l.zona])}</p>\n'
-            f'            <p class="card-lines"><span class="sr">Linee: </span>{chip}</p>\n'
-            f'            <p class="card-text">{e(_una_riga(l.risposta, gtfs))}</p>\n'
-            f'          </div>\n'
+def _chip(linee: Iterable[str]) -> str:
+    return '<span class="linee"><span class="sr">Linee: </span>' + " ".join(f'<span class="line">{e(x)}</span>' for x in linee) + "</span>"
+
+
+def _posto(l: Luogo, gtfs: Gtfs) -> str:
+    pp = prima_partenza(l)
+    if pp.da:
+        minuti = f'<span class="min">{e(pp.minuti)} <span>min</span></span>' if pp.minuti else ""
+        partenza = (f'<span class="da">{e(pp.da)}</span><span class="da-breve" aria-hidden="true">{e(pp.da_breve)}</span>'
+                    f'{_chip(pp.linee)}{minuti}')
+    else:
+        partenza = _chip(pp.linee)
+    return (f'        <li class="posto" data-categoria="{e(l.categoria)}" data-zona="{e(l.zona)}" data-linee="{e(" ".join(_senza_accenti(x) for x in linee_luogo(l, gtfs)))}" data-cerca="{e(_testo_cerca(l, gtfs))}">\n'
+            f'          <h3><a href="/come-arrivare/{e(l.slug)}.html">{e(l.nome)}</a></h3>\n'
+            f'          <p class="zona">{e(ZONE[l.zona])}</p>\n'
+            f'          <p class="partenza">{partenza}</p>\n'
             f'        </li>')
 
 
-def _cards(luoghi: list[Luogo], gtfs: Gtfs) -> str:
-    return '      <ul class="cards">\n' + "\n".join(_card(l, gtfs) for l in _ordinati(luoghi)) + "\n      </ul>"
+def _posti(luoghi: list[Luogo], gtfs: Gtfs) -> str:
+    return '      <ul class="posti-lista">\n' + "\n".join(_posto(l, gtfs) for l in _ordinati(luoghi)) + "\n      </ul>"
 
 
 def _pillola(href: str, testo: str, corrente: bool, categoria: str | None = None, ic: str = "") -> str:
@@ -213,19 +219,16 @@ def _pillole_zone(luoghi: list[Luogo], attiva: str | None) -> str:
 def _per_zona(luoghi: list[Luogo]) -> str:
     voci = "\n".join(f'          <li><a href="/come-arrivare/zona/{z}/">{icona("location_on")}{e(ZONE[z])}</a></li>'
                      for z in zone_usate(luoghi))
-    return f'      <section class="per-zona" aria-labelledby="per-zona">\n        <h2 id="per-zona">Per zona</h2>\n        <ul class="zone-links">\n{voci}\n        </ul>\n      </section>'
+    return f'      <details class="per-zona"><summary>Cerca per zona</summary><ul class="zone-links">\n{voci}\n      </ul></details>\n'
 
 
-def _pagina(testa: str, hero: str, sotto_hero: str, luoghi: list[Luogo], gtfs: Gtfs, fondo: str = "", script: str = "") -> str:
+def _pagina(testa: str, cover: str, sotto_cover: str, posti_html: str, fondo: str = "", script: str = "") -> str:
     corpo = f'''<body>
 {testata("guide")}
   <div class="wrap wide guide archivio">
     <main class="guide-main">
-      <div class="hero-archivio">
-{hero}
-      </div>
-{sotto_hero}
-{_cards(luoghi, gtfs)}
+{cover}
+{sotto_cover}{posti_html}
 {fondo}{con_arrivato(None)}
     </main>
 {piede()}
@@ -236,42 +239,46 @@ def _pagina(testa: str, hero: str, sotto_hero: str, luoghi: list[Luogo], gtfs: G
     return testa + "\n" + corpo
 
 
-SCORCIATOIE = (
-    ("/eventi/", "event", "Eventi a Torino", "Concerti, partite e feste: le date e come arrivarci"),
-    ("/locali/", "storefront", "Locali del mese", "I posti di cui si parla, con le fermate vicine"),
-)
-
-
-def _scorciatoie(eventi: list[Evento], locali, adesso: datetime | None) -> str:
-    """Le porte verso eventi e locali del mese, come card: solo per le sezioni che hanno qualcosa da mostrare."""
+def _altre_sezioni(eventi: list[Evento], locali, adesso: datetime | None) -> str:
+    """La riga sotto l'elenco con le porte verso eventi e locali del mese: solo per le sezioni che hanno qualcosa da mostrare."""
     if adesso is None:
         return ""
-    attive = {"/eventi/": bool(prossimi(eventi, adesso)),
-              "/locali/": bool(mesi_in_elenco(list(locali), adesso.astimezone(ROME).date()))}
-    voci = [v for v in SCORCIATOIE if attive[v[0]]]
-    if not voci:
-        return ""
-    righe = "\n".join(
-        f'        <a class="scorciatoia" href="{href}">{icona(ic)}'
-        f'<span class="testo"><strong>{e(titolo)}</strong><span>{e(sotto)}</span></span>'
-        f'{icona("arrow_forward", classe="ic freccia")}</a>' for href, ic, titolo, sotto in voci)
-    return f'      <nav class="scorciatoie" aria-label="Altre sezioni">\n{righe}\n      </nav>\n'
+    frasi = []
+    if prossimi(eventi, adesso):
+        frasi.append('Concerti, partite e feste: <a href="/eventi/">Eventi a Torino</a>.')
+    if mesi_in_elenco(list(locali), adesso.astimezone(ROME).date()):
+        frasi.append('Cerchi un locale? <a href="/locali/">Locali del mese</a>, con le fermate vicine.')
+    return f'      <p class="altre-sezioni">{" ".join(frasi)}</p>\n' if frasi else ""
+
+
+def _riga_agenda(r: RigaAgenda) -> str:
+    return (f'          <li><a class="riga" href="{e(r.url)}">'
+            f'<span class="quando"><time datetime="{e(r.data_iso)}">{e(r.quando)}</time><span class="sotto">{e(r.sotto)}</span></span>'
+            f'<span class="cosa"><strong>{e(r.titolo)}</strong><span class="dove">{e(r.luogo)}</span></span>'
+            f'{_chip(r.linee)}</a></li>')
 
 
 def _settimana(eventi: list[Evento], adesso: datetime | None) -> str:
-    """«Questa settimana» sotto la lede, solo se ci sono eventi nei prossimi 7 giorni."""
+    """«Questa settimana» sotto la fascia, solo se ci sono eventi nei prossimi 7 giorni."""
     if adesso is None or not eventi:
         return ""
-    settimana = questa_settimana(eventi, adesso)
-    if settimana:
-        voci = "\n".join(card_evento(x, adesso, "          ") for x in settimana)
-        return (f'      <section class="settimana" aria-labelledby="settimana-h">\n'
-                f'        <h2 id="settimana-h">Questa settimana</h2>\n'
-                f'        <ul class="cards cards-settimana" tabindex="0" '
-                f'aria-roledescription="carousel" aria-label="Eventi di questa settimana">\n'
-                f'{voci}\n        </ul>\n'
-                f'      </section>\n')
-    return ""
+    righe = righe_settimana(eventi, adesso)
+    if not righe:
+        return ""
+    # Le frecce nascono nascoste: le mostra eventi-slider.js, come nelle guide.
+    frecce = "".join(
+        f'<button type="button" class="freccia" data-verso="{verso}" aria-label="{etichetta}" '
+        f'aria-controls="agenda">{icona(nome)}</button>'
+        for verso, etichetta, nome in (("-1", "Evento precedente", "chevron_left"), ("1", "Evento successivo", "chevron_right")))
+    voci = "\n".join(_riga_agenda(r) for r in righe)
+    return (f'      <section class="settimana" aria-labelledby="settimana-h">\n'
+            f'        <div class="slider-testa">\n'
+            f'          <h2 id="settimana-h">Questa settimana</h2>\n'
+            f'          <a class="tutti" href="/eventi/">Tutti gli eventi</a>\n'
+            f'          <div class="frecce" hidden>{frecce}</div>\n'
+            f'        </div>\n'
+            f'        <ul class="agenda" id="agenda" tabindex="0" aria-label="Eventi di questa settimana">\n{voci}\n        </ul>\n'
+            f'      </section>\n')
 
 
 def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = (), adesso: datetime | None = None, locali=()) -> str:
@@ -280,18 +287,28 @@ def pagina_archivio(luoghi: list[Luogo], gtfs: Gtfs, eventi: Iterable[Evento] = 
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "arrivaTO", "item": BASE},
         {"@type": "ListItem", "position": 2, "name": "Come arrivare", "item": url}]}
-    hero = f'''        <h1>{e(ARCHIVIO_H1)}</h1>
-        <p class="lede">{e(ARCHIVIO_LEDE)}</p>'''
+    cover = f'''      <div class="cover cover-indice">
+        <h1>{e(ARCHIVIO_H1)}</h1>
+        <p class="sottotitolo">{e(ARCHIVIO_LEDE)}</p>
+        <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
+          <label class="sr" for="q">Cerca un posto, un evento o una linea</label>
+          <div class="search-field">{icona("search")}<input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Mole, Allianz, linea 67…"><button type="submit">Cerca</button></div>
+        </form>
+      </div>'''
     eventi = list(eventi)
-    sotto = _settimana(eventi, adesso) + _scorciatoie(eventi, locali, adesso) + f'''      <form class="search" role="search" action="/come-arrivare/" onsubmit="return false" hidden>
-        <label for="q">Cerca un posto, un evento o una linea</label>
-        <div class="search-field">{icona("search")}<input id="q" name="q" type="search" autocomplete="off" spellcheck="false"><button type="submit">Cerca</button></div>
-      </form>
+    settimana = _settimana(eventi, adesso)
+    posti = f'''      <section class="posti" aria-labelledby="posti-h">
+        <h2 id="posti-h">I posti</h2>
 {_pillole_categorie(luoghi, None, filtro=True)}
-      <p class="count" aria-live="polite"></p>'''
+        <p class="count" aria-live="polite"></p>
+{_posti(luoghi, gtfs)}
+        <p class="vuoto" hidden>Nessun posto con questo nome. Prova con una linea, come 67, o con una zona, come Lingotto.</p>
+{_per_zona(luoghi)}      </section>'''
+    script = '  <script src="/come-arrivare/cerca.js" defer></script>\n'
+    if settimana:
+        script += SCRIPT_SLIDER
     testa = head(ARCHIVIO_TITOLO, ARCHIVIO_DESCRIZIONE, "come-arrivare/", OG_INDICE, ARCHIVIO_OG_ALT, [jsonld(ld)])
-    return _pagina(testa, hero, sotto, luoghi, gtfs, _per_zona(luoghi) + "\n",
-                   '  <script src="/come-arrivare/cerca.js" defer></script>\n')
+    return _pagina(testa, cover, settimana, posti, _altre_sezioni(eventi, locali, adesso), script)
 
 
 def _pagina_gruppo(titolo: str, nome: str, percorso: str, scelti: list[Luogo], navigazione: str, gtfs: Gtfs) -> str:
@@ -300,10 +317,18 @@ def _pagina_gruppo(titolo: str, nome: str, percorso: str, scelti: list[Luogo], n
     voci = [("Come arrivare", "/come-arrivare/"), (nome, "/" + percorso)]
     testa = head(titolo, descrizione, percorso, OG_INDICE, f"{h1}: guida di arrivaTO con linee e tempi.",
                  [jsonld(briciole_jsonld(voci))], og_type="website")
-    hero = f'''        {briciole([("Come arrivare", "/come-arrivare/"), (nome, None)])}
-        <h1>{e(h1)}</h1>'''
-    quante = "1 guida" if len(scelti) == 1 else f"{len(scelti)} guide"
-    return _pagina(testa, hero, f'{navigazione}\n      <p class="count">{quante}</p>', scelti, gtfs)
+    cover = f'''      <div class="cover cover-indice">
+        {briciole([("Come arrivare", "/come-arrivare/"), (nome, None)])}
+        <h1>{e(h1)}</h1>
+      </div>'''
+    quanti = "1 posto" if len(scelti) == 1 else f"{len(scelti)} posti"
+    posti = f'''      <section class="posti" aria-labelledby="posti-h">
+        <h2 id="posti-h" class="sr">I posti</h2>
+{navigazione}
+        <p class="count">{quanti}</p>
+{_posti(scelti, gtfs)}
+      </section>'''
+    return _pagina(testa, cover, "", posti)
 
 
 def pagina_categoria(categoria: str, luoghi: list[Luogo], gtfs: Gtfs) -> str:

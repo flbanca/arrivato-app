@@ -1,5 +1,5 @@
-// Archivio «Come arrivare»: ricerca e filtri sulle card già nella pagina.
-// Filtra solo le card già presenti nella pagina: non scarica mai indice.json.
+// Archivio «Come arrivare»: ricerca e filtri sui posti (li.posto) già nella pagina.
+// Filtra solo i posti già presenti nella pagina: non scarica mai indice.json.
 // Niente librerie, niente richieste di rete. Senza JavaScript il form resta nascosto
 // e le pillole restano link alle pagine di categoria.
 (function () {
@@ -7,7 +7,8 @@
   var form = document.querySelector("form.search");
   var input = document.getElementById("q");
   var count = document.querySelector(".count");
-  var cards = Array.prototype.slice.call(document.querySelectorAll("li.card-luogo"));
+  var vuoto = document.querySelector(".vuoto");
+  var cards = Array.prototype.slice.call(document.querySelectorAll("li.posto"));
   var pills = Array.prototype.slice.call(document.querySelectorAll(".filters a[data-categoria]"));
   if (!form || !input || !count || !cards.length) return;
 
@@ -24,7 +25,7 @@
     cards.forEach(function (card) {
       var testo = card.getAttribute("data-cerca") || "";
       var linee = (card.getAttribute("data-linee") || "").split(" ");
-      // Solo cifre (es. «4», «72»): deve essere proprio una linea della card, non un pezzo di testo.
+      // Solo cifre (es. «4», «72»): deve essere proprio una linea del posto, non un pezzo di testo.
       var ok = (!categoria || card.getAttribute("data-categoria") === categoria) &&
         parole.every(function (p) {
           return /^\d+$/.test(p) ? linee.indexOf(p) !== -1 : testo.indexOf(p) !== -1;
@@ -32,12 +33,8 @@
       card.hidden = !ok;
       if (ok) visibili++;
     });
-    var q = input.value.trim();
-    if (visibili === 0) {
-      count.textContent = q ? "Nessuna guida per “" + q + "”" : "Nessuna guida";
-    } else {
-      count.textContent = visibili === 1 ? "1 guida" : visibili + " guide";
-    }
+    count.textContent = visibili === 0 ? "Nessun posto" : visibili === 1 ? "1 posto" : visibili + " posti";
+    if (vuoto) vuoto.hidden = visibili !== 0;
   }
 
   pills.forEach(function (pill) {

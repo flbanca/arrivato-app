@@ -180,7 +180,7 @@ class PaginaLuogo(unittest.TestCase):
         from dataclasses import replace
         html = pagina_luogo(replace(L, cta_linea=""), G)
         self.assertNotIn("Quando passa il prossimo", html)
-        self.assertIn("Con arrivaTO", html)
+        self.assertIn("Una volta alla fermata, ci pensa l'app.", html)
 
     def test_cta_linea_scelta(self):
         from dataclasses import replace

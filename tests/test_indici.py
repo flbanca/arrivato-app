@@ -57,7 +57,7 @@ class Indici(unittest.TestCase):
     def test_archivio(self):
         h = pagina_archivio([L], G)
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/come-arrivare/">', h)
-        self.assertIn('<a href="/come-arrivare/allianz-stadium.html">Come arrivare all&#x27;Allianz Stadium con i mezzi</a>', h)
+        self.assertIn('<a href="/come-arrivare/allianz-stadium.html">Allianz Stadium</a>', h)
         self.assertIn('aria-current="page"', h)
 
     def test_archivio_testi_del_sito_live(self):
@@ -66,7 +66,7 @@ class Indici(unittest.TestCase):
         self.assertIn('<meta name="description" content="Guide pratiche per arrivare con bus, tram e metro GTT nei luoghi più cercati di Torino: Allianz Stadium, Inalpi Arena, Museo Egizio, Villaggio di Natale, aeroporto di Caselle.">', h)
         self.assertIn('content="Come arrivare con i mezzi GTT a Torino: stadio, arena, Museo Egizio, aeroporto: guida di arrivaTO con linee e tempi."', h)
         self.assertIn("<h1>Come arrivare con i mezzi a Torino</h1>", h)
-        self.assertIn('<p class="lede">Linee, fermate e tempi per i luoghi dove si va più spesso. Controllati sugli orari GTT e Muoversi a Torino.</p>', h)
+        self.assertIn('<p class="sottotitolo">Per ogni posto: che linea prendere, da dove e quanto ci metti.</p>', h)
 
     def test_sitemap_locali(self):
         from tests.test_locale import L0

@@ -67,7 +67,7 @@ def piede() -> str:
     </footer>'''
 
 def con_arrivato(linea: str | None = None, campagna: str = "come-arrivare") -> str:
-    titolo = f"Quando passa il prossimo {e(linea)}?" if linea else "Con arrivaTO"
+    titolo = f"Quando passa il prossimo {e(linea)}?" if linea else "Una volta alla fermata, ci pensa l'app."
     return f'''      <section class="invito con-arrivato">
         <div class="invito-testo">
           <h2>{titolo}</h2>

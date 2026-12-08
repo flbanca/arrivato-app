@@ -1,16 +1,16 @@
-// «Prossimi eventi qui»: mostra le frecce, scorre di una card, nasconde la freccia che non serve
+// «Prossimi eventi qui» nelle guide e «Questa settimana» nell'indice: mostra le frecce, scorre di una voce, nasconde la freccia che non serve
 // e toglie la sfumatura alla fine. Senza questo file la fila scorre lo stesso.
 (function () {
   var fermo = window.matchMedia("(prefers-reduced-motion: reduce)");
-  document.querySelectorAll(".prossimi-eventi").forEach(function (sezione) {
-    var fila = sezione.querySelector(".eventi-qui");
+  document.querySelectorAll(".prossimi-eventi, .settimana").forEach(function (sezione) {
+    var fila = sezione.querySelector(".eventi-qui, .agenda");
     var frecce = sezione.querySelector(".frecce");
     if (!fila || !frecce) return;
     var indietro = frecce.querySelector('[data-verso="-1"]');
     var avanti = frecce.querySelector('[data-verso="1"]');
 
     function passo() {
-      var card = fila.querySelector("li.serie");
+      var card = fila.querySelector("li");
       var gap = parseFloat(getComputedStyle(fila).columnGap) || 0;
       return card ? card.getBoundingClientRect().width + gap : fila.clientWidth * 0.8;
     }
