@@ -40,6 +40,10 @@ AMMESSI: dict[str, tuple[set[str], set[str]]] = {
             "Apple Maps (su iPhone).",
         },
     ),
+    "novita": (
+        {"In arrivo a dicembre 2026: la versione è in verifica presso Apple."},  # 1.6 uscita il 2026-12-07
+        {"Sull'App Store dal 7 dicembre 2026."},  # 1.6 uscita il 2026-12-07
+    ),
 }
 
 class TestiServizio(unittest.TestCase):
