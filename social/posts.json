@@ -605,6 +605,79 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
+      "status": "skipped",
+      "note": "sostituito dal post 2026-12-10-biblioteca-centrale: nel feed vanno le cose che succedono in città"
+    },
+    {
+      "id": "2026-12-09-cremonini-oggi",
+      "type": "story",
+      "publish_at": "2026-12-09T12:30:00+01:00",
+      "image": "img/storia-cremonini-9-dicembre.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia su fondo blu notte: Inalpi Arena, corso Sebastopoli 123. Oggi in concerto Cesare Cremonini all'Inalpi Arena. Andata: tram 10 fino a Filadelfia, poi 5–8 minuti a piedi; da Porta Susa sono circa 25 minuti in tutto. Ritorno: dopo il concerto le corse si diradano, guarda il prossimo passaggio prima di uscire. Fermata Filadelfia, 5 minuti, linea 10. App non ufficiale.",
+      "check_before": [
+        "date dei concerti: pagina dell'Inalpi Arena https://www.inalpiarena.it/eventi/cesare-cremonini-tickets-ae211034 (9, 10 e 12 dicembre, nessun rinvio; letta l'8/12)"
+      ],
+      "publish": "automatica",
+      "approved": true,
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-10-biblioteca-centrale",
+      "type": "feed",
+      "publish_at": "2026-12-10T18:15:00+01:00",
+      "image": "img/biblioteca-centrale-10-dicembre.jpg",
+      "caption": "Venerdì 11 dicembre apre la nuova Biblioteca Centrale di Torino, negli spazi di Torino Esposizioni al Valentino. Tre giorni di festa con incontri, letture, mostre e visite guidate.\n\nVenerdì 11 dalle 12 alle 24\nSabato 12 dalle 9 alle 24\nDomenica 13 dalle 9 alle 17\n\nL'ingresso è gratuito fino a esaurimento dei posti; alcuni appuntamenti chiedono la prenotazione. Il programma è sul sito di VALE.\n\nCome arrivare: il bus 67 ferma a Torino Esposizioni, davanti all'ingresso di corso Massimo d'Azeglio 15. Il tram 9 ferma a D'Azeglio Cap e a Ormea, a due passi. Con la metro si scende a Nizza e si cammina una decina di minuti.\n\nIn arrivaTO trovi i passaggi in tempo reale alla fermata. Fonte: Biblioteche civiche torinesi. App non ufficiale.\n\n#torino #bibliotecacentrale #torinoesposizioni #valentino #mezzipubblici",
+      "alt_text": "Grafica su fondo chiaro azzurro e lilla: corso Massimo d'Azeglio 15, Torino. Venerdì apre la nuova Biblioteca Centrale. Tre giorni di festa a Torino Esposizioni. Venerdì 11 dicembre dalle 12 alle 24, sabato 12 dalle 9 alle 24, domenica 13 dalle 9 alle 17. Ingresso gratuito. Il bus 67 ferma davanti, il tram 9 è a due passi. Fermata Torino Esposizioni, 1 minuto a piedi, linea 67. App non ufficiale.",
+      "location": "Torino Esposizioni",
+      "check_before": [
+        "date e orari: Biblioteche civiche torinesi https://bct.comune.torino.it/comunicazioni/apertura-biblioteca-centrale-11-12-13-dicembre-2026 e comunicato della Città n. 513 (letti il 7/12)",
+        "ok al post"
+      ],
+      "publish": "automatica",
+      "approved": true,
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-10-cremonini-oggi",
+      "type": "story",
+      "publish_at": "2026-12-10T12:30:00+01:00",
+      "image": "img/storia-cremonini-9-dicembre.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia su fondo blu notte: Inalpi Arena, corso Sebastopoli 123. Oggi in concerto Cesare Cremonini all'Inalpi Arena. Andata: tram 10 fino a Filadelfia, poi 5–8 minuti a piedi; da Porta Susa sono circa 25 minuti in tutto. Ritorno: dopo il concerto le corse si diradano, guarda il prossimo passaggio prima di uscire. Fermata Filadelfia, 5 minuti, linea 10. App non ufficiale.",
+      "check_before": [
+        "date dei concerti: pagina dell'Inalpi Arena https://www.inalpiarena.it/eventi/cesare-cremonini-tickets-ae211034 (9, 10 e 12 dicembre, nessun rinvio; letta l'8/12)"
+      ],
+      "publish": "automatica",
+      "approved": true,
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-11-biblioteca-apre",
+      "type": "story",
+      "publish_at": "2026-12-11T09:00:00+01:00",
+      "image": "img/storia-biblioteca-11-dicembre.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia su fondo blu notte: corso Massimo d'Azeglio 15, Torino. Oggi apre la nuova Biblioteca Centrale. Dalle 12 a mezzanotte, ingresso gratuito. Oggi 12–24, sabato 9–24, domenica 9–17. Il bus 67 ferma davanti, il tram 9 è a due passi. Fermata Torino Esposizioni, 1 minuto a piedi, linea 67. App non ufficiale.",
+      "check_before": [
+        "date e orari: Biblioteche civiche torinesi https://bct.comune.torino.it/comunicazioni/apertura-biblioteca-centrale-11-12-13-dicembre-2026 e comunicato della Città n. 513 (letti il 7/12)"
+      ],
+      "publish": "automatica",
+      "approved": true,
+      "status": "scheduled"
+    },
+    {
+      "id": "2026-12-12-cremonini-oggi",
+      "type": "story",
+      "publish_at": "2026-12-12T12:30:00+01:00",
+      "image": "img/storia-cremonini-9-dicembre.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia su fondo blu notte: Inalpi Arena, corso Sebastopoli 123. Oggi in concerto Cesare Cremonini all'Inalpi Arena. Andata: tram 10 fino a Filadelfia, poi 5–8 minuti a piedi; da Porta Susa sono circa 25 minuti in tutto. Ritorno: dopo il concerto le corse si diradano, guarda il prossimo passaggio prima di uscire. Fermata Filadelfia, 5 minuti, linea 10. App non ufficiale.",
+      "check_before": [
+        "date dei concerti: pagina dell'Inalpi Arena https://www.inalpiarena.it/eventi/cesare-cremonini-tickets-ae211034 (9, 10 e 12 dicembre, nessun rinvio; letta l'8/12)"
+      ],
+      "publish": "automatica",
+      "approved": true,
       "status": "scheduled"
     },
     {
