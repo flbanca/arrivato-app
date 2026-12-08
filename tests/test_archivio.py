@@ -278,6 +278,12 @@ def nome_breve_concerto():
     return nome_breve(CONCERTO)
 
 class PrimaPartenzaPosto(unittest.TestCase):
+    def test_partenza_solo_a_piedi(self):
+        from motore.archivio import _posto
+        a_piedi = Partenza("Da Porta Nuova", None, [], None, "10", None, [Tratta("piedi", minuti=10, fino="al museo")])
+        h = _posto(replace(L, partenze=[a_piedi]), G)
+        self.assertIn('<span class="linee a-piedi">a piedi</span><span class="min">10 <span>min</span></span>', h)
+
     def test_prima_partenza_con_tratte(self):
         p0 = Partenza("Dal centro (piazza Castello)", "circa 35 minuti", ["Bus {72}."], None)  # a testo: saltata
         p1 = Partenza("Da Porta Nuova", None, [], None, "45–50", None,

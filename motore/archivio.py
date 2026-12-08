@@ -178,12 +178,15 @@ def _chip(linee: Iterable[str]) -> str:
     return '<span class="linee"><span class="sr">Linee: </span>' + " ".join(f'<span class="line">{e(x)}</span>' for x in linee) + "</span>"
 
 
+# Partenza fatta solo a piedi (Museo Egizio da Porta Nuova): al posto dei chip.
+_A_PIEDI = '<span class="linee a-piedi">a piedi</span>'
+
 def _posto(l: Luogo, gtfs: Gtfs) -> str:
     pp = prima_partenza(l)
     if pp.da:
         minuti = f'<span class="min">{e(pp.minuti)} <span>min</span></span>' if pp.minuti else ""
         partenza = (f'<span class="da">{e(pp.da)}</span><span class="da-breve" aria-hidden="true">{e(pp.da_breve)}</span>'
-                    f'{_chip(pp.linee)}{minuti}')
+                    f'{_chip(pp.linee) if pp.linee else _A_PIEDI}{minuti}')
     else:
         partenza = _chip(pp.linee)
     return (f'        <li class="posto" data-categoria="{e(l.categoria)}" data-zona="{e(l.zona)}" data-linee="{e(" ".join(_senza_accenti(x) for x in linee_luogo(l, gtfs)))}" data-cerca="{e(_testo_cerca(l, gtfs))}">\n'

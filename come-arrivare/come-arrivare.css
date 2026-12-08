@@ -198,6 +198,7 @@ a.riga .cosa { flex:1 1 auto; min-width:0; }
 a.riga strong { display:block; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:20px; line-height:1.25; overflow-wrap:break-word; }
 a.riga .dove { font-size:15px; color:var(--ink-soft); }
 a.riga .linee, li.posto .linee { display:flex; flex-wrap:wrap; gap:6px; }
+li.posto .a-piedi { font-size:14px; font-weight:700; color:rgba(12,18,32,.72); }
 a.riga .linee { flex:0 1 auto; justify-content:flex-end; }
 a.riga .line, li.posto .line { padding:2px .45em; font-size:15px; font-weight:800; }
 a.riga:hover strong { text-decoration:underline; }
