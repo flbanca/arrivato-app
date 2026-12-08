@@ -42,14 +42,8 @@ nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 .fact .ic { color:var(--accent-deep); width:24px; height:24px; }
 .fact .code { font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink-mute); margin-left:4px; }
 
-/* Il racconto: partenze, ritorno, fermate. */
-.story h2, .faq h2 { margin:0 0 12px; }
-.story .col > section { margin:0 0 20px; }
-.story .card { margin:0 0 20px; }
-.route { background:var(--glass); border:1px solid var(--glass-line); border-radius:20px; box-shadow:var(--shadow); padding:18px 20px; margin:0 0 12px; }
-.route h3 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 12px; }
-.route .time { color:var(--accent-deep); font-size:16px; }
-.route .alt { margin:4px 0 0; font-size:15px; color:var(--ink-soft); }
+/* Domande frequenti. */
+.faq h2 { margin:0 0 12px; }
 ol.timeline { list-style:none; margin:0 0 0 6px; padding:0 0 0 22px; border-left:3px solid rgba(26,108,255,.3); }
 ol.timeline li { position:relative; margin:0 0 12px; padding-left:calc(1.25em + 6px); }
 ol.timeline li:last-child { margin-bottom:0; }
@@ -63,12 +57,7 @@ ul.stops-list .name { font-weight:700; min-width:0; overflow-wrap:break-word; }
 ul.stops-list .code { font-weight:800; font-variant-numeric:tabular-nums; background:rgba(12,18,32,.06); border-radius:8px; padding:2px 8px; }
 ul.stops-list .lines { grid-column:2 / -1; font-size:15px; color:var(--ink-soft); line-height:1.8; }
 ul.stops-list .dist { grid-column:2 / -1; font-size:14px; color:var(--ink-mute); }
-.stops > .meta { margin:12px 0 0; }
 
-/* Sui grandi schermi: partenze e ritorno a sinistra, fermate a destra. */
-@media (min-width: 960px) {
-  .story { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0 24px; align-items:start; }
-}
 
 .guide-main > .card { margin:0 0 20px; }
 .guide-main .card > p, .guide-main details > p { max-width:75ch; }
@@ -154,7 +143,6 @@ ul.zone-links a:focus-visible { border-radius:14px; }
 @media (max-width: 720px) { .wrap.wide .card { padding:22px 18px; } }
 @media (max-width: 480px) {
   .facts { grid-template-columns:1fr; }
-  .route { padding:16px; }
 }
 .sitebar nav a.keep { white-space:nowrap; }
 
@@ -173,7 +161,7 @@ ul.zone-links a:focus-visible { border-radius:14px; }
   background:#fff4e5; border:1.5px solid #b45309; color:var(--ink); font-weight:600; }
 .avviso-concluso .ic { width:24px; height:24px; color:#8a4300; }
 .avviso-concluso a { color:var(--accent-deep); }
-.effetti h2 { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+.effetti h2 { display:flex; gap:8px; align-items:center; }
 .effetti h2 .ic { color:var(--accent-deep); width:26px; height:26px; }
 .racconto > p:first-child { margin-top:0; }
 .racconto > p:last-child { margin-bottom:0; }
@@ -377,3 +365,12 @@ ul.fermate-codici .code { font-weight:800; font-variant-numeric:tabular-nums; ba
 .col-laterale p { margin:0 0 8px; color:var(--ink-soft); max-width:none; }
 .col-laterale p:last-child { margin-bottom:0; }
 .col-laterale a { color:var(--accent-deep); }
+
+/* Pagina dell'evento: orari, fonte e stato. */
+dl.orari { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; }
+dl.orari dt { font-weight:600; }
+dl.orari dd { margin:0; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.col-laterale .fonte { margin-top:14px; font-size:14px; }
+.col-laterale .fonte a { padding:12px 2px; }
+.cover .stato { margin:0 0 clamp(20px,3vw,32px); }
+.cover .sottotitolo + .stato { margin-top:-8px; }
