@@ -13,6 +13,8 @@ ultimo_controllo = 2026-11-27
 titolo_fermate = "Le fermate in piazza Solferino"
 og_image = "og-villaggio-di-natale.jpg"
 og_alt = "Come arrivare in piazza Solferino: guida di arrivaTO con linee e tempi."
+# Invito in fondo: il 67, la linea consigliata da Porta Nuova (la prima dei riquadri, l'11, non è quella del percorso).
+cta_linea = "67"
 ritorno = """
 Per Porta Nuova: bus {67} dalla fermata {fermata:527}, in corso Re Umberto, direzione Moncalieri, una fermata. Per Porta Susa: a piedi in un quarto d'ora, oppure bus {59} da {fermata:2531} fino a Siccardi e poi {8} fino a Porta Susa.
 
