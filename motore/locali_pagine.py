@@ -264,17 +264,20 @@ def pagina_locale(a: Locale, gtfs: Gtfs, adesso: datetime) -> str:
 
 
 def card_locale(l: Locale, rientro: str = "        ") -> str:
+    """Un locale nell'elenco: un riquadro su computer, una riga sotto i 640 px. Il link del nome copre tutto il riquadro."""
     i = rientro
     chip = " ".join(f'<span class="line">{e(x)}</span>' for x in l.posto.linee[:LINEE_CARD])
-    return (f'{i}<li class="card-evento card-locale">\n'
-            f'{i}  <div class="card-body">\n'
-            f'{i}    <p class="card-tag">{e(l.etichetta)}</p>\n'
-            f'{i}    <h3><a href="{url_locale(l)}">{e(l.nome)}</a></h3>\n'
-            f'{i}    <p class="card-when">{e(CATEGORIE_LOCALE[l.categoria])} · {e(l.posto.indirizzo)}</p>\n'
-            f'{i}    <p class="card-fonti">Ne parlano: {e(", ".join(c.testata for c in l.ne_parlano))}</p>\n'
-            f'{i}    <p class="card-lines"><span class="sr">Linee: </span>{chip}</p>\n'
-            f'{i}  </div>\n'
+    return (f'{i}<li class="locale">\n'
+            f'{i}  <p class="etichetta">{e(l.etichetta)}</p>\n'
+            f'{i}  <h3><a href="{url_locale(l)}">{e(l.nome)}</a></h3>\n'
+            f'{i}  <p class="dove">{e(CATEGORIE_LOCALE[l.categoria])} · {e(l.posto.indirizzo)}</p>\n'
+            f'{i}  <div class="piede"><p class="fonti">Ne parlano: {e(", ".join(c.testata for c in l.ne_parlano))}</p>'
+            f'<p class="linee"><span class="sr">Linee: </span>{chip}</p></div>\n'
             f'{i}</li>')
+
+
+def _quanti_locali(n: int) -> str:
+    return "1 locale" if n == 1 else f"{n} locali"
 
 
 def pagina_elenco_locali(locali, gtfs: Gtfs, adesso: datetime) -> str:
@@ -283,9 +286,10 @@ def pagina_elenco_locali(locali, gtfs: Gtfs, adesso: datetime) -> str:
     for m, lista in mesi_in_elenco(locali, oggi):
         ident = f"mese-{m[0]}-{m[1]:02d}"
         voci = "\n".join(card_locale(l, "          ") for l in lista)
-        sezioni.append(f'      <section class="mese" aria-labelledby="{ident}">\n'
-                       f'        <h2 id="{ident}">{e(nome_mese(m).capitalize())}</h2>\n'
-                       f'        <ul class="cards">\n{voci}\n        </ul>\n      </section>')
+        sezioni.append(f'      <section class="mese-locali" aria-labelledby="{ident}">\n'
+                       f'        <div class="mese-testa"><h2 id="{ident}">{e(nome_mese(m).capitalize())}</h2>'
+                       f'<p class="quanti">{_quanti_locali(len(lista))}</p></div>\n'
+                       f'        <ul class="locali-griglia">\n{voci}\n        </ul>\n      </section>')
     if not sezioni:
         sezioni.append(f'      <p class="vuoto">{e(VUOTO)} Le guide dei luoghi sono sempre qui: '
                        f'<a href="/come-arrivare/">Come arrivare</a>.</p>')
@@ -295,16 +299,16 @@ def pagina_elenco_locali(locali, gtfs: Gtfs, adesso: datetime) -> str:
 {testata("guide")}
   <div class="wrap wide guide archivio eventi locali">
     <main class="guide-main">
-      <div class="hero-archivio">
+      <div class="cover cover-indice">
         <h1>{e(ELENCO_H1)}</h1>
-        <p class="lede">{e(ELENCO_LEDE)}</p>
-      </div>
-      <div class="card criterio">
-        <h2 id="come-li-scegliamo">{e(CRITERIO_TITOLO)}</h2>
-        <p>{e(CRITERIO)}</p>
+        <p class="sottotitolo">{e(ELENCO_LEDE)}</p>
       </div>
 {chr(10).join(sezioni)}
-      <p class="meta">{e(SEGNALA)}</p>
+      <section class="criterio" aria-labelledby="come-li-scegliamo">
+        <h2 id="come-li-scegliamo">{e(CRITERIO_TITOLO)}</h2>
+        <p>{e(CRITERIO)}</p>
+      </section>
+      <p class="segnala">{e(SEGNALA)}</p>
 {con_arrivato(None, "locali")}
     </main>
 {piede()}

@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from motore.locale import InfoLocale, Orario, carica_locale
-from motore.locali_pagine import (_jsonld_locale, giorno, mesi_in_elenco, nome_mese, pagina_locale, pagina_elenco_locali,
+from motore.locali_pagine import (ELENCO_LEDE, _jsonld_locale, giorno, mesi_in_elenco, nome_mese, pagina_locale, pagina_elenco_locali,
                                   riga_data)
 from tests.test_locale import L0, SCHEDA_LOCALE
 from tests.test_pagine import jsonld
@@ -180,6 +180,30 @@ class PaginaLocaleInfo(unittest.TestCase):
 
 
 class Elenco(unittest.TestCase):
+    def setUp(self):
+        self.locale = L0
+        self.gtfs = GP
+        self.adesso = datetime(2026, 12, 8, 12, 0, tzinfo=ZoneInfo("Europe/Rome"))
+
+    def test_elenco_nuovo(self):
+        h = pagina_elenco_locali([self.locale], self.gtfs, self.adesso)
+        self.assertIn('<div class="cover cover-indice">', h)
+        self.assertIn('<p class="quanti">1 locale</p>', h)
+        self.assertIn('<ul class="locali-griglia">', h)
+        self.assertIn('<h2 id="come-li-scegliamo">Come li scegliamo</h2>', h)
+        self.assertLess(h.index('class="locali-griglia"'), h.index('id="come-li-scegliamo"'))
+        self.assertIn(ELENCO_LEDE, h)
+
+    def test_card_nuova(self):
+        h = pagina_elenco_locali([self.locale, replace(L0, slug="b", nome="Bar Beta")], self.gtfs, self.adesso)
+        self.assertIn('<p class="quanti">2 locali</p>', h)
+        self.assertIn('<div class="mese-testa"><h2 id="mese-2026-12">Dicembre 2026</h2>', h)
+        self.assertIn('<p class="etichetta">Il caffè del mese</p>', h)
+        self.assertIn('<p class="dove">Bar e caffè · Piazza di prova 1, Torino</p>', h)
+        self.assertIn('<p class="fonti">Ne parlano: Testata uno, Testata due</p>', h)
+        self.assertIn('<p class="segnala">Conosci un locale', h)
+        self.assertNotIn("card-evento", h)
+
     def test_elenco(self):
         h = pagina_elenco_locali([L0, replace(L0, slug="n", nome="Novembrino", mese=(2026, 11))], GP, ADESSO)
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/locali/">', h)
