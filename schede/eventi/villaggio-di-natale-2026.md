@@ -13,6 +13,23 @@ stato = "confermato"
 fonte = "https://eventi.comune.torino.it/calendario/villaggio-di-natale/"
 ultimo_controllo = 2026-12-05
 
+# Orari del Villaggio secondo la Città (gli stessi del racconto), per la tabella «Quando è aperto».
+[[orario]]
+giorni = "Lun, mer, gio, ven"
+ore = "12–21"
+
+[[orario]]
+giorni = "Martedì e domenica"
+ore = "10–21"
+
+[[orario]]
+giorni = "Sabato"
+ore = "10–23"
+
+[[orario]]
+giorni = "Pista, ogni giorno"
+ore = "10–24"
+
 [consiglio]
 id = "villaggio-natale-2026"
 attivo = true

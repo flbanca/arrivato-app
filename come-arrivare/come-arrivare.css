@@ -152,7 +152,7 @@ ul.zone-links a:focus-visible { border-radius:14px; }
 .cover .tag > span { white-space:nowrap; }
 .cover .when { display:flex; gap:8px; align-items:flex-start; margin:0 0 12px; color:#fff; font-size:clamp(17px,1.6vw,20px); font-weight:700; max-width:60ch; }
 .cover .when .ic { width:24px; height:24px; margin-top:.1em; }
-.cover .stato { display:inline-flex; align-items:center; gap:6px; margin:0 0 14px; padding:4px 12px; border-radius:999px;
+.cover .stato { display:inline-flex; align-items:center; gap:6px; margin:0 0 clamp(20px,3vw,32px); padding:4px 12px; border-radius:999px;
   border:1.5px solid rgba(255,255,255,.9); color:#fff; font-size:14px; font-weight:700; }
 /* Date non confermate: pillola bianca con testo ambra scuro (oltre 7:1), si nota senza allarmare. */
 .cover .stato-anticipato { background:#fff; border-color:#fff; color:#7a3d00; }
@@ -374,5 +374,5 @@ dl.orari dt { font-weight:600; }
 dl.orari dd { margin:0; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .col-laterale .fonte { margin-top:14px; font-size:14px; }
 .col-laterale .fonte a { padding:12px 2px; }
-.cover .stato { margin:0 0 clamp(20px,3vw,32px); }
+.col-principale > .arrivare > h2:first-child { margin-top:0; }
 .cover .sottotitolo + .stato { margin-top:-8px; }
