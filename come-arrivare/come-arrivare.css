@@ -432,3 +432,70 @@ dl.orari dd { margin:0; font-weight:800; white-space:nowrap; font-variant-numeri
 .col-laterale .fonte a { padding:12px 2px; }
 .col-principale > .arrivare > h2:first-child { margin-top:0; }
 .cover .sottotitolo + .stato { margin-top:-8px; }
+
+/* Passo 6: pagina del locale (prototipo approvato proto6loc). La fascia è .cover; sotto, il testo a sinistra
+   e «Info utili» a destra, che sotto i 900 px va dopo «Che cos'è». */
+.cover .etichetta-mese { margin:0; font-size:15px; font-weight:700; color:rgba(255,255,255,.95); }
+.cover-locale h1 { margin:4px 0 0; max-width:18ch; font-size:clamp(34px,5.6vw,60px); line-height:1.02; letter-spacing:-.035em; }
+.cover-locale .sottotitolo { margin:10px 0 0; font-weight:700; }
+.cover-locale .cover-testa > :last-child { margin-bottom:0; }
+.risposta-locale { margin-top:clamp(20px,3vw,32px); background:#fff; color:var(--ink); border-radius:20px; padding:16px 20px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px; box-shadow:0 18px 40px rgba(4,20,70,.25); }
+.risposta-locale p { margin:0; max-width:none; }
+.risposta-locale p:first-child { font-size:17px; font-weight:600; }
+.risposta-locale .linee { display:flex; flex-wrap:wrap; gap:6px; }
+.risposta-locale .line, details.fermata summary .line { padding:2px .45em; font-weight:800; }
+.risposta-locale .line { font-size:15px; }
+.corpo-locale { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,380px); grid-template-areas:"cosa info" "parlano info" "fermate info";
+  gap:0 clamp(24px,4vw,56px); align-items:start; padding-top:clamp(28px,4vw,48px); }
+.corpo-locale h2 { font-size:clamp(20px,2.2vw,24px); letter-spacing:-.02em; margin:0 0 10px; }
+.corpo-locale > section { padding-bottom:clamp(24px,3.5vw,36px); }
+.corpo-locale .cosa { grid-area:cosa; }
+.corpo-locale .cosa p { margin:0; font-size:18px; line-height:1.5; max-width:none; }
+.corpo-locale .parlano { grid-area:parlano; }
+.corpo-locale .fermate-locale { grid-area:fermate; }
+.info-utili { grid-area:info; background:#eef3fb; border-radius:22px; padding:20px 22px; position:sticky; top:72px; }
+.info-utili dl { margin:0; }
+.info-utili .riga { padding:12px 0; border-top:1px solid var(--rule); }
+.info-utili .riga:first-child { border-top:0; padding-top:0; }
+.info-utili dt { font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--accent-deep); margin-bottom:3px; }
+.info-utili dd { margin:0; font-size:16px; font-weight:600; }
+.info-utili a { color:var(--accent-deep); font-weight:700; padding:12px 0; }
+.info-utili .chips { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.info-utili .chips li { background:#fff; border-radius:999px; padding:4px 12px; font-size:14px; font-weight:700; }
+.info-utili .manca { margin:12px 0 0; padding-top:12px; border-top:1px solid var(--rule); font-size:15px; color:var(--ink-soft); }
+.info-utili dl + .manca { margin-top:12px; }
+.info-utili .controllo { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--rule); font-size:14px; color:var(--ink-mute); }
+.info-utili h2 + .manca, .info-utili h2 + .controllo { margin-top:0; padding-top:0; border-top:0; }
+.parlano ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:0 20px; font-size:17px; font-weight:700; }
+.parlano ul a { display:inline-flex; align-items:center; min-height:44px; }
+.parlano .data { font-weight:600; color:var(--ink-mute); font-size:15px; }
+.corpo-locale .nota { margin:10px 0 0; font-size:15px; color:var(--ink-soft); max-width:none; }
+.corpo-locale .nota a { font-weight:700; padding:12px 2px; }
+.fermate-locale .nota { margin:0 0 12px; }
+.fermate-locale > p:not(.nota) { margin:14px 0 0; color:var(--ink-soft); max-width:none; }
+details.fermata { border-top:1px solid var(--rule); border-bottom:0; }
+details.fermata:last-of-type { border-bottom:1px solid var(--rule); }
+/* Una freccia a destra al posto del cerchietto con «+» delle domande frequenti, come nel prototipo. */
+details.fermata summary { flex-wrap:wrap; gap:6px 14px; min-height:48px; padding:14px 32px 14px 0; font-weight:inherit; }
+details.fermata summary::before { content:none; }
+details.fermata summary::after { right:6px; top:50%; width:10px; height:10px; margin-top:-8px; border-radius:0; background:none;
+  border-right:2.5px solid var(--ink-mute); border-bottom:2.5px solid var(--ink-mute); transform:rotate(45deg); }
+details.fermata[open] > summary::after { transform:rotate(-135deg); margin-top:-3px; }
+details.fermata summary .nome { font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:19px; }
+details.fermata summary .distanza { font-size:15px; font-weight:700; color:var(--ink-mute); }
+details.fermata summary .linee { display:flex; flex-wrap:wrap; gap:5px; }
+details.fermata summary .line { font-size:13px; }
+ul.pali { list-style:none; margin:0 0 14px; padding:0; display:grid; gap:8px; }
+ul.pali li { background:#eef3fb; border-radius:16px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; }
+ul.pali .codice { font-size:14px; font-weight:700; color:var(--ink-soft); white-space:nowrap; }
+ul.pali .codice strong { font-family:"Sora","Manrope",sans-serif; color:var(--ink); font-size:16px; }
+ul.pali .lines { font-size:15px; font-weight:600; color:var(--ink-soft); line-height:1.8; }
+ul.pali .line { background:#fff; font-size:14px; }
+@media (max-width: 899px) {
+  .corpo-locale { grid-template-columns:minmax(0,1fr); grid-template-areas:"cosa" "info" "parlano" "fermate"; }
+  .info-utili { position:static; margin-bottom:clamp(24px,3.5vw,36px); }
+  .risposta-locale p:first-child { font-size:16px; }
+  .corpo-locale .cosa p { font-size:17px; }
+}
+@media (prefers-reduced-motion: reduce) { details.fermata summary::after { transition:none; } }
