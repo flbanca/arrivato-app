@@ -7,7 +7,40 @@ from scripts.testi_servizio import frasi
 RADICE = Path(__file__).resolve().parent.parent
 PAGINE = ["supporto", "novita", "accessibilita", "privacy", "android", "arrivo", "viaggio"]
 # pagina -> (frasi tolte, frasi aggiunte), ognuna con il motivo in un commento. La privacy non ne ha.
-AMMESSI: dict[str, tuple[set[str], set[str]]] = {}
+AMMESSI: dict[str, tuple[set[str], set[str]]] = {
+    # riquadro di contatto e colonna destra (spec 4)
+    "supporto": (
+        {
+            # i dettagli da indicare diventano i chip del riquadro di contatto
+            "Se segnali un problema, indica se puoi la fermata, la linea, l'ora e il modello di telefono (iPhone o Android).",
+            # le fonti diventano un dl: la parte prima dei due punti va nel dt, il resto nel dd
+            "Fermate, linee e orari: open data GTFS di GTT S.p.A. – Gruppo Torinese Trasporti (licenza).",
+            "Passaggi in tempo reale e calcolo dei percorsi: Muoversi a Torino (5T S.r.l.).",
+            "Ricerca di indirizzi e luoghi, mappe: Apple Maps (su iPhone).",
+        },
+        {
+            # riquadro di contatto nella fascia: etichette, indirizzo grande, chip e pulsante
+            "Scrivi a",
+            "hello@flbanca.it",
+            "Se segnali un problema, aiutaci con",
+            "la fermata",
+            "la linea",
+            "l'ora",
+            "iPhone o Android",
+            "Scrivi un'email",
+            # riquadro del reclamo nella colonna destra; la frase resta anche nell'ultima domanda
+            "Un reclamo sul servizio?",
+            "Per reclami sul servizio di trasporto rivolgiti a GTT.",
+            # le stesse fonti divise in dt e dd, parola per parola
+            "Fermate, linee e orari",
+            "open data GTFS di GTT S.p.A. – Gruppo Torinese Trasporti (licenza).",
+            "Passaggi in tempo reale e calcolo dei percorsi",
+            "Muoversi a Torino (5T S.r.l.).",
+            "Ricerca di indirizzi e luoghi, mappe",
+            "Apple Maps (su iPhone).",
+        },
+    ),
+}
 
 class TestiServizio(unittest.TestCase):
     def test_stesse_frasi(self):
