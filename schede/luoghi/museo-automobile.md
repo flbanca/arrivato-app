@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate al Museo dell'Automobile"
 og_image = "og-museo-automobile.jpg"
 og_alt = "Come arrivare al Museo dell'Automobile con metro e bus GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Metro {M1} da {fermata:8230|Metro Lingotto} verso Fermi / Porta Nuova. In bus: dalla fermata {fermata:3764|Mauto} le linee {45} e {63/} collegano la zona Lingotto e Mirafiori; per il centro conviene tornare in metro.
-
 > Giovedì 3 dicembre 2026, dopo le 23, alla fermata Mauto il 63/ passa alle 23:27 e a mezzanotte; il 45 alle 23:33. Controlla il prossimo passaggio prima di uscire dal museo.
 """
 in_questi_giorni = """
@@ -24,20 +22,42 @@ Durante saloni e eventi al Lingotto il tratto a piedi dalla metro può essere pi
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "20–25 minuti"
-passi = [
-  "Metro {M1} da {fermata:8224|Metro Porta Nuova} direzione Bengasi fino a {fermata:8230|Metro Lingotto}.",
-  "A piedi fino al museo, circa 10 minuti lungo corso Unità d'Italia.",
-]
-dopo = "In alternativa: bus fino a {fermata:3764|Mauto} (linee {45} o {63/}), se parti già dalla zona sud."
+minuti = "20–25"
+dopo = "Dalla metro al museo si cammina lungo corso Unità d'Italia. In alternativa: bus fino a {fermata:3764|Mauto} (linee {45} o {63/}), se parti già dalla zona sud."
+
+[[partenza.tratta]]
+modo = "metro"
+linee = ["M1"]
+sali = "8224"
+scendi = "8230"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 10
+fino = "al museo"
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 30 minuti"
-passi = [
-  "Metro {M1} da {fermata:8221|Metro Porta Susa} direzione Bengasi fino a {fermata:8230|Metro Lingotto}.",
-  "A piedi fino al museo, circa 10 minuti.",
-]
+minuti = "30"
+
+[[partenza.tratta]]
+modo = "metro"
+linee = ["M1"]
+sali = "8221"
+scendi = "8230"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 10
+fino = "al museo"
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Metro {M1} dalla fermata {fermata:8230|Metro Lingotto} verso Fermi / Porta Nuova: per il centro conviene tornare in metro."
+
+[[ritorno_per]]
+per = "Lingotto e Mirafiori"
+come = "In bus, dalla fermata {fermata:3764|Mauto} le linee {45} e {63/} collegano la zona Lingotto e Mirafiori."
 
 [[fermata]]
 codice = "3764"
