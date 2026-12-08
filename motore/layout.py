@@ -50,7 +50,7 @@ def testata(attiva):
       <nav aria-label="Sezioni">
         <a class="keep" href="/come-arrivare/"{corrente}>Come arrivare</a>
         <a href="/supporto.html">Assistenza</a>
-        <a class="cta-sm" href="/#scarica">Provala gratis</a>
+        <a class="cta-sm" href="/#scarica">Scarica l'app</a>
       </nav>
     </div>
   </header>'''
@@ -68,9 +68,11 @@ def piede() -> str:
 
 def con_arrivato(linea: str | None = None, campagna: str = "come-arrivare") -> str:
     titolo = f"Quando passa il prossimo {e(linea)}?" if linea else "Con arrivaTO"
-    return f'''      <section class="card con-arrivato">
-        <h2 style="margin-top:0">{titolo}</h2>
-        <p>arrivaTO è un'app gratuita, senza pubblicità e senza account: mostra quando passano bus, tram e metro GTT alla fermata, calcola il percorso e ti avvisa quando scendere.</p>
+    return f'''      <section class="invito con-arrivato">
+        <div class="invito-testo">
+          <h2>{titolo}</h2>
+          <p>arrivaTO è un'app gratuita, senza pubblicità e senza account: mostra quando passano bus, tram e metro GTT alla fermata, calcola il percorso e ti avvisa quando scendere.</p>
+        </div>
         <div class="cta">
           <a class="button" href="{e(app_store(campagna))}">Scarica per iPhone</a>
           <a class="button secondary" href="/android.html">Android</a>

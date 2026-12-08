@@ -3,6 +3,13 @@ import unittest
 from motore.layout import head, testata, piede, con_arrivato, briciole, briciole_jsonld
 
 class Layout(unittest.TestCase):
+    def test_invito_a_tutta_larghezza(self):
+        h = con_arrivato("67")
+        self.assertIn('<section class="invito con-arrivato">', h)
+        self.assertIn('<div class="invito-testo">', h)
+        self.assertNotIn('class="card', h)
+        self.assertLess(h.index("Quando passa il prossimo 67?"), h.index('class="cta"'))
+
     def test_head_percorsi_assoluti(self):
         h = head("T – arrivaTO", "D", "come-arrivare/musei/", "https://arriva-to.it/come-arrivare/og-index.jpg", "Alt", [])
         self.assertIn('<link rel="canonical" href="https://arriva-to.it/come-arrivare/musei/">', h)
@@ -21,6 +28,11 @@ class Layout(unittest.TestCase):
         h = head("T – arrivaTO", "D", "come-arrivare/", "https://example.org/og.jpg", "Alt", [])
         self.assertIn('<meta name="apple-itunes-app" content="app-id=6833643923, '
                       'affiliate-data=pt=121698922&amp;ct=sito-banner">', h)
+
+    def test_testata_scarica_l_app(self):
+        t = testata("guide")
+        self.assertIn('<a class="cta-sm" href="/#scarica">Scarica l\'app</a>', t)
+        self.assertNotIn("Provala gratis", t)
 
     def test_testata_attiva(self):
         self.assertIn('href="/come-arrivare/" aria-current="page"', testata("guide"))
