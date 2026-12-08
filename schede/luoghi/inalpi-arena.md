@@ -52,19 +52,10 @@ fino = "all'arena"
 
 [[partenza]]
 da = "Dal centro (piazza Castello)"
-minuti = "35"
-
-[[partenza.tratta]]
-modo = "bus"
-linee = ["56"]
-sali = "472"
-scendi = "27"
-
-[[partenza.tratta]]
-modo = "tram"
-linee = ["10"]
-sali = "27"
-scendi = "390"
+tempo = "circa 35 minuti"
+passi = [
+  "Bus {56} dalla fermata {fermata:472} fino a **XVIII Dicembre**, poi tram {10} fino a {fermata:390|Filadelfia}.",
+]
 
 [[ritorno_per]]
 per = "Porta Susa"

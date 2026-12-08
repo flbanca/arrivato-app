@@ -86,7 +86,7 @@ come = "Bus {72} dalla fermata {fermata:2444}, direzione Porta Susa: circa 35 mi
 
 [[ritorno_per]]
 per = "Porta Nuova"
-come = "Scendi a {fermata:2436} e prendi il tram {9}."
+come = "Lo stesso {72} fino a {fermata:2436}, poi tram {9}."
 
 [[fermata]]
 codice = "2441"
