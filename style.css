@@ -275,3 +275,24 @@ footer.sitefoot .footlinks a { font-weight: 800; color: var(--accent-deep); text
 .parte-en-sotto { margin:0 0 4px; font-family:"Manrope",sans-serif; font-size:13px; font-weight:800; letter-spacing:.06em;
   text-transform:uppercase; color:rgba(12,18,32,.62); }
 .parte-en .domande > details > p { font-size:16px; }
+
+/* Novità: una sezione per versione, a sinistra numero e data come nell'agenda dell'indice. */
+.fascia .fascia-nota { margin:12px 0 0; font-size:16px; font-weight:600; color:rgba(255,255,255,.92); }
+.fascia .fascia-nota a { color:#fff; }
+.sezioni > section:first-child { border-top:0; padding-top:0; }
+.sezioni h2 { line-height:1.15; letter-spacing:-.02em; margin:0 0 12px; }
+.versione { display:grid; grid-template-columns:180px minmax(0,1fr); gap:8px clamp(24px,4vw,48px); }
+.versione-numero { display:block; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:28px; line-height:1.1;
+  letter-spacing:-.02em; color:#0f4fd0; }
+.versione-data { margin:4px 0 0; font-size:13px; font-weight:600; color:rgba(12,18,32,.62); }
+.versione-cosa > ul { margin:0; padding-left:1.2em; }
+.versione-cosa li + li { margin-top:10px; }
+.versione-cosa .correzioni { margin-top:20px; border-top:1px solid rgba(12,18,32,.1); border-bottom:1px solid rgba(12,18,32,.1); }
+.correzioni ul { margin:0 0 16px; padding-left:1.2em; color:rgba(12,18,32,.72); }
+.per-android { margin:clamp(8px,2vw,16px) 0 0; }
+.per-android h2 { font-size:22px; margin:0 0 6px; }
+.per-android p { margin:0; }
+@media (max-width:639px) {
+  .versione { grid-template-columns:minmax(0,1fr); }
+  .versione-quando { margin-bottom:8px; }
+}
