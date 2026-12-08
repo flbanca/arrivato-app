@@ -1,6 +1,6 @@
 # motore/luogo.py
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from .elenchi import CATEGORIE, ZONE
 from .errori import SchedaError
@@ -18,19 +18,62 @@ VIETATI_IN_ETICHETTA = re.compile(r"[{}\[\]]|\*\*")
 # Campi-etichetta: testo non vuoto, ma niente segnaposto.
 ETICHETTE = ("categoria", "zona", "og_image")
 TESTI = TESTI_LIBERI + ETICHETTE_SEMPLICI + ETICHETTE
-FACOLTATIVI = ("in_questi_giorni", "cta_linea", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo")
+FACOLTATIVI = ("in_questi_giorni", "cta_linea", "consiglio", "partenza", "fermata", "domanda", "riquadri", "corpo", "ritorno_per")
 NOTI = set(TESTI) | set(FACOLTATIVI) | {"tipo", "coordinate", "ultimo_controllo"}
-CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo"}
+CHIAVI_PARTENZA = {"da", "tempo", "passi", "dopo", "minuti", "titolo", "tratta"}
+CHIAVI_TRATTA = {"modo", "linee", "sali", "scendi", "fermate", "minuti", "fino"}
+CHIAVI_RITORNO_PER = {"per", "come"}
+MODI = ("piedi", "bus", "tram", "metro", "treno")
+NOMI_MODO = {"bus": "Bus", "tram": "Tram", "metro": "Metro", "treno": "Treno"}
+# Tempo totale della partenza: «40» oppure «45–50» con il trattino lungo.
+MINUTI = re.compile(r"^\d{1,3}(?:–\d{1,3})?$")
 CHIAVI_FERMATA = {"codice", "nome", "linee"}
 CHIAVI_RIQUADRI = {"linee", "fermata", "da_porta_susa", "da_porta_nuova"}
 CHIAVI_DOMANDA = {"d", "r"}
 
 @dataclass
+class Tratta:
+    modo: str
+    linee: tuple[str, ...] = ()
+    sali: str | None = None
+    scendi: str | None = None
+    fermate: int | None = None
+    minuti: int | None = None
+    fino: str | None = None
+
+def titolo_partenza(tratte: list["Tratta"]) -> str:
+    """«Bus 72, senza cambi», «Bus 52, poi 72», «Bus 11, poi tram 9». I tratti a piedi non sono cambi."""
+    mezzi = [t for t in tratte if t.modo != "piedi"]
+    if not mezzi:
+        return "A piedi"
+    testo = f"{NOMI_MODO[mezzi[0].modo]} {mezzi[0].linee[0]}"
+    if len(mezzi) == 1:
+        return testo + ", senza cambi"
+    for prima, t in zip(mezzi, mezzi[1:]):
+        testo += f", poi {t.linee[0]}" if t.modo == prima.modo else f", poi {NOMI_MODO[t.modo].lower()} {t.linee[0]}"
+    return testo
+
+@dataclass
 class Partenza:
     da: str
-    tempo: str
+    tempo: str | None
     passi: list[str]
     dopo: str | None
+    minuti: str | None = None
+    titolo: str | None = None
+    tratte: list[Tratta] = field(default_factory=list)
+
+    @property
+    def titolo_mostrato(self) -> str | None:
+        """Il titolo del riquadro: quello scritto nella scheda, se no quello composto dalle tratte."""
+        if self.titolo:
+            return self.titolo
+        return titolo_partenza(self.tratte) if self.tratte else None
+
+@dataclass
+class RitornoPer:
+    per: str
+    come: str
 
 @dataclass
 class FermataVicina:
@@ -75,13 +118,21 @@ class Luogo:
     riquadri: Riquadri
     corpo: str
     cta_linea: str | None = None  # None = prima linea dei riquadri; "" = invito senza linea
+    ritorno_per: list[RitornoPer] = field(default_factory=list)
 
     @property
     def linea_invito(self) -> str | None:
-        """La linea nel titolo dell'invito a scaricare l'app (None = titolo senza linea)."""
-        if self.cta_linea is None:
-            return self.riquadri.linee[0]
-        return self.cta_linea or None
+        """La linea nel titolo dell'invito: cta_linea; se no l'ultima tratta con un mezzo della prima partenza
+        con le tratte (quella che arriva al posto); se no la prima di riquadri.linee. "" = titolo senza linea."""
+        if self.cta_linea is not None:
+            return self.cta_linea or None
+        for p in self.partenze:
+            if p.tratte:
+                mezzi = [t for t in p.tratte if t.modo != "piedi"]
+                if mezzi:
+                    return mezzi[-1].linee[0]
+                break
+        return self.riquadri.linee[0]
 
 def _stringa(valore, file: str, campo: str) -> str:
     if valore is None or (isinstance(valore, str) and not valore.strip()):
@@ -146,6 +197,60 @@ def _riquadri(c: dict, gtfs: Gtfs, file: str) -> Riquadri:
                     _etichetta(r.get("da_porta_susa"), file, "riquadri.da_porta_susa"),
                     _etichetta(r.get("da_porta_nuova"), file, "riquadri.da_porta_nuova"))
 
+def _codice_fermata(t: dict, chiave: str, gtfs: Gtfs, file: str, campo: str) -> str | None:
+    if chiave not in t:
+        return None
+    v = t[chiave]
+    if isinstance(v, bool) or not isinstance(v, (str, int)):
+        raise SchedaError("serve il codice della fermata, per esempio \"2441\"", file, f"{campo}.{chiave}")
+    v = str(v)
+    if gtfs.fermata(v) is None:
+        raise SchedaError(f"la fermata {v!r} non esiste nel GTFS", file, f"{campo}.{chiave}")
+    return v
+
+def _intero(t: dict, chiave: str, minimo: int, massimo: int, file: str, campo: str) -> int | None:
+    if chiave not in t:
+        return None
+    v = t[chiave]
+    if isinstance(v, bool) or not isinstance(v, int) or not minimo <= v <= massimo:
+        raise SchedaError(f"serve un numero intero da {minimo} a {massimo}, senza virgolette", file, f"{campo}.{chiave}")
+    return v
+
+def _tratta(t: dict, gtfs: Gtfs, file: str, campo: str) -> Tratta:
+    _chiavi(t, CHIAVI_TRATTA, file, campo)
+    modo = t.get("modo")
+    if modo not in MODI:
+        raise SchedaError(f"modo non ammesso; scegli tra: {', '.join(MODI)}", file, f"{campo}.modo")
+    sali = _codice_fermata(t, "sali", gtfs, file, campo)
+    scendi = _codice_fermata(t, "scendi", gtfs, file, campo)
+    fermate = _intero(t, "fermate", 1, 60, file, campo)
+    minuti = _intero(t, "minuti", 1, 120, file, campo)
+    if modo == "piedi":
+        if "linee" in t:
+            raise SchedaError("una tratta a piedi non ha linee", file, f"{campo}.linee")
+        if fermate is not None:
+            raise SchedaError("una tratta a piedi non conta fermate: usa minuti", file, f"{campo}.fermate")
+        if minuti is None:
+            raise SchedaError("per una tratta a piedi servono i minuti", file, f"{campo}.minuti")
+        fino = _etichetta(t["fino"], file, f"{campo}.fino") if "fino" in t else None
+        if scendi is None and fino is None:
+            raise SchedaError('serve scendi (il codice della fermata) oppure fino (per esempio "allo stadio")', file, campo)
+        return Tratta(modo, (), sali, scendi, None, minuti, fino)
+    if "fino" in t:
+        raise SchedaError("fino serve solo per le tratte a piedi: qui usa scendi", file, f"{campo}.fino")
+    linee = t.get("linee")
+    if not isinstance(linee, list) or not linee or not all(isinstance(x, str) for x in linee):
+        raise SchedaError('serve una lista di linee, per esempio ["72", "72/"]', file, f"{campo}.linee")
+    for x in linee:
+        if not gtfs.linea_esiste(x):
+            raise SchedaError(f"la linea {x} non esiste nel GTFS", file, f"{campo}.linee")
+    if scendi is None:
+        raise SchedaError("serve il codice della fermata dove scendi", file, f"{campo}.scendi")
+    for chiave, codice in (("sali", sali), ("scendi", scendi)):
+        if codice is not None and not set(linee) & set(gtfs.fermata(codice).linee):
+            raise SchedaError(f"nessuna delle linee {', '.join(linee)} ferma a {codice}", file, f"{campo}.{chiave}")
+    return Tratta(modo, tuple(linee), sali, scendi, fermate, minuti, None)
+
 def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
     slug = file.rsplit("/", 1)[-1].removesuffix(".md")
     if not SLUG.match(slug):
@@ -193,14 +298,22 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         campo = f"partenza[{i}]"
         _chiavi(p, CHIAVI_PARTENZA, file, campo)
         da = _etichetta(p.get("da"), file, f"{campo}.da")
-        tempo = _etichetta(p.get("tempo"), file, f"{campo}.tempo")
-        passi = p.get("passi")
-        if not isinstance(passi, list) or not passi:
+        tratte = [_tratta(t, gtfs, file, f"{campo}.tratta[{j}]")
+                  for j, t in enumerate(_tabelle(p, "tratta", file), start=1)]
+        minuti = None
+        if "minuti" in p or tratte:
+            minuti = p.get("minuti")
+            if not isinstance(minuti, str) or not MINUTI.match(minuti):
+                raise SchedaError('servono i minuti in tutto, a piedi compresi: "40" oppure "45–50" (trattino lungo)', file, f"{campo}.minuti")
+        titolo = _etichetta(p["titolo"], file, f"{campo}.titolo") if "titolo" in p else None
+        tempo = _etichetta(p["tempo"], file, f"{campo}.tempo") if ("tempo" in p or not tratte) else None
+        passi = p.get("passi", [] if tratte else None)
+        if not isinstance(passi, list) or (not passi and not tratte):
             raise SchedaError("serve una lista con almeno un passo", file, f"{campo}.passi")
         for passo in passi:
             _testo(passo, gtfs, file, f"{campo}.passi")
         dopo = _testo(p["dopo"], gtfs, file, f"{campo}.dopo") if "dopo" in p else None
-        partenze.append(Partenza(da, tempo, list(passi), dopo))
+        partenze.append(Partenza(da, tempo, list(passi), dopo, minuti, titolo, tratte))
     if not partenze:
         raise SchedaError("serve almeno una [[partenza]]", file, "partenza")
 
@@ -243,11 +356,18 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
         if cta_linea and cta_linea not in riquadri.linee:
             raise SchedaError(f"la linea {cta_linea!r} non è tra riquadri.linee ({', '.join(riquadri.linee)})", file, "cta_linea")
 
+    ritorno_per = []
+    for i, r in enumerate(_tabelle(c, "ritorno_per", file), start=1):
+        campo = f"ritorno_per[{i}]"
+        _chiavi(r, CHIAVI_RITORNO_PER, file, campo)
+        ritorno_per.append(RitornoPer(_etichetta(r.get("per"), file, f"{campo}.per"),
+                                      _testo(r.get("come"), gtfs, file, f"{campo}.come")))
+
     return Luogo(
         slug=slug, nome=c["nome"], titolo=c["titolo"], h1=c["h1"], descrizione=c["descrizione"],
         categoria=c["categoria"], zona=c["zona"], indirizzo=c["indirizzo"], coordinate=(coord[0], coord[1]),
         risposta=c["risposta"], ultimo_controllo=ultimo, partenze=partenze, ritorno=c["ritorno"],
         fermate=fermate, titolo_fermate=c["titolo_fermate"], in_questi_giorni=c.get("in_questi_giorni"),
         domande=domande, consiglio=consiglio, og_image=c["og_image"], og_alt=c["og_alt"], riquadri=riquadri, corpo=corpo,
-        cta_linea=cta_linea,
+        cta_linea=cta_linea, ritorno_per=ritorno_per,
     )
