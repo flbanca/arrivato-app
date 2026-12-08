@@ -1,0 +1,23 @@
+# Il nuovo aspetto non cambia i testi delle pagine di servizio: le frasi visibili restano quelle
+# salvate in tests/testi_servizio/ (prese da main prima del passo 5), tranne i cambi in AMMESSI.
+import unittest
+from pathlib import Path
+from scripts.testi_servizio import frasi
+
+RADICE = Path(__file__).resolve().parent.parent
+PAGINE = ["supporto", "novita", "accessibilita", "privacy", "android", "arrivo", "viaggio"]
+# pagina -> (frasi tolte, frasi aggiunte), ognuna con il motivo in un commento. La privacy non ne ha.
+AMMESSI: dict[str, tuple[set[str], set[str]]] = {}
+
+class TestiServizio(unittest.TestCase):
+    def test_stesse_frasi(self):
+        for nome in PAGINE:
+            with self.subTest(pagina=nome):
+                prima = (RADICE / "tests" / "testi_servizio" / f"{nome}.txt").read_text(encoding="utf-8").splitlines()
+                dopo = frasi((RADICE / f"{nome}.html").read_text(encoding="utf-8"))
+                tolte, aggiunte = AMMESSI.get(nome, (set(), set()))
+                self.assertEqual(set(prima) - set(dopo), tolte, "frasi sparite")
+                self.assertEqual(set(dopo) - set(prima), aggiunte, "frasi nuove")
+
+    def test_privacy_senza_cambi(self):
+        self.assertNotIn("privacy", AMMESSI)

@@ -197,3 +197,31 @@ footer.sitefoot p { font-size: 0.9rem; color: var(--ink-mute); font-weight: 600;
 footer.sitefoot p + p { margin-top: 6px; }
 footer.sitefoot .name { font-family: "Sora", "Manrope", system-ui, sans-serif; font-weight: 700; color: var(--ink); font-size: 1rem; }
 footer.sitefoot .footlinks a { font-weight: 800; color: var(--accent-deep); text-decoration: none; }
+
+/* Pagine di servizio (passo 5) */
+.fascia { position:relative; color:#fff; margin:0 calc(50% - 50vw) 24px; border-radius:0;
+  padding:clamp(24px,5vw,56px) max(16px, calc(50vw - 560px)) clamp(28px,6vw,64px);
+  background:#0f4fd0 url("/icone/motivo.svg") 0 0 / 620px 390px repeat; box-shadow:none; }
+.fascia h1 { color:#fff; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:clamp(34px,5.6vw,60px);
+  line-height:1.02; letter-spacing:-.035em; margin:8px 0 12px; overflow-wrap:break-word; }
+.fascia .intro { margin:0; font-size:clamp(16px,1.6vw,18px); font-weight:600; color:rgba(255,255,255,.92); }
+.fascia-testa { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px 24px; }
+.fascia-testa a { display:inline-flex; align-items:center; min-height:44px; color:#fff; font-weight:700; }
+.fascia a:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.pagina { width:100%; max-width:1120px; margin:0 auto; padding:0 clamp(16px,4vw,40px); }
+.sezioni > section { border-top:1px solid rgba(12,18,32,.1); padding:clamp(28px,4vw,48px) 0; }
+.sezioni h2 { font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:clamp(24px,2.6vw,28px); }
+.riquadro { background:#eef3fb; border-radius:20px; padding:clamp(18px,2.4vw,24px); }
+.riquadro-bordo { border:1px solid rgba(12,18,32,.12); border-radius:20px; padding:clamp(18px,2.4vw,24px); }
+.in-pagina { margin:0 0 16px; }
+.in-pagina p { margin:0; font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:rgba(12,18,32,.62); }
+.in-pagina ul { display:flex; flex-wrap:wrap; gap:6px 14px; list-style:none; margin:0; padding:0; }
+.in-pagina a { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:700; color:#0f4fd0; }
+.parte-en { margin:0 calc(50% - 50vw); padding:clamp(28px,4vw,48px) max(16px, calc(50vw - 560px)); background:#f5f8fd;
+  border-top:1px solid rgba(12,18,32,.06); }
+.colonne { display:flex; flex-wrap:wrap; gap:clamp(32px,4vw,56px); }
+.colonne > * { min-width:0; }
+.colonne > .larga { flex:3 1 440px; }
+.colonne > .stretta { flex:2 1 300px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:0; }
+.chips > * { padding:3px 10px; border-radius:8px; background:rgba(26,108,255,.12); color:#0f4fd0; font-weight:800; font-size:15px; }

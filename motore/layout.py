@@ -43,13 +43,14 @@ def head(titolo, descrizione, percorso, og_image_url, og_alt, extra, og_type="ar
     return "\n".join(righe)
 
 def testata(attiva):
-    corrente = ' aria-current="page"' if attiva == "guide" else ""
+    guide = ' aria-current="page"' if attiva == "guide" else ""
+    assistenza = ' aria-current="page"' if attiva == "assistenza" else ""
     return f'''  <header class="sitebar">
     <div class="sitebar-in">
       <a class="logo" href="/"><img src="/icon.png" width="34" height="34" alt=""><span>arrivaTO</span></a>
       <nav aria-label="Sezioni">
-        <a class="keep" href="/come-arrivare/"{corrente}>Come arrivare</a>
-        <a href="/supporto.html">Assistenza</a>
+        <a class="keep" href="/come-arrivare/"{guide}>Come arrivare</a>
+        <a href="/supporto.html"{assistenza}>Assistenza</a>
         <a class="cta-sm" href="/#scarica">Scarica l'app</a>
       </nav>
     </div>

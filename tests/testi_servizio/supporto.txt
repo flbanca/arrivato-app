@@ -1,0 +1,38 @@
+Assistenza
+Hai un problema o un suggerimento? Scrivi a hello@flbanca.it: rispondiamo appena possibile.
+Se segnali un problema, indica se puoi la fermata, la linea, l'ora e il modello di telefono (iPhone o Android).
+Domande frequenti
+L'orario mostrato non corrisponde a quello reale.
+I passaggi vengono dal servizio pubblico Muoversi a Torino. Quando c'è l'etichetta «live» il dato arriva dal tempo reale del mezzo; con «programmato» è l'orario previsto. Se il servizio non risponde, l'app mostra gli ultimi dati scaricati segnandoli come non aggiornati. Possono esserci imprecisioni che non dipendono dall'app.
+Non trovo la mia fermata.
+Prova a cercarla con il codice palina, che trovi sul cartello della fermata.
+L'avviso «5 minuti prima» non è arrivato.
+Controlla che le notifiche per arrivaTO siano attive in Impostazioni › Notifiche. Con l'app chiusa, iOS decide in autonomia quando permettere l'aggiornamento in background, quindi l'avviso non è garantito: per i viaggi importanti tieni d'occhio anche l'app. Su Android controlla anche Impostazioni › App › arrivaTO: notifiche attive e, per un avviso puntuale, «Sveglie e promemoria» consentito. Con l'app chiusa Android aggiorna gli orari circa ogni 15 minuti.
+Come elimino una fermata dai preferiti?
+In Home scorri la fermata verso sinistra e tocca «Rimuovi», oppure tocca «Modifica». Per riordinarle tieni premuta una fermata e trascinala.
+Percorso non trova il mio indirizzo.
+Percorso cerca solo nell'area servita da GTT, per non proporti luoghi omonimi in altre città. Prova a scrivere anche il comune («via Roma, Moncalieri») oppure cerca la fermata più vicina. Gli indirizzi e i luoghi vengono cercati con Apple Maps.
+Con «Segui il viaggio» l'avviso per scendere arriva troppo presto o troppo tardi.
+Con l'app aperta la guida usa la tua posizione. Quando blocchi il telefono, l'app non usa la posizione: il conto alla rovescia e l'avviso «scendi» sono calcolati sugli orari previsti al momento del blocco, quindi se il mezzo accumula ritardo o anticipo possono essere sfasati. Riaprendo l'app tutto si riallinea.
+Posso comprare i biglietti?
+No, arrivaTO non vende biglietti. Usa i canali ufficiali GTT.
+arrivaTO è l'app ufficiale di GTT?
+No. È un progetto indipendente, non affiliato né approvato da GTT S.p.A. o 5T S.r.l. Per reclami sul servizio di trasporto rivolgiti a GTT.
+Fonti dei dati
+Fermate, linee e orari: open data GTFS di GTT S.p.A. – Gruppo Torinese Trasporti (licenza).
+Passaggi in tempo reale e calcolo dei percorsi: Muoversi a Torino (5T S.r.l.).
+Ricerca di indirizzi e luoghi, mappe: Apple Maps (su iPhone).
+I dati sono forniti così come sono, senza garanzia di completezza o puntualità.
+Support
+Having a problem or a suggestion? Email hello@flbanca.it and we'll get back to you as soon as we can.
+FAQ
+The arrival time is wrong.
+Arrivals come from the public Muoversi a Torino service. “live” means real-time vehicle data; “programmato” means the scheduled time. If the service is unavailable, the app shows the last downloaded data marked as out of date.
+The “5 minutes before” alert didn't arrive.
+Check that notifications are enabled for arrivaTO. When the app is closed, iOS decides when background refresh may run, so alerts are not guaranteed. On Android, also check Settings › Apps › arrivaTO: notifications on and, for on-time alerts, “Alarms & reminders” allowed. With the app closed, Android refreshes arrivals about every 15 minutes.
+Percorso can't find my address.
+Percorso only searches the area GTT serves, so it doesn't suggest places with the same name in other cities. Try adding the town (“via Roma, Moncalieri”) or search for the nearest stop. Addresses and places are looked up with Apple Maps.
+With “Segui il viaggio” the get-off alert comes too early or too late.
+While the app is open, the guide uses your location. When you lock the phone the app does not use your location: the countdown and the get-off alert are based on the times expected when you locked it, so they can drift if the vehicle runs late or early. Opening the app again brings everything back in line.
+Is this the official GTT app?
+No. arrivaTO is an independent project, not affiliated with or endorsed by GTT S.p.A. or 5T S.r.l. It does not sell tickets.
