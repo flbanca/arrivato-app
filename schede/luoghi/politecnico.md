@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate al Politecnico"
 og_image = "og-politecnico.jpg"
 og_alt = "Come arrivare al Politecnico di Torino con tram e bus GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Tram {10} dalla fermata {fermata:670}, direzione piazza Statuto, fino a {fermata:29|Questura}, vicino a Porta Susa. Per Porta Nuova: bus {33}, {58} o {58/} dalla stessa fermata Politecnico.
-
 > La sera le corse si diradano: giovedì 3 dicembre 2026, dopo le 23, il tram 10 parte da Politecnico alle 23:23, alle 23:48 e alle 00:13. Controlla il prossimo passaggio prima di lasciare l'ateneo.
 """
 in_questi_giorni = """
@@ -24,20 +22,42 @@ In sessione e nei giorni di orientamento le fermate in corso Duca degli Abruzzi 
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 12 minuti"
-passi = [
-  "A piedi fino a {fermata:29|Questura}, circa 5 minuti.",
-  "Tram {10} direzione Mirafiori Sud fino a {fermata:376|Politecnico}.",
-  "A piedi fino all'ingresso, un minuto.",
-]
+minuti = "12"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+scendi = "29"
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["10"]
+sali = "29"
+scendi = "376"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 1
+fino = "all'ingresso"
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "10–15 minuti"
-passi = [
-  "Bus {58/} dalla fermata {fermata:252} fino a {fermata:376|Politecnico}.",
-]
+minuti = "10–15"
 dopo = "In alternativa: bus {33} da {fermata:40}, oppure metro {M1} fino a Vinzaglio e circa 10 minuti a piedi."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["58/"]
+sali = "252"
+scendi = "376"
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Tram {10} dalla fermata {fermata:670}, direzione piazza Statuto, fino a {fermata:29|Questura}, vicino a Porta Susa."
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Bus {33}, {58} o {58/} dalla stessa fermata {fermata:670|Politecnico}."
 
 [[fermata]]
 codice = "376"

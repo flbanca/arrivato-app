@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate vicino all'arena"
 og_image = "og-inalpi-arena.jpg"
 og_alt = "Come arrivare all'Inalpi Arena con tram e bus GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Tram {10} dalla fermata {fermata:391}, direzione piazza Statuto: in 9 fermate sei a {fermata:29|Questura}, vicino a Porta Susa. Per Porta Nuova: {4} dalla fermata {fermata:2534|Filadelfia} (2534), direzione Falchera.
-
 > Dopo un concerto le corse si diradano: martedì 15 dicembre 2026, dopo le 23:30, il tram 10 parte da Filadelfia alle 23:38, alle 00:03 e alle 00:28. Controlla il prossimo passaggio prima di uscire.
 """
 in_questi_giorni = """
@@ -26,28 +24,55 @@ Nelle sere di concerto GTT può cambiare le linee della zona: guarda gli avvisi 
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 25 minuti"
-passi = [
-  "Tram {10} direzione Mirafiori Sud dalla fermata {fermata:29}, a pochi passi dalla stazione.",
-  "Scendi a {fermata:390}, dopo 9 fermate.",
-  "A piedi fino all'arena, 5–8 minuti.",
-]
+minuti = "25"
+dopo = "La fermata {fermata:29} è a pochi passi dalla stazione. Da {fermata:390} all'arena si cammina da 5 a 8 minuti."
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["10"]
+sali = "29"
+scendi = "390"
+fermate = 9
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "circa 22 minuti"
-passi = [
-  "Tram {4} direzione Mirafiori Sud dalla fermata {fermata:3492|Porta Nuova} (3492) fino a {fermata:2533|Filadelfia} (2533), circa 15 minuti.",
-  "A piedi fino all'arena, circa 5 minuti.",
-]
-dopo = "A dicembre 2026 Muoversi a Torino indica su questa tratta il bus 4N, con le stesse fermate: in arrivaTO vedi quale passa. In alternativa: bus {58/} dalla fermata {fermata:252} fino a {fermata:376}, poi tram {10} fino a {fermata:390}."
+minuti = "22"
+dopo = "Il tram impiega circa 15 minuti. A dicembre 2026 Muoversi a Torino indica su questa tratta il bus 4N, con le stesse fermate: in arrivaTO vedi quale passa. In alternativa: bus {58/} dalla fermata {fermata:252} fino a {fermata:376}, poi tram {10} fino a {fermata:390}."
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["4"]
+sali = "3492"
+scendi = "2533"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "all'arena"
 
 [[partenza]]
 da = "Dal centro (piazza Castello)"
-tempo = "circa 35 minuti"
-passi = [
-  "Bus {56} dalla fermata {fermata:472} fino a **XVIII Dicembre**, poi tram {10} fino a {fermata:390|Filadelfia}.",
-]
+minuti = "35"
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["56"]
+sali = "472"
+scendi = "27"
+
+[[partenza.tratta]]
+modo = "tram"
+linee = ["10"]
+sali = "27"
+scendi = "390"
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Tram {10} dalla fermata {fermata:391}, direzione piazza Statuto: in 9 fermate sei a {fermata:29|Questura}, vicino a Porta Susa."
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Tram {4} dalla fermata {fermata:2534|Filadelfia} (2534), direzione Falchera."
 
 [[fermata]]
 codice = "390"

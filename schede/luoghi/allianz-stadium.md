@@ -14,8 +14,6 @@ titolo_fermate = "Le fermate vicino allo stadio"
 og_image = "og-allianz-stadium.jpg"
 og_alt = "Come arrivare all'Allianz Stadium con bus e tram GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-Bus {72} dalla fermata {fermata:2444}, direzione Porta Susa: circa 35 minuti fino a {fermata:29|Questura}, vicino alla stazione di Porta Susa. Per Porta Nuova scendi a {fermata:2436} e prendi il tram {9}.
-
 > La sera le corse si diradano: sabato 6 dicembre 2026, dopo le 23, il 72 parte da Druento alle 23:26 e poi alle 00:13. Controlla il prossimo passaggio prima di uscire dallo stadio.
 """
 in_questi_giorni = """
@@ -24,29 +22,71 @@ Nei giorni di partita o di concerto GTT può deviare le linee vicino allo stadio
 
 [[partenza]]
 da = "Da Porta Susa"
-tempo = "circa 40 minuti"
-passi = [
-  "A piedi fino al capolinea {fermata:1197|Porta Susa Cap} (fermata 1197), circa 5 minuti.",
-  "Bus {72} o {72/} direzione Venaria Reale: scendi a {fermata:2441} o a {fermata:2443}, dopo una ventina di fermate.",
-  "A piedi fino allo stadio, circa 5 minuti.",
-]
+minuti = "40"
+dopo = "Sono una ventina di fermate. Puoi scendere anche a {fermata:2443}."
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+scendi = "1197"
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["72", "72/"]
+sali = "1197"
+scendi = "2441"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+fino = "allo stadio"
 
 [[partenza]]
 da = "Da Porta Nuova"
-tempo = "45–50 minuti"
-passi = [
-  "Bus {52} dalla fermata {fermata:40} fino a {fermata:1765}, 9 fermate.",
-  "Cambio sul bus {72} o {72/} direzione Venaria Reale fino a {fermata:2443}.",
-]
+minuti = "45–50"
 dopo = "In alternativa: tram {9} fino a Largo Toscana, tram {3} fino a Sansovino e bus {VE1} fino a Stadio."
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["52"]
+sali = "40"
+scendi = "1765"
+fermate = 9
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["72", "72/"]
+sali = "1765"
+scendi = "2443"
 
 [[partenza]]
 da = "Dal centro (piazza Castello)"
-tempo = "circa 40 minuti"
-passi = [
-  "Bus {11} dalla fermata {fermata:245} fino a {fermata:418}.",
-  "A piedi fino alla fermata {fermata:2163}, circa 5 minuti, e bus {72} fino a {fermata:2443}.",
-]
+minuti = "40"
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["11"]
+sali = "245"
+scendi = "418"
+
+[[partenza.tratta]]
+modo = "piedi"
+minuti = 5
+scendi = "2163"
+
+[[partenza.tratta]]
+modo = "bus"
+linee = ["72"]
+sali = "2163"
+scendi = "2443"
+
+[[ritorno_per]]
+per = "Porta Susa"
+come = "Bus {72} dalla fermata {fermata:2444}, direzione Porta Susa: circa 35 minuti fino a {fermata:29|Questura}, vicino alla stazione di Porta Susa."
+
+[[ritorno_per]]
+per = "Porta Nuova"
+come = "Scendi a {fermata:2436} e prendi il tram {9}."
 
 [[fermata]]
 codice = "2441"
