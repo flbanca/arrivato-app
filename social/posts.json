@@ -769,8 +769,15 @@
       "link_sticker": null,
       "publish": "automatica",
       "note": null,
-      "status": "scheduled",
-      "alt_text": "Storia con le luci di un mercatino di Natale sfocate: Piazza Solferino, Torino, fino al 6 gennaio. Da martedì 8 dicembre è aperto il Villaggio di Natale. Casette in legno e pista di pattinaggio. Fermata Solferino, 1 minuto, linee 11, 14, 29, 59, 63 e 67."
+      "status": "published",
+      "alt_text": "Storia con le luci di un mercatino di Natale sfocate: Piazza Solferino, Torino, fino al 6 gennaio. Da martedì 8 dicembre è aperto il Villaggio di Natale. Casette in legno e pista di pattinaggio. Fermata Solferino, 1 minuto, linee 11, 14, 29, 59, 63 e 67.",
+      "result": {
+        "ig": {
+          "id": "18184464973435707",
+          "url": "https://www.instagram.com/stories/arrivato.app/4047763782231581935"
+        }
+      },
+      "published_at": "2026-12-08T17:31:12.626Z"
     },
     {
       "id": "2026-12-04-weekend",
