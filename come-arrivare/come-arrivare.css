@@ -319,4 +319,4 @@ a.foglio:focus-visible { border-radius:12px; }
 .invito .cta { display:flex; flex-wrap:wrap; gap:10px; margin:0; }
 .invito .button { min-height:48px; display:inline-flex; align-items:center; }
 /* Il piede segue l'invito senza spazio bianco in mezzo. */
-.guide-main:has(> .invito:last-child) + footer.sitefoot { margin-top:0; }
+.guide-main:has(> .invito:last-child) + footer.sitefoot { margin-top:0; border-top:0; }
