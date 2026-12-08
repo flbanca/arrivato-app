@@ -299,6 +299,8 @@ footer.sitefoot .footlinks a { font-weight: 800; color: var(--accent-deep); text
 @media (max-width:639px) {
   .versione { grid-template-columns:minmax(0,1fr); }
   .versione-quando { margin-bottom:8px; }
+  /* Sul telefono il titolo sta subito sotto e contiene già il numero. */
+  .versione-numero { display:none; }
 }
 
 /* Accessibilità e Privacy: data in fascia, sezioni a tutta larghezza, titoli raggiungibili sotto la testata fissa. */
