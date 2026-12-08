@@ -24,7 +24,7 @@ class Build(unittest.TestCase):
                 self.assertTrue((out / p).exists(), p)
             for p in ["come-arrivare/musei/index.html", "come-arrivare/stadi-e-arene/index.html",
                       "come-arrivare/zona/centro/index.html", "come-arrivare/indice.json", "come-arrivare/cerca.js",
-                      "icone/tram.svg"]:
+                      "icone/tram.svg", "icone/motivo.svg"]:
                 self.assertTrue((out / p).exists(), p)
             self.assertIn("https://arriva-to.it/come-arrivare/musei/", (out / "sitemap.xml").read_text())
             for p in ["motore", "tests", "schede", "dati", ".github"]:

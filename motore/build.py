@@ -13,6 +13,7 @@ from .evento import Evento, carica_evento
 from .eventi_pagine import pagina_calendario, pagina_evento
 from .indici import aggiorna_llms, sitemap
 from .layout import BASE, e, head, piede, testata
+from .motivo import motivo_svg
 from .luogo import Luogo, carica_luogo
 from .posto import Posto, carica_posto
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
@@ -182,6 +183,7 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     if uscita.exists():
         shutil.rmtree(uscita)
     shutil.copytree(radice, uscita, ignore=_ignora_per(radice))
+    (uscita / "icone" / "motivo.svg").write_text(motivo_svg(radice / "icone"), encoding="utf-8")
     for l in luoghi:
         destinazione = uscita / "come-arrivare" / f"{l.slug}.html"
         if destinazione.exists():
