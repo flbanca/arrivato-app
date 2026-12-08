@@ -104,3 +104,29 @@ class CaricaEvento(unittest.TestCase):
         with self.assertRaises(SchedaError) as e:
             carica_evento(scheda(luogo='"marte"'), "x-2026.md", G, LUOGHI)
         self.assertIn("schede/posti/", e.exception.messaggio)
+
+def con_orari(*righe: str) -> str:
+    testo = scheda()
+    fine = testo.rindex("+++")
+    return testo[:fine] + "\n".join(righe) + "\n" + testo[fine:]
+
+class OrarioTest(unittest.TestCase):
+    def test_orario(self):
+        ev = carica_evento(con_orari('[[orario]]', 'giorni = "Lun, mer, gio, ven"', 'ore = "12–21"',
+                                     '[[orario]]', 'giorni = "Sabato"', 'ore = "10–23"'),
+                           "concerto-di-prova-2026.md", G, LUOGHI)
+        self.assertEqual([(o.giorni, o.ore) for o in ev.orario], [("Lun, mer, gio, ven", "12–21"), ("Sabato", "10–23")])
+
+    def test_senza_orario(self):
+        self.assertEqual(carica_evento(scheda(), "concerto-di-prova-2026.md", G, LUOGHI).orario, [])
+
+    def test_orario_chiave_sconosciuta(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(con_orari('[[orario]]', 'giorni = "Sabato"', 'ore = "10–23"', 'note = "x"'),
+                          "concerto-di-prova-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "orario[1]")
+
+    def test_orario_senza_ore(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(con_orari('[[orario]]', 'giorni = "Sabato"'), "concerto-di-prova-2026.md", G, LUOGHI)
+        self.assertEqual(e.exception.campo, "orario[1].ore")

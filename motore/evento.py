@@ -1,21 +1,27 @@
 # motore/evento.py
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from .elenchi import CATEGORIE_EVENTO, STATI_EVENTO
 from .errori import SchedaError
 from .gtfs import Gtfs
 from .posto import Posto
-from .luogo import Luogo, SLUG, _controlla_consiglio, _etichetta, _stringa, _testo
+from .luogo import Luogo, SLUG, _chiavi, _controlla_consiglio, _etichetta, _stringa, _tabelle, _testo
 from .scheda import leggi_scheda
 from .tempo import ErroreTempo, rome_datetime
 from .testo import blocchi
 
 SLUG_ANNO = re.compile(r"-\d{4}$")
 OBBLIGATORI = ("nome", "categoria", "luogo", "inizio", "fine", "stato", "fonte", "ultimo_controllo")
-FACOLTATIVI = ("orari", "edizione_precedente", "effetti_mezzi", "titolo", "h1", "descrizione", "consiglio",
+FACOLTATIVI = ("orari", "orario", "edizione_precedente", "effetti_mezzi", "titolo", "h1", "descrizione", "consiglio",
                "artista", "organizzatore", "organizzatore_url", "biglietti")
 NOTI = {"tipo"} | set(OBBLIGATORI) | set(FACOLTATIVI)
+CHIAVI_ORARIO = {"giorni", "ore"}
+
+@dataclass
+class Orario:
+    giorni: str
+    ore: str
 
 @dataclass
 class Evento:
@@ -42,6 +48,8 @@ class Evento:
     organizzatore: str | None = None
     organizzatore_url: str | None = None
     biglietti: str | None = None
+    # Tabella «Quando è aperto»: vuota se l'evento non ha orari a giorni.
+    orario: list[Orario] = field(default_factory=list)
 
 def _data(valore, fine: bool, file: str, campo: str) -> datetime:
     if valore is None:
@@ -128,8 +136,16 @@ def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo | P
         raise SchedaError("serve anche il campo organizzatore, con il nome", file, "organizzatore_url")
     biglietti = _https(c, file, "biglietti")
 
+    orario = []
+    for i, o in enumerate(_tabelle(c, "orario", file), start=1):
+        campo = f"orario[{i}]"
+        _chiavi(o, CHIAVI_ORARIO, file, campo)
+        orario.append(Orario(_etichetta(o.get("giorni"), file, f"{campo}.giorni"),
+                             _etichetta(o.get("ore"), file, f"{campo}.ore")))
+
     return Evento(slug=slug, nome=nome, categoria=categoria, luogo=luogo, inizio=inizio, fine=fine,
                   tutto_il_giorno=tutto, orari=orari, stato=stato, fonte=fonte, edizione_precedente=precedente,
                   effetti_mezzi=effetti, titolo=titolo, h1=h1, descrizione=descrizione,
                   ultimo_controllo=ultimo, consiglio=consiglio, corpo=corpo, artista=artista,
-                  organizzatore=organizzatore, organizzatore_url=organizzatore_url, biglietti=biglietti)
+                  organizzatore=organizzatore, organizzatore_url=organizzatore_url, biglietti=biglietti,
+                  orario=orario)

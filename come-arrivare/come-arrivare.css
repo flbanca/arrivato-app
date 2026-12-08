@@ -21,12 +21,12 @@
    lì la fascia resta sotto l'avviso. */
 .guide-main > .cover:first-child { margin-top:-24px; }
 .cover h1 { color:#fff; font-size:clamp(30px,4.4vw,52px); line-height:1.05; margin:8px 0 12px; max-width:22ch; overflow-wrap:break-word; }
-.cover .answer { border:none; padding:0; margin:0 0 14px; color:rgba(255,255,255,.95); font-size:clamp(17px,1.6vw,20px); font-weight:600; max-width:60ch; }
-.cover .answer strong { color:#fff; }
-/* Il chip bianco con testo blu: il chip bianco trasparente sul blu non arriva a 4.5:1. */
-.cover .answer .line { background:#fff; color:var(--accent-deep); }
 .cover .meta, .cover .crumbs, .cover .crumbs a, .cover .tag a { color:rgba(255,255,255,.95); }
 .cover .meta { margin:0; max-width:75ch; }
+.cover .cover-testa { max-width:none; }
+.cover .cover-testa > :last-child { margin-bottom:clamp(20px,3vw,32px); }
+/* Evento in un posto senza guida: niente risposte nella fascia, niente spazio vuoto sotto lo stato. */
+.cover:not(:has(.risposte)) .cover-testa > :last-child { margin-bottom:0; }
 .cover .tag { display:inline-flex; flex-wrap:wrap; gap:0 8px; align-items:center; margin:0; font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
 .cover .tag .ic { width:22px; height:22px; }
 .cover .tag a, .cover .crumbs a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
@@ -44,14 +44,8 @@ nav.crumbs { display:block; margin:0; font-size:14px; font-weight:600; }
 .fact .ic { color:var(--accent-deep); width:24px; height:24px; }
 .fact .code { font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink-mute); margin-left:4px; }
 
-/* Il racconto: partenze, ritorno, fermate. */
-.story h2, .faq h2, .days h2 { margin:0 0 12px; }
-.story .col > section { margin:0 0 20px; }
-.story .card { margin:0 0 20px; }
-.route { background:var(--glass); border:1px solid var(--glass-line); border-radius:20px; box-shadow:var(--shadow); padding:18px 20px; margin:0 0 12px; }
-.route h3 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 12px; }
-.route .time { color:var(--accent-deep); font-size:16px; }
-.route .alt { margin:4px 0 0; font-size:15px; color:var(--ink-soft); }
+/* Domande frequenti. */
+.faq h2 { margin:0 0 12px; }
 ol.timeline { list-style:none; margin:0 0 0 6px; padding:0 0 0 22px; border-left:3px solid rgba(26,108,255,.3); }
 ol.timeline li { position:relative; margin:0 0 12px; padding-left:calc(1.25em + 6px); }
 ol.timeline li:last-child { margin-bottom:0; }
@@ -65,12 +59,7 @@ ul.stops-list .name { font-weight:700; min-width:0; overflow-wrap:break-word; }
 ul.stops-list .code { font-weight:800; font-variant-numeric:tabular-nums; background:rgba(12,18,32,.06); border-radius:8px; padding:2px 8px; }
 ul.stops-list .lines { grid-column:2 / -1; font-size:15px; color:var(--ink-soft); line-height:1.8; }
 ul.stops-list .dist { grid-column:2 / -1; font-size:14px; color:var(--ink-mute); }
-.stops > .meta { margin:12px 0 0; }
 
-/* Sui grandi schermi: partenze e ritorno a sinistra, fermate a destra. */
-@media (min-width: 960px) {
-  .story { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0 24px; align-items:start; }
-}
 
 .guide-main > .card { margin:0 0 20px; }
 .guide-main .card > p, .guide-main details > p { max-width:75ch; }
@@ -156,7 +145,6 @@ ul.zone-links a:focus-visible { border-radius:14px; }
 @media (max-width: 720px) { .wrap.wide .card { padding:22px 18px; } }
 @media (max-width: 480px) {
   .facts { grid-template-columns:1fr; }
-  .route { padding:16px; }
 }
 .sitebar nav a.keep { white-space:nowrap; }
 
@@ -164,7 +152,7 @@ ul.zone-links a:focus-visible { border-radius:14px; }
 .cover .tag > span { white-space:nowrap; }
 .cover .when { display:flex; gap:8px; align-items:flex-start; margin:0 0 12px; color:#fff; font-size:clamp(17px,1.6vw,20px); font-weight:700; max-width:60ch; }
 .cover .when .ic { width:24px; height:24px; margin-top:.1em; }
-.cover .stato { display:inline-flex; align-items:center; gap:6px; margin:0 0 14px; padding:4px 12px; border-radius:999px;
+.cover .stato { display:inline-flex; align-items:center; gap:6px; margin:0 0 clamp(20px,3vw,32px); padding:4px 12px; border-radius:999px;
   border:1.5px solid rgba(255,255,255,.9); color:#fff; font-size:14px; font-weight:700; }
 /* Date non confermate: pillola bianca con testo ambra scuro (oltre 7:1), si nota senza allarmare. */
 .cover .stato-anticipato { background:#fff; border-color:#fff; color:#7a3d00; }
@@ -175,7 +163,7 @@ ul.zone-links a:focus-visible { border-radius:14px; }
   background:#fff4e5; border:1.5px solid #b45309; color:var(--ink); font-weight:600; }
 .avviso-concluso .ic { width:24px; height:24px; color:#8a4300; }
 .avviso-concluso a { color:var(--accent-deep); }
-.effetti h2 { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+.effetti h2 { display:flex; gap:8px; align-items:center; }
 .effetti h2 .ic { color:var(--accent-deep); width:26px; height:26px; }
 .racconto > p:first-child { margin-top:0; }
 .racconto > p:last-child { margin-bottom:0; }
@@ -320,3 +308,71 @@ a.foglio:focus-visible { border-radius:12px; }
 .invito .button { min-height:48px; display:inline-flex; align-items:center; }
 /* Il piede segue l'invito senza spazio bianco in mezzo. */
 .guide-main:has(> .invito:last-child) + footer.sitefoot { margin-top:0; border-top:0; }
+
+/* Le risposte nella fascia blu (passo 2 della spec): un riquadro bianco per partenza, la linea del tempo
+   delle tratte come in Segui il viaggio. Punto pieno = tratta con un mezzo, punto tratteggiato = a piedi. */
+.cover .sottotitolo { margin:0 0 clamp(20px,3vw,32px); font-size:clamp(16px,1.6vw,18px); font-weight:600; color:rgba(255,255,255,.95); max-width:none; }
+.risposte-griglia { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:12px; }
+.risposta { display:flex; flex-direction:column; min-width:0; background:#fff; color:var(--ink); border-radius:20px;
+  padding:16px clamp(16px,2.4vw,22px) 18px; box-shadow:0 18px 40px rgba(4,20,70,.25); }
+.risposta-testa { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.risposta h3 { margin:0; font-family:"Manrope",system-ui,sans-serif; font-size:15px; font-weight:700; line-height:1.3; color:var(--ink-soft); }
+.risposta .minuti { margin:0; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:28px; line-height:1; letter-spacing:-.03em; white-space:nowrap; }
+.risposta .minuti span { font-size:15px; letter-spacing:0; }
+.risposta .tempo { margin:0; font-weight:800; color:var(--accent-deep); text-align:right; }
+.risposta .titolo-percorso { margin:6px 0 12px; font-family:"Sora","Manrope",sans-serif; font-weight:700; font-size:clamp(19px,2vw,22px); line-height:1.2; letter-spacing:-.02em; }
+.risposta > ol { margin-bottom:12px; }
+.risposta > ol.timeline { margin-top:12px; }
+.risposta .alt { margin:auto 0 0; padding-top:10px; border-top:1px solid var(--rule); font-size:14px; color:var(--ink-soft); }
+.risposta a { color:var(--accent-deep); }
+ol.tratte { list-style:none; padding:0 0 0 4px; }
+ol.tratte li { display:flex; gap:10px; padding:0 0 10px; font-size:15px; line-height:1.45; }
+ol.tratte li:last-child { padding-bottom:0; }
+ol.tratte .punto { flex:none; width:14px; display:flex; flex-direction:column; align-items:center; padding-top:4px; }
+ol.tratte .punto::before { content:""; width:12px; height:12px; border-radius:50%; box-sizing:border-box; background:var(--accent); }
+ol.tratte .punto::after { content:""; flex:1; width:3px; margin-top:2px; background:var(--accent); }
+ol.tratte li.piedi .punto::before { background:#fff; border:2px dashed var(--accent); }
+ol.tratte li.piedi .punto::after { background:repeating-linear-gradient(var(--accent) 0 4px, transparent 4px 8px); }
+ol.tratte li:last-child .punto::after { display:none; }
+ol.tratte .testo { flex:1 1 auto; min-width:0; }
+ol.tratte .ic { color:var(--accent-deep); width:20px; height:20px; vertical-align:-4px; margin-right:2px; }
+ol.tratte .line { margin-right:4px; }
+.cover .nota { margin:14px 0 0; font-size:15px; font-weight:600; color:rgba(255,255,255,.95); max-width:none; }
+.cover .nota a { color:#fff; font-weight:700; padding:12px 2px; }
+
+/* Sotto la fascia: ritorno e fermate a sinistra, la colonna di destra accanto (sotto su telefono). */
+.dettagli { display:grid; gap:clamp(32px,4vw,48px); margin:clamp(16px,3vw,40px) 0 0; }
+@media (min-width: 960px) { .dettagli { grid-template-columns:minmax(0,3fr) minmax(0,2fr); align-items:start; } }
+.guide-main > .dettagli + * { margin-top:clamp(32px,4vw,48px); }
+.col-principale > section + section { margin-top:clamp(32px,4vw,48px); }
+.col-principale h2 { font-size:clamp(24px,2.6vw,28px); line-height:1.1; letter-spacing:-.02em; margin:0 0 10px; }
+dl.ritorno-lista { margin:0 0 14px; border-top:1px solid var(--rule); }
+dl.ritorno-lista > div { display:flex; flex-wrap:wrap; gap:2px 16px; align-items:baseline; padding:14px 0; border-bottom:1px solid var(--rule); }
+dl.ritorno-lista dt { flex:0 0 150px; font-weight:800; }
+dl.ritorno-lista dd { flex:1 1 260px; min-width:0; margin:0; }
+.ritorno-nota > :first-child { margin-top:0; }
+.ritorno-nota > :last-child { margin-bottom:0; }
+.fermate-linee { margin:0 0 10px; color:var(--ink-soft); line-height:1.9; }
+.fermate-gruppi { border-top:1px solid var(--rule); }
+.fermate-gruppi summary .nota { color:var(--ink-mute); font-weight:700; margin-left:.35em; }
+ul.fermate-codici { list-style:none; margin:0 0 16px; padding:0 48px 0 0; display:grid; gap:8px; }
+ul.fermate-codici li { line-height:1.9; color:var(--ink-soft); }
+ul.fermate-codici .code { font-weight:800; font-variant-numeric:tabular-nums; background:rgba(12,18,32,.06); border-radius:8px; padding:2px 8px; margin-right:4px; color:var(--ink); }
+.fermate > .meta { margin:12px 0 0; }
+.col-laterale > * + * { margin-top:16px; }
+.riquadro-chiaro, .riquadro-bordo { border-radius:20px; padding:clamp(18px,2.4vw,24px); }
+.riquadro-chiaro { background:var(--glass); border:1px solid var(--glass-line); box-shadow:var(--shadow); }
+.riquadro-bordo { border:1px solid rgba(12,18,32,.12); }
+.col-laterale h2 { font-size:22px; line-height:1.15; margin:0 0 8px; }
+.col-laterale p { margin:0 0 8px; color:var(--ink-soft); max-width:none; }
+.col-laterale p:last-child { margin-bottom:0; }
+.col-laterale a { color:var(--accent-deep); }
+
+/* Pagina dell'evento: orari, fonte e stato. */
+dl.orari { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; }
+dl.orari dt { font-weight:600; }
+dl.orari dd { margin:0; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.col-laterale .fonte { margin-top:14px; font-size:14px; }
+.col-laterale .fonte a { padding:12px 2px; }
+.col-principale > .arrivare > h2:first-child { margin-top:0; }
+.cover .sottotitolo + .stato { margin-top:-8px; }

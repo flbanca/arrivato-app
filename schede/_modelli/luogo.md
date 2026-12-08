@@ -131,6 +131,37 @@ passi = [
   "A piedi fino alla fermata {fermata:2163}, circa 5 minuti, e bus {72} fino a {fermata:2443}.",
 ]
 
+# PARTENZA CON LE TRATTE (facoltativa, consigliata): la pagina disegna la linea del tempo.
+# Se la usi, togli il commento a tutto il blocco. Il modello sopra resta valido anche senza.
+# minuti: il tempo totale, a piedi compresi; "40" oppure "45–50" con il trattino lungo.
+# titolo: facoltativo; senza, il motore scrive «Bus 52, poi 72» o «Bus 72, senza cambi».
+# Con le tratte, tempo e passi non servono più.
+# [[partenza]]
+# da = "Da Porta Nuova"
+# minuti = "45–50"
+# dopo = "In alternativa: tram {9}, poi bus {VE1} fino a Stadio."
+#
+# Una [[partenza.tratta]] per tratta, in ordine. modo: piedi, bus, tram, metro o treno.
+# Con un mezzo: linee e scendi sono obbligatori, sali e fermate (da 1 a 60) facoltativi.
+# Almeno una delle linee deve fermare a sali e a scendi.
+# [[partenza.tratta]]
+# modo = "bus"
+# linee = ["52"]
+# sali = "40"
+# scendi = "1765"
+# fermate = 9
+#
+# A piedi: minuti, e scendi (una fermata) oppure fino (per esempio "allo stadio").
+# [[partenza.tratta]]
+# modo = "piedi"
+# minuti = 5
+# fino = "allo stadio"
+#
+# RITORNO A DUE COLONNE (facoltativo): una riga per destinazione. Il testo ritorno resta sotto, per le note.
+# [[ritorno_per]]
+# per = "Porta Susa"
+# come = "Bus {72} dalla fermata {fermata:2444}, direzione Porta Susa."
+
 # FERMATE VICINE: una tabella [[fermata]] per ogni fermata da mostrare in tabella. Almeno una.
 # codice: il codice della fermata sul cartello, tra virgolette (per esempio "2441"). Deve esistere nel GTFS.
 # nome:   (facoltativo) il nome da mostrare al posto di quello del GTFS, se è più chiaro.

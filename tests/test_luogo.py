@@ -7,6 +7,9 @@ from motore.errori import SchedaError
 G = Gtfs.da_righe([
     {"c": "1197", "n": "Porta Susa Cap", "l": ["72"], "d": {"72": "Venaria Reale"}},
     {"c": "2441", "n": "Stadio", "l": ["72"], "d": {"72": "Venaria Reale"}},
+    {"c": "40", "n": "Porta Nuova", "l": ["52"], "d": {"52": "Venaria"}},
+    {"c": "1765", "n": "Treviso", "l": ["52", "72"], "d": {"52": "Venaria", "72": "Venaria Reale"}},
+    {"c": "9", "n": "Altrove", "l": ["9"], "d": {"9": "Stura"}},
 ])
 
 def scheda(**sostituzioni):
@@ -194,3 +197,129 @@ class ControlliCompleti(unittest.TestCase):
         with self.assertRaises(SchedaError) as e:
             carica_luogo(scheda(titolo='"Vai da {99}"'), "a.md", G)
         self.assertEqual(e.exception.campo, "titolo")
+
+
+def con_partenza(*righe: str) -> str:
+    """La scheda di prova con la [[partenza]] sostituita da queste righe TOML."""
+    vecchia = '[[partenza]]\nda = "Da Porta Susa"\ntempo = "circa 40 minuti"\npassi = ["Bus {72} fino a {fermata:2441}."]'
+    testo = scheda()
+    assert vecchia in testo
+    return testo.replace(vecchia, "\n".join(righe))
+
+STRUTTURATA = (
+    '[[partenza]]', 'da = "Da Porta Nuova"', 'minuti = "45–50"',
+    '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["52"]', 'sali = "40"', 'scendi = "1765"', 'fermate = 9',
+    '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["72"]', 'scendi = "2441"',
+    '[[partenza.tratta]]', 'modo = "piedi"', 'minuti = 5', 'fino = "allo stadio"',
+)
+
+class Tratte(unittest.TestCase):
+    def test_partenza_strutturata(self):
+        l = carica_luogo(con_partenza(*STRUTTURATA), "a.md", G)
+        p = l.partenze[0]
+        self.assertEqual(p.minuti, "45–50")
+        self.assertIsNone(p.tempo)
+        self.assertEqual(p.passi, [])
+        self.assertEqual([t.modo for t in p.tratte], ["bus", "bus", "piedi"])
+        self.assertEqual(p.tratte[0].linee, ("52",))
+        self.assertEqual(p.tratte[0].fermate, 9)
+        self.assertIsNone(p.tratte[1].sali)
+        self.assertEqual(p.tratte[2].fino, "allo stadio")
+
+    def test_titolo_composto(self):
+        l = carica_luogo(con_partenza(*STRUTTURATA), "a.md", G)
+        self.assertEqual(l.partenze[0].titolo_mostrato, "Bus 52, poi 72")
+
+    def test_titolo_una_tratta(self):
+        righe = ('[[partenza]]', 'da = "Da Porta Susa"', 'minuti = "40"',
+                 '[[partenza.tratta]]', 'modo = "piedi"', 'minuti = 5', 'scendi = "1197"',
+                 '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["72"]', 'sali = "1197"', 'scendi = "2441"')
+        p = carica_luogo(con_partenza(*righe), "a.md", G).partenze[0]
+        self.assertEqual(p.titolo_mostrato, "Bus 72, senza cambi")
+
+    def test_titolo_modo_diverso(self):
+        from motore.luogo import Tratta, titolo_partenza
+        self.assertEqual(titolo_partenza([Tratta("bus", ("11",), None, "1"), Tratta("tram", ("9",), None, "2")]),
+                         "Bus 11, poi tram 9")
+        self.assertEqual(titolo_partenza([Tratta("piedi", minuti=5, fino="al museo")]), "A piedi")
+
+    def test_titolo_scritto_vince(self):
+        righe = STRUTTURATA[:3] + ('titolo = "Prendi il 52, poi il 72"',) + STRUTTURATA[3:]
+        self.assertEqual(carica_luogo(con_partenza(*righe), "a.md", G).partenze[0].titolo_mostrato, "Prendi il 52, poi il 72")
+
+    def test_senza_tratte_resta_il_testo(self):
+        p = carica_luogo(scheda(), "a.md", G).partenze[0]
+        self.assertEqual(p.tratte, [])
+        self.assertIsNone(p.titolo_mostrato)
+        self.assertEqual(p.tempo, "circa 40 minuti")
+
+    def errore(self, *righe):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(con_partenza(*righe), "a.md", G)
+        return e.exception
+
+    def test_linea_che_non_ferma_a_sali(self):
+        e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "10"',
+                        '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["72"]', 'sali = "40"', 'scendi = "2441"')
+        self.assertEqual(e.campo, "partenza[1].tratta[1].sali")
+        self.assertIn("nessuna delle linee", str(e))
+
+    def test_linea_che_non_ferma_a_scendi(self):
+        e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "10"',
+                        '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["52"]', 'scendi = "2441"')
+        self.assertEqual(e.campo, "partenza[1].tratta[1].scendi")
+
+    def test_modo_sconosciuto(self):
+        e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "10"',
+                        '[[partenza.tratta]]', 'modo = "funivia"', 'linee = ["72"]', 'scendi = "2441"')
+        self.assertEqual(e.campo, "partenza[1].tratta[1].modo")
+
+    def test_piedi_con_linee(self):
+        e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "10"',
+                        '[[partenza.tratta]]', 'modo = "piedi"', 'linee = ["72"]', 'minuti = 5', 'fino = "allo stadio"')
+        self.assertEqual(e.campo, "partenza[1].tratta[1].linee")
+
+    def test_piedi_senza_meta(self):
+        e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "10"',
+                        '[[partenza.tratta]]', 'modo = "piedi"', 'minuti = 5')
+        self.assertEqual(e.campo, "partenza[1].tratta[1]")
+
+    def test_fermate_fuori_intervallo(self):
+        for n in ("0", "61", '"9"'):
+            e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "10"',
+                            '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["72"]', 'scendi = "2441"', f'fermate = {n}')
+            self.assertEqual(e.campo, "partenza[1].tratta[1].fermate")
+
+    def test_minuti_obbligatori_con_le_tratte(self):
+        e = self.errore('[[partenza]]', 'da = "X"',
+                        '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["72"]', 'scendi = "2441"')
+        self.assertEqual(e.campo, "partenza[1].minuti")
+
+    def test_minuti_con_trattino_corto_rifiutati(self):
+        e = self.errore('[[partenza]]', 'da = "X"', 'minuti = "45-50"',
+                        '[[partenza.tratta]]', 'modo = "bus"', 'linee = ["72"]', 'scendi = "2441"')
+        self.assertEqual(e.campo, "partenza[1].minuti")
+
+    def test_linea_invito_dall_ultima_tratta_con_mezzo(self):
+        self.assertEqual(carica_luogo(con_partenza(*STRUTTURATA), "a.md", G).linea_invito, "72")
+
+    def test_cta_linea_vince_sulle_tratte(self):
+        testo = con_partenza(*STRUTTURATA).replace('tipo = "luogo"', 'tipo = "luogo"\ncta_linea = ""')
+        self.assertIsNone(carica_luogo(testo, "a.md", G).linea_invito)
+
+
+class RitornoPerTest(unittest.TestCase):
+    def test_ritorno_per(self):
+        testo = scheda().replace("[riquadri]", '[[ritorno_per]]\nper = "Porta Susa"\ncome = "Bus {72} dalla fermata {fermata:2441}."\n[riquadri]')
+        l = carica_luogo(testo, "a.md", G)
+        self.assertEqual(l.ritorno_per[0].per, "Porta Susa")
+        self.assertIn("{72}", l.ritorno_per[0].come)
+
+    def test_ritorno_per_assente(self):
+        self.assertEqual(carica_luogo(scheda(), "a.md", G).ritorno_per, [])
+
+    def test_ritorno_per_con_segnaposto_sbagliato(self):
+        testo = scheda().replace("[riquadri]", '[[ritorno_per]]\nper = "Porta Susa"\ncome = "Dalla {fermata:99999}."\n[riquadri]')
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(testo, "a.md", G)
+        self.assertEqual(e.exception.campo, "ritorno_per[1].come")

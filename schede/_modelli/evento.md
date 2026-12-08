@@ -48,7 +48,8 @@ luogo = "inalpi-arena"
 inizio = 2027-12-15T21:00:00
 fine = 2027-12-15T23:30:00
 
-# Orari in parole (facoltativo), per esempio quando le date non bastano.
+# Orari in parole (facoltativo), per esempio quando le date non bastano. Se ci sono giorni e ore
+# distinti, usa la tabella [[orario]] più sotto: la pagina la mostra come «Quando è aperto».
 orari = "Porte alle 19:30"
 
 # Stato delle informazioni: una di queste due voci.
@@ -77,6 +78,12 @@ biglietti = "https://example.org/biglietti"
 
 # Linee e deviazioni (facoltativo): cosa cambia per i mezzi durante l'evento. Segnaposto come nel racconto.
 effetti_mezzi = "Nelle ore del concerto il {72} può avere corse in più. Controlla gli avvisi GTT."
+
+# Orari a giorni (facoltativi): una tabella per ogni riga. Senza, la pagina mostra solo il testo di «orari».
+# Va qui in fondo ai campi, prima del consiglio: in TOML una tabella [[...]] chiude i campi semplici che la seguono.
+[[orario]]
+giorni = "Lun, mer, gio, ven"
+ore = "12–21"
 
 # CONSIGLIO nell'app (facoltativo): la scheda che l'app mostra a chi è vicino. Cancella il blocco se non serve.
 # id:         nome unico del consiglio, minuscolo con trattini; non cambiarlo dopo la pubblicazione.

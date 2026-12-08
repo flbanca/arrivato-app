@@ -8,7 +8,7 @@ from .gtfs import Gtfs
 from .icone import icona
 from .layout import BASE, MESI, briciole, briciole_jsonld, con_arrivato, data_lunga, e, head, jsonld, piede, testata
 from .luogo import Luogo
-from .pagine import html_fermate, html_fermate_posto, html_partenze, html_riquadri, html_riquadri_posto, html_ritorno
+from .pagine import NOTA_RISPOSTE, html_fermate, html_fermate_posto, html_riquadri_posto, html_risposte, html_ritorno
 from .posto import LINEE_CARD, RAGGIO_M, Posto
 from .tempo import iso
 from .testo import blocchi, testo_semplice
@@ -51,22 +51,6 @@ def sezione_fermate_posto(p: Posto, gtfs: Gtfs) -> str:
       </section>'''
 
 
-def _arrivare_luogo(l: Luogo, gtfs: Gtfs) -> str:
-    return f'''      <section class="arrivare" aria-labelledby="arrivare-h">
-        <h2 id="arrivare-h">{e(come_arrivare(l))}</h2>
-        <p class="meta">Linee, fermate e tempi dalla guida del luogo: <a href="/come-arrivare/{e(l.slug)}.html">{e(l.nome)}</a>.</p>
-      <div class="story">
-      <div class="col">
-{html_partenze(l, gtfs)}
-{html_ritorno(l, gtfs)}
-      </div>
-      <div class="col">
-{html_fermate(l, gtfs)}
-      </div>
-      </div>
-      </section>'''
-
-
 def _jsonld_evento(ev: Evento, gtfs: Gtfs, url: str) -> dict:
     l = ev.luogo
     data = (lambda d: d.date().isoformat()) if ev.tutto_il_giorno else iso
@@ -104,6 +88,20 @@ def _riga_fonte(ev: Evento) -> str:
     return "".join(f" · {p}" for p in parti)
 
 
+def html_quando(ev: Evento) -> str:
+    """Il riquadro «Quando»: la tabella [[orario]], o il testo di orari, o la data; sotto la fonte e il controllo."""
+    if ev.orario:
+        righe = "".join(f"<dt>{e(o.giorni)}</dt><dd>{e(o.ore)}</dd>" for o in ev.orario)
+        dentro, titolo = f'          <dl class="orari">{righe}</dl>\n', "Quando è aperto"
+    elif ev.orari:
+        dentro, titolo = f"          <p>{e(ev.orari)}</p>\n", "Quando è aperto"
+    else:
+        dentro, titolo = f'          <p><time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time></p>\n', "Quando"
+    fonte = (f'          <p class="fonte">Ultimo controllo: <time datetime="{ev.ultimo_controllo.isoformat()}">'
+             f'{data_lunga(ev.ultimo_controllo)}</time>. <a href="{e(ev.fonte)}" rel="noopener">Fonte</a>{_riga_fonte(ev)}</p>\n')
+    return f'        <section class="riquadro-chiaro quando">\n          <h2>{titolo}</h2>\n{dentro}{fonte}        </section>'
+
+
 def _avviso_concluso(ev: Evento, eventi_per_slug: dict[str, Evento]) -> str:
     l = ev.luogo
     testo = "Evento concluso." if isinstance(l, Posto) else (
@@ -121,37 +119,50 @@ def pagina_evento(ev: Evento, gtfs: Gtfs, adesso: datetime, eventi_per_slug: dic
              jsonld(_jsonld_evento(ev, gtfs, url))]
 
     avviso = _avviso_concluso(ev, eventi_per_slug) if stato_temporale(ev, adesso) == "concluso" else ""
-    orari = f" · {e(ev.orari)}" if ev.orari else ""
     classe_stato = "confermato" if ev.stato == "confermato" else "anticipato"
     ic_stato = icona("info") if classe_stato == "anticipato" else ""
+    crumbs = briciole([("Eventi", "/eventi/"), (ev.nome, None)])
     effetti = ""
     if ev.effetti_mezzi:
-        effetti = (f'      <section class="card effetti">\n        <h2>{icona("info")}Linee e deviazioni</h2>\n'
-                   f'        {blocchi(ev.effetti_mezzi, gtfs)}\n      </section>\n')
-    racconto = f'      <div class="card racconto">\n        {blocchi(ev.corpo, gtfs)}\n      </div>\n' if ev.corpo.strip() else ""
-    crumbs = briciole([("Eventi", "/eventi/"), (ev.nome, None)])
+        effetti = (f'        <section class="riquadro-chiaro effetti">\n          <h2>{icona("info")}Linee e deviazioni</h2>\n'
+                   f'          {blocchi(ev.effetti_mezzi, gtfs)}\n        </section>\n')
+    racconto = (f'        <section class="racconto">\n          <h2>Che cos\'è</h2>\n          {blocchi(ev.corpo, gtfs)}\n        </section>\n'
+                if ev.corpo.strip() else "")
+    laterale = f"{effetti}{html_quando(ev)}\n{racconto}"
+    quando_html = f'<time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time>'
 
     if isinstance(l, Posto):
         tag_luogo = f'<span class="sep"><span>{e(l.nome)}</span></span>'
-        riquadri, arrivare = html_riquadri_posto(l, gtfs), sezione_fermate_posto(l, gtfs)
+        risposte = ""
+        sotto = f"{html_riquadri_posto(l, gtfs)}\n"
+        principale = sezione_fermate_posto(l, gtfs)
     else:
         tag_luogo = f'<a class="sep" href="/come-arrivare/{e(l.slug)}.html"><span>{e(l.nome)}</span></a>'
-        riquadri, arrivare = html_riquadri(l, gtfs), _arrivare_luogo(l, gtfs)
+        nota = f'{NOTA_RISPOSTE} Percorsi dalla guida di <a href="/come-arrivare/{e(l.slug)}.html">{e(l.nome)}</a>.'
+        risposte = html_risposte(l, gtfs, nota) + "\n"
+        sotto = ""
+        principale = f"{html_ritorno(l, gtfs)}\n{html_fermate(l, gtfs)}"
 
     corpo = f'''<body>
 {testata("guide")}
   <div class="wrap wide guide evento">
     <main class="guide-main">
-{avviso}      <header class="cover cat-evento">
-        <p class="tag">{icona("event")}<span>{e(CATEGORIE_EVENTO[ev.categoria])}</span>{tag_luogo}</p>
-        {crumbs}
-        <h1>{e(ev.h1)}</h1>
-        <p class="when">{icona("schedule")}<span><time datetime="{_datetime_attr(ev)}">{e(quando(ev))}</time>{orari}</span></p>
-        <p class="stato stato-{classe_stato}">{ic_stato}{e(STATI[ev.stato])}</p>
-        <p class="meta">Ultimo controllo: <time datetime="{ev.ultimo_controllo.isoformat()}">{data_lunga(ev.ultimo_controllo)}</time>. <a href="{e(ev.fonte)}" rel="noopener">Fonte</a>{_riga_fonte(ev)}</p>
-      </header>
-{riquadri}
-{effetti}{racconto}{arrivare}
+{avviso}      <div class="cover cat-evento">
+        <header class="cover-testa">
+          <p class="tag">{icona("event")}<span>{e(CATEGORIE_EVENTO[ev.categoria])}</span>{tag_luogo}</p>
+          {crumbs}
+          <h1>{e(ev.h1)}</h1>
+          <p class="sottotitolo">{e(l.nome)} · {quando_html}</p>
+          <p class="stato stato-{classe_stato}">{ic_stato}{e(STATI[ev.stato])}</p>
+        </header>
+{risposte}      </div>
+{sotto}      <div class="dettagli">
+        <div class="col-principale">
+{principale}
+        </div>
+        <aside class="col-laterale" aria-label="Orari, avvisi e racconto">
+{laterale}        </aside>
+      </div>
 {con_arrivato(l.linea_invito, "eventi")}
     </main>
 {piede()}

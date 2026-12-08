@@ -28,6 +28,47 @@ GENNAIO = evento("concerto-di-gennaio-2027", nome='"Concerto di gennaio"', inizi
 TUTTI = [CONCERTO, VILLAGGIO, CORTEO, GENNAIO]
 
 
+class PaginaEventoNuova(unittest.TestCase):
+    def test_ordine(self):
+        h = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
+        posizioni = [h.index(x) for x in ('<div class="cover', 'class="risposte"', '<div class="dettagli">',
+                                           '<section class="ritorno">', '<aside class="col-laterale"', 'class="invito')]
+        self.assertEqual(posizioni, sorted(posizioni))
+
+    def test_sottotitolo_luogo_e_data(self):
+        h = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
+        self.assertIn(f'<p class="sottotitolo">{CONCERTO.luogo.nome} · <time', h)
+
+    def test_nota_con_link_alla_guida(self):
+        h = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
+        self.assertIn(f'Percorsi dalla guida di <a href="/come-arrivare/{CONCERTO.luogo.slug}.html">', h)
+
+    def test_quando_aperto_con_tabella(self):
+        from motore.evento import Orario
+        ev = replace(VILLAGGIO, orario=[Orario("Sabato", "10–23")])
+        h = pagina_evento(ev, G, PRIMA, {ev.slug: ev})
+        self.assertIn("<h2>Quando è aperto</h2>", h)
+        self.assertIn("<dt>Sabato</dt><dd>10–23</dd>", h)
+
+    def test_quando_aperto_dal_testo(self):
+        h = pagina_evento(VILLAGGIO, G, PRIMA, {VILLAGGIO.slug: VILLAGGIO})
+        self.assertIn("<h2>Quando è aperto</h2>", h)
+        self.assertIn("<p>tutti i giorni 10–20</p>", h)
+
+    def test_quando_senza_orari(self):
+        h = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
+        self.assertIn("<h2>Quando</h2>", h)
+        self.assertIn('class="fonte"', h)
+
+    def test_concluso_avviso_sopra_la_fascia(self):
+        h = pagina_evento(CONCERTO, G, DOPO, {CONCERTO.slug: CONCERTO})
+        self.assertLess(h.index("avviso-concluso"), h.index('<div class="cover'))
+
+    def test_che_cos_e(self):
+        ev = replace(CONCERTO, corpo="Un concerto di prova.")
+        self.assertIn("<h2>Che cos'è</h2>", pagina_evento(ev, G, PRIMA, {ev.slug: ev}))
+
+
 class PaginaEvento(unittest.TestCase):
     def setUp(self):
         self.html = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
@@ -88,7 +129,8 @@ class PaginaEvento(unittest.TestCase):
         self.assertIn("Confermato", self.html)
         self.assertNotIn("Date anticipate dalla stampa", self.html)
         self.assertIn('<a href="https://example.org/concerto" rel="noopener">Fonte</a>', self.html)
-        self.assertIn('<header class="cover cat-evento">', self.html)
+        self.assertIn('<div class="cover cat-evento">', self.html)
+        self.assertIn('<section class="riquadro-chiaro quando">', self.html)
         self.assertIn('href="/come-arrivare/allianz-stadium.html"', self.html)
         self.assertIn('<a href="/eventi/">Eventi</a>', self.html)
 
@@ -120,18 +162,17 @@ class PaginaEvento(unittest.TestCase):
 
     def test_effetti_mezzi(self):
         h = pagina_evento(evento(effetti_mezzi='"Il {72} fa una deviazione."'), G, PRIMA, {})
-        card = re.search(r'<section class="card effetti".*?</section>', h, re.S).group(0)
+        card = re.search(r'<section class="riquadro-chiaro effetti".*?</section>', h, re.S).group(0)
         self.assertIn("Linee e deviazioni", card)
         self.assertIn('<span class="line">72</span>', card)
-        self.assertNotIn('class="card effetti"', self.html)
+        self.assertNotIn('class="riquadro-chiaro effetti"', self.html)
 
     def test_luogo_e_racconto(self):
-        self.assertIn('<section class="facts" aria-label="In breve">', self.html)
-        self.assertIn("Come arrivare all&#x27;Allianz Stadium</h2>", self.html)  # dal h1 della guida: preposizione giusta
-        self.assertIn('<ol class="timeline">', self.html)
+        self.assertIn('class="risposte"', self.html)  # le partenze stanno nella fascia
         self.assertIn('<li data-codice="2442">', self.html)
-        self.assertIn("<h2>Il ritorno</h2>", self.html)
+        self.assertIn('<section class="ritorno">', self.html)
         self.assertIn("Il racconto.", self.html)
+        self.assertIn("<h2>Che cos'è</h2>", self.html)
         self.assertIn("Quando passa il prossimo 72?", self.html)
         self.assertIn("Dati GTT S.p.A. · Muoversi a Torino – 5T", self.html)
         self.assertNotIn("{72}", self.html)
@@ -248,7 +289,8 @@ class PaginaEventoSuLuogoInvariata(unittest.TestCase):
     def test_tag_con_link_e_partenze(self):
         html = pagina_evento(CONCERTO, G, PRIMA, {CONCERTO.slug: CONCERTO})
         self.assertIn('<a class="sep" href="/come-arrivare/allianz-stadium.html">', html)
-        self.assertIn("Da dove parti", html)
+        self.assertIn('class="risposte"', html)
+        self.assertIn('<article class="risposta">', html)
 
 
 if __name__ == "__main__":
