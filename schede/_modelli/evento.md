@@ -34,6 +34,7 @@ descrizione = "Concerto di esempio all'Inalpi Arena di Torino il 15 dicembre 202
 #   "concerti"                 Concerti
 #   "sport"                    Sport
 #   "mercatini-e-feste"        Mercatini e feste
+#   "cultura"                  Cultura (mostre, festival, inaugurazioni di musei e biblioteche)
 #   "manifestazioni-e-cortei"  Manifestazioni e cortei
 categoria = "concerti"
 

@@ -24,6 +24,7 @@ CATEGORIE_EVENTO = {
     "concerti": "Concerti",
     "sport": "Sport",
     "mercatini-e-feste": "Mercatini e feste",
+    "cultura": "Cultura",
     "manifestazioni-e-cortei": "Manifestazioni e cortei",
 }
 STATI_EVENTO = ("confermato", "anticipato dalla stampa")

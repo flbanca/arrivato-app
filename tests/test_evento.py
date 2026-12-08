@@ -26,6 +26,11 @@ class CaricaEvento(unittest.TestCase):
         self.assertEqual(ev.h1, "Come arrivare a Concerto di prova con i mezzi")
         self.assertEqual(ev.titolo, "Come arrivare a Concerto di prova con i mezzi – arrivaTO")
 
+    def test_categoria_cultura(self):
+        # Mostre, festival e inaugurazioni: una biblioteca che apre non è un mercatino.
+        ev = carica_evento(scheda(categoria='"cultura"'), "apertura-di-prova-2026.md", G, LUOGHI)
+        self.assertEqual(ev.categoria, "cultura")
+
     def test_date_intere(self):
         ev = carica_evento(scheda(inizio="2026-12-05", fine="2027-01-06"), "x-2026.md", G, LUOGHI)
         self.assertTrue(ev.tutto_il_giorno)
