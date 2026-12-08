@@ -29,6 +29,11 @@ class Layout(unittest.TestCase):
         self.assertIn('<meta name="apple-itunes-app" content="app-id=6833643923, '
                       'affiliate-data=pt=121698922&amp;ct=sito-banner">', h)
 
+    def test_testata_scarica_l_app(self):
+        t = testata("guide")
+        self.assertIn('<a class="cta-sm" href="/#scarica">Scarica l\'app</a>', t)
+        self.assertNotIn("Provala gratis", t)
+
     def test_testata_attiva(self):
         self.assertIn('href="/come-arrivare/" aria-current="page"', testata("guide"))
         self.assertNotIn("aria-current", testata(None))

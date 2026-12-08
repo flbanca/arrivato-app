@@ -178,6 +178,10 @@ footer a { color: var(--ink-mute); }
   .sitebar-in { gap: 12px; }
   .sitebar .cta-sm { display: inline-flex; align-items: center; min-height: 44px; }
 }
+/* Telefono: solo logo e «Scarica l'app», per lasciare spazio al contenuto. */
+@media (max-width: 640px) {
+  .sitebar nav a.keep { display: none; }
+}
 @media (max-width: 440px) {
   .sitebar .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
