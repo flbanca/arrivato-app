@@ -16,6 +16,7 @@ organizzatore = "Biblioteche civiche torinesi"
 organizzatore_url = "https://bct.comune.torino.it/"
 
 [consiglio]
+citta = true
 id = "apertura-biblioteca-centrale-11-dicembre-2026"
 attivo = true
 priorita = 50
