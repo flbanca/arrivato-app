@@ -28,6 +28,9 @@ CATEGORIE_EVENTO = {
     "manifestazioni-e-cortei": "Manifestazioni e cortei",
 }
 STATI_EVENTO = ("confermato", "anticipato dalla stampa")
+# Eventi con biglietto o posti limitati: mai «per tutta la città», restano avvisi sulle fermate del luogo
+# (regola editoriale del 2026-12-05). «spettacoli» vale anche se oggi non è una categoria degli eventi.
+CATEGORIE_CON_BIGLIETTO = ("concerti", "sport", "spettacoli")
 CATEGORIE_LOCALE = {
     "ristoranti": "Ristoranti",
     "bar-e-caffe": "Bar e caffè",

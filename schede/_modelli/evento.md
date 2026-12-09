@@ -94,6 +94,11 @@ ore = "12–21"
 # posizioni:  dove compare nell'app: "home", "stop", "nearby".
 # fermate, linee: i codici delle fermate e le linee per cui compare; devono esistere nel GTFS.
 #             Se togli la riga linee, il motore usa le linee del luogo: per non averne scrivi linee = [].
+# citta:      (facoltativo) true = consiglio per tutta la città, in Home per tutti (app 1.7). Solo eventi
+#             aperti a tutti: con categoria concerti, sport o spettacoli il controllo lo rifiuta.
+#             Di solito lo accende il pannello «Eventi in città»; senza la riga vale false.
+# quando:     (facoltativo) etichetta breve della data sulla card, al massimo 30 caratteri, niente emoji,
+#             per esempio "Sabato" o "Fino al 6 gennaio". Senza, l'app la scrive da sola dalla fine.
 #
 # Che tipo di consiglio scrivere:
 # - Evento a pagamento o con posti limitati (concerti, partite, spettacoli): senza biglietto non ci
@@ -112,5 +117,7 @@ fine = 2027-12-15
 posizioni = ["home", "stop", "nearby"]
 fermate = ["2441"]
 linee = []
+# citta = true
+# quando = "Sabato"
 +++
 Il racconto dell'evento: che cosa succede, a che ora arrivare, come ci si muove. Solo cose che dice la fonte.

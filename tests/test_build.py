@@ -20,7 +20,8 @@ class Build(unittest.TestCase):
             build(RADICE, out, datetime(2026, 12, 3, 5, 0, tzinfo=ZoneInfo("Europe/Rome")))
             for p in ["index.html", "privacy.html", "CNAME", ".nojekyll", "style.css", "social/posts.json",
                       "come-arrivare/index.html", "come-arrivare/allianz-stadium.html", "come-arrivare/come-arrivare.css",
-                      "come-arrivare/og-allianz-stadium.jpg", "sitemap.xml", "llms.txt", "consigli/feed.json"]:
+                      "come-arrivare/og-allianz-stadium.jpg", "sitemap.xml", "llms.txt", "consigli/feed.json",
+                      "consigli/pannello.json"]:
                 self.assertTrue((out / p).exists(), p)
             for p in ["come-arrivare/musei/index.html", "come-arrivare/stadi-e-arene/index.html",
                       "come-arrivare/zona/centro/index.html", "come-arrivare/indice.json", "come-arrivare/cerca.js",
