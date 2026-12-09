@@ -620,7 +620,14 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "17946767895096512",
+          "url": "https://www.instagram.com/stories/arrivato.app/4048307339652340714"
+        }
+      },
+      "published_at": "2026-12-09T11:31:12.120Z"
     },
     {
       "id": "2026-12-10-biblioteca-centrale",
