@@ -1,0 +1,53 @@
+name: Pannello
+
+# Applica le richieste del pannello «Eventi in città» (arrivato-dati, spec 2026-12-09-pannello-eventi-design.md).
+# Una issue con l'etichetta «pannello», aperta da flbanca, porta un blocco «pannello: <azione>» che
+# scripts/pannello.py legge in modo rigoroso. Lo script cambia una sola chiave (attivo o citta in un
+# [consiglio], oppure citta o in_home in dati/consigli.toml); poi controllo, build e test, una PR
+# che il workflow unisce da solo, e il workflow Sito che ripubblica.
+# La issue inviata dalla proprietaria è il suo OK per quella sola modifica (eccezione approvata il
+# 2026-12-09, scritta in CLAUDE.md). Ogni altra issue: il job non parte, nessun commento.
+# Il lavoro sta in .github/scripts/pannello.sh (provato da tests/test_pannello_workflow.py).
+# Più richieste possono girare insieme: ogni tentativo riparte da main appena letto e riapplica la
+# richiesta; se il merge non riesce riprova (3 volte), poi commenta e lascia la issue aperta.
+# Il corpo della issue arriva allo script solo come variabile d'ambiente, mai dentro una riga di shell.
+# Non tocca social/.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+# Niente concurrency: una coda di GitHub annullerebbe le richieste in attesa. Le corse parallele le
+# gestisce lo script, ripartendo da main a ogni tentativo.
+
+jobs:
+  applica:
+    name: Applica la richiesta
+    if: github.event.issue.user.login == 'flbanca' && contains(github.event.issue.labels.*.name, 'pannello')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Applica, controlla e unisci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.issue.number }}
+          PANNELLO_CORPO: ${{ github.event.issue.body }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # Copia fuori dal repository: lo script fa checkout di main, che potrebbe cambiare il file mentre gira.
+          cp .github/scripts/pannello.sh "$RUNNER_TEMP/pannello.sh"
+          bash "$RUNNER_TEMP/pannello.sh"

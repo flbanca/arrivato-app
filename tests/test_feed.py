@@ -212,7 +212,84 @@ class FeedValidation(unittest.TestCase):
             b.validate_feed({"version": 2, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": []})
 
     def test_empty_feed_is_valid(self):
-        b.validate_feed({"version": 1, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": []})
+        b.validate_feed({"version": 1, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": [],
+                         "settings": {"cityTips": True, "homeCount": 3}})
+
+    def test_settings_obbligatori_e_nei_limiti(self):
+        base = {"version": 1, "updatedAt": "2026-12-03T09:00:00+01:00", "tips": []}
+        for settings in (None, {}, {"cityTips": True}, {"cityTips": "si", "homeCount": 3},
+                         {"cityTips": True, "homeCount": 0}, {"cityTips": True, "homeCount": 6},
+                         {"cityTips": True, "homeCount": True}, {"cityTips": True, "homeCount": 3, "altro": 1}):
+            feed = dict(base) if settings is None else base | {"settings": settings}
+            with self.subTest(settings=settings), self.assertRaises(b.FeedError):
+                b.validate_feed(feed)
+
+    def test_version_resta_1(self):
+        self.assertEqual(b.build_feed([], datetime(2026, 12, 3, tzinfo=b.ROME))["version"], 1)
+
+
+class ConsigliCitta(unittest.TestCase):
+    """1.7: citta → match.city, quando → when, dati/consigli.toml → settings."""
+
+    def test_citta_e_quando_nel_feed(self):
+        [t] = uno(citta=True, quando="Fino al 6 gennaio")
+        self.assertEqual(t["match"], {"stopCodes": ["1294", "2069", "3418", "2529", "2531"],
+                                      "lineIds": ["11", "14", "29", "59", "59/", "63", "67"], "city": True})
+        self.assertEqual(t["when"], "Fino al 6 gennaio")
+        b.validate_feed(json.loads(b.dumps(b.build_feed([t], datetime(2026, 12, 3, tzinfo=b.ROME)))))
+
+    def test_senza_citta_il_tip_resta_come_prima(self):
+        for over in ({}, {"citta": False}):
+            [t] = uno(**over)
+            self.assertNotIn("city", t["match"])
+            self.assertNotIn("when", t)
+
+    def test_citta_senza_fermate_ne_linee(self):
+        [t] = uno(citta=True, fermate=[], linee=[], posizioni=["home"])
+        self.assertEqual(t["match"], {"stopCodes": [], "lineIds": [], "city": True})
+        with self.assertRaises(b.FeedError):
+            uno(fermate=[], linee=[], posizioni=["home"])
+
+    def test_valori_sbagliati(self):
+        for over in ({"citta": "si"}, {"quando": ""}, {"quando": " Sabato"}, {"quando": "x" * 31},
+                     {"quando": "Sabato \U0001F389"}, {"quando": 3}):
+            with self.subTest(over=over), self.assertRaises(b.FeedError):
+                uno(**over)
+        self.assertEqual(uno(quando="x" * 30)[0]["when"], "x" * 30)
+
+    def test_validate_rifiuta_city_false_esplicito(self):
+        feed = b.build_feed(uno(), datetime(2026, 12, 3, tzinfo=b.ROME))
+        feed["tips"][0]["match"]["city"] = False
+        with self.assertRaises(b.FeedError):
+            b.validate_feed(feed)
+
+    def test_impostazioni(self):
+        casi = [
+            (None, True, 3, 0),
+            ("", True, 3, 0),
+            ("citta = false\nin_home = 5\n", False, 5, 0),
+            ("citta = true\nin_home = 1\n", True, 1, 0),
+            ("in_home = 0\n", True, 1, 1),
+            ("in_home = 9\n", True, 5, 1),
+            ('in_home = "tre"\n', True, 3, 1),
+            ('citta = "no"\n', True, 3, 1),
+            ("in_home = true\n", True, 3, 1),
+            ("altro = 1\n", True, 3, 1),
+        ]
+        for testo, citta, n, quanti_avvisi in casi:
+            with self.subTest(testo=testo):
+                avvisi = []
+                self.assertEqual(b.leggi_impostazioni(testo, avvisi), {"cityTips": citta, "homeCount": n})
+                self.assertEqual(len(avvisi), quanti_avvisi)
+
+    def test_impostazioni_scritte_male(self):
+        with self.assertRaises(b.FeedError):
+            b.leggi_impostazioni("citta = ", [])
+
+    def test_settings_nel_feed(self):
+        feed = b.build_feed([], datetime(2026, 12, 3, tzinfo=b.ROME), {"cityTips": False, "homeCount": 5})
+        self.assertEqual(feed["settings"], {"cityTips": False, "homeCount": 5})
+        b.validate_feed(feed)
 
 
 class ConsigliDaEventi(unittest.TestCase):

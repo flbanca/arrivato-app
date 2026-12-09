@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from .elenchi import CATEGORIE_EVENTO, STATI_EVENTO
+from .elenchi import CATEGORIE_CON_BIGLIETTO, CATEGORIE_EVENTO, STATI_EVENTO
 from .errori import SchedaError
 from .gtfs import Gtfs
 from .posto import Posto
@@ -123,6 +123,9 @@ def carica_evento(testo: str, file: str, gtfs: Gtfs, luoghi: dict[str, Luogo | P
         raise SchedaError("deve essere una tabella [consiglio]", file, "consiglio")
     if consiglio:
         _controlla_consiglio(consiglio, gtfs, file)
+        if consiglio.get("citta") is True and categoria in CATEGORIE_CON_BIGLIETTO:
+            raise SchedaError(f"un evento «{categoria}» ha biglietti o posti limitati: non può essere per tutta la città; "
+                              "togli citta = true (resta un avviso sulle fermate del luogo)", file, "consiglio.citta")
     if corpo.strip():
         try:
             blocchi(corpo, gtfs)

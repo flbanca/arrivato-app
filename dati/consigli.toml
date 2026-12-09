@@ -1,0 +1,9 @@
+# Impostazioni dei consigli in app, per tutti (diventano "settings" in consigli/feed.json).
+# Le cambia il pannello «Eventi in città» con una issue «pannello» (scripts/pannello.py):
+# a mano si può, ma in una pull request come le schede.
+
+# Consigli per tutta la città accesi (true) o spenti per tutti (false). → settings.cityTips
+citta = true
+
+# Quanti consigli girano nella card della Home, da 1 a 5. → settings.homeCount
+in_home = 3

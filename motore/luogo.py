@@ -178,6 +178,17 @@ def _controlla_consiglio(consiglio: dict, gtfs: Gtfs, file: str) -> None:
         for v in valori:
             if not isinstance(v, str) or not esiste(v):
                 raise SchedaError(f"{cosa} {v!r} non esiste nel GTFS", file, f"consiglio.{chiave}")
+    if "citta" in consiglio and not isinstance(consiglio["citta"], bool):
+        raise SchedaError("deve essere true o false", file, "consiglio.citta")
+    if "quando" in consiglio:
+        from .feed import EMOJI_RE, WHEN_MAX  # qui: feed importa già i moduli delle schede
+        quando = consiglio["quando"]
+        if not isinstance(quando, str) or not quando.strip() or quando != quando.strip() or "\n" in quando:
+            raise SchedaError("serve un testo breve su una riga, per esempio \"Sabato\"", file, "consiglio.quando")
+        if len(quando) > WHEN_MAX:
+            raise SchedaError(f"al massimo {WHEN_MAX} caratteri (ora sono {len(quando)})", file, "consiglio.quando")
+        if EMOJI_RE.search(quando):
+            raise SchedaError("niente emoji", file, "consiglio.quando")
 
 def _riquadri(c: dict, gtfs: Gtfs, file: str) -> Riquadri:
     r = c.get("riquadri")

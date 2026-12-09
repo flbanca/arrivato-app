@@ -18,6 +18,27 @@ def scheda(**s):
     return "+++\n" + "\n".join(righe) + "\n+++\nIl racconto.\n"
 
 class CaricaEvento(unittest.TestCase):
+    def test_citta_rifiutata_sugli_eventi_con_biglietto(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_evento(scheda(consiglio="{ citta = true }"), "concerto-di-prova-2026.md", G, LUOGHI)
+        self.assertIn("consiglio.citta", str(e.exception))
+        self.assertIn("biglietti", str(e.exception))
+        for cat in ('"sport"',):
+            with self.assertRaises(SchedaError):
+                carica_evento(scheda(categoria=cat, consiglio="{ citta = true }"), "partita-di-prova-2026.md", G, LUOGHI)
+        # citta = false su un concerto va bene.
+        carica_evento(scheda(consiglio="{ citta = false }"), "concerto-di-prova-2026.md", G, LUOGHI)
+
+    def test_citta_e_quando_su_evento_aperto(self):
+        ev = carica_evento(scheda(categoria='"cultura"', consiglio='{ citta = true, quando = "Sabato" }'),
+                           "apertura-di-prova-2026.md", G, LUOGHI)
+        self.assertEqual(ev.consiglio, {"citta": True, "quando": "Sabato"})
+
+    def test_citta_e_quando_scritti_male(self):
+        for consiglio in ('{ citta = "si" }', '{ quando = "" }', '{ quando = 3 }', '{ quando = "%s" }' % ("x" * 31)):
+            with self.subTest(consiglio=consiglio), self.assertRaises(SchedaError):
+                carica_evento(scheda(categoria='"cultura"', consiglio=consiglio), "apertura-di-prova-2026.md", G, LUOGHI)
+
     def test_valido_con_default(self):
         ev = carica_evento(scheda(), "concerto-di-prova-2026.md", G, LUOGHI)
         self.assertEqual(ev.luogo.slug, "allianz-stadium")

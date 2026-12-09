@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from datetime import date, datetime, time, timedelta
 
 from .pagine import BASE
@@ -19,6 +20,7 @@ URL_PREFIXES = (URL_PREFIX, BASE + "eventi/")
 SCHEMA_VERSION = 1
 PLACEMENTS = ("home", "stop", "nearby")
 TITLE_MAX = 60
+WHEN_MAX = 30
 BODY_MAX = 120
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STOP_RE = re.compile(r"^[0-9]+$")
@@ -30,7 +32,11 @@ KNOWN_KEYS = {
     "consiglio_id", "consiglio_enabled", "consiglio_priority", "consiglio_title",
     "consiglio_body", "consiglio_cta", "consiglio_start", "consiglio_end",
     "consiglio_placements", "consiglio_stop_codes", "consiglio_line_ids", "consiglio_icon",
+    "consiglio_city", "consiglio_when",
 }
+# Impostazioni della proprietaria (dati/consigli.toml) e valori di default (specifica 1.7).
+SETTINGS_DEFAULT = {"cityTips": True, "homeCount": 3}
+HOME_MIN, HOME_MAX = 1, 5
 
 
 class FeedError(Exception):
@@ -114,9 +120,24 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
         raise FeedError(f"{tip_id}: consiglio_placements contiene doppioni")
     placements = [p for p in PLACEMENTS if p in placements]
 
+    city = meta.get("consiglio_city", False)
+    if not isinstance(city, bool):
+        raise FeedError(f"{tip_id}: citta deve essere true o false")
+    when = meta.get("consiglio_when")
+    if when is not None:
+        if not isinstance(when, str) or not when.strip():
+            raise FeedError(f"{tip_id}: quando deve essere un testo non vuoto")
+        if when != when.strip() or "\n" in when:
+            raise FeedError(f"{tip_id}: quando non deve avere a capo o spazi ai bordi")
+        if EMOJI_RE.search(when):
+            raise FeedError(f"{tip_id}: quando contiene emoji")
+        if len(when) > WHEN_MAX:
+            raise FeedError(f"{tip_id}: quando ha {len(when)} caratteri (al massimo {WHEN_MAX})")
+
     stops = _str_list(meta, "consiglio_stop_codes", STOP_RE, "codice fermata")
     lines = _str_list(meta, "consiglio_line_ids", LINE_RE, "linea")
-    if not stops and not lines:
+    # Un consiglio per tutta la città può non avere fermate né linee: allora si vede solo in Home (1.7).
+    if not stops and not lines and not city:
         raise FeedError(f"{tip_id}: servono codici fermata o linee")
     if "nearby" in placements and not stops:
         raise FeedError(f"{tip_id}: in «nearby» servono codici fermata (le linee da sole non bastano)")
@@ -128,7 +149,11 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
     if not canonical or not canonical.startswith(URL_PREFIXES) or not canonical.endswith(".html"):
         raise FeedError(f"{tip_id}: la pagina non ha un canonical {URL_PREFIX}<file>.html o {BASE}eventi/<file>.html")
 
-    return {
+    match = {"stopCodes": stops, "lineIds": lines}
+    # city e when solo quando servono: un feed senza novità 1.7 resta identico a prima.
+    if city:
+        match["city"] = True
+    tip = {
         "id": tip_id,
         "enabled": True,
         "priority": priority,
@@ -139,15 +164,24 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
         "startAt": iso(start),
         "endAt": iso(end),
         "placements": placements,
-        "match": {"stopCodes": stops, "lineIds": lines},
+        "match": match,
         "icon": icon,
     }
+    if when is not None:
+        tip["when"] = when
+    return tip
 
 
 def validate_feed(feed: object) -> None:
     """Check a feed object (e.g. the committed file) against schema version 1."""
-    if not isinstance(feed, dict) or set(feed) != {"version", "updatedAt", "tips"}:
-        raise FeedError("la radice deve avere esattamente version, updatedAt, tips")
+    if not isinstance(feed, dict) or set(feed) != {"version", "updatedAt", "tips", "settings"}:
+        raise FeedError("la radice deve avere esattamente version, updatedAt, tips, settings")
+    st = feed["settings"]
+    if (not isinstance(st, dict) or set(st) != set(SETTINGS_DEFAULT)
+            or not isinstance(st["cityTips"], bool)
+            or not isinstance(st["homeCount"], int) or isinstance(st["homeCount"], bool)
+            or not HOME_MIN <= st["homeCount"] <= HOME_MAX):
+        raise FeedError(f"settings deve avere cityTips (true o false) e homeCount ({HOME_MIN}…{HOME_MAX})")
     if feed["version"] != SCHEMA_VERSION:
         raise FeedError(f"version deve essere {SCHEMA_VERSION}")
     try:
@@ -162,7 +196,7 @@ def validate_feed(feed: object) -> None:
             "startAt", "endAt", "placements", "match", "icon"}
     seen = set()
     for tip in feed["tips"]:
-        if not isinstance(tip, dict) or set(tip) != keys:
+        if not isinstance(tip, dict) or not keys <= set(tip) <= keys | {"when"}:
             raise FeedError(f"tip con campi non previsti: {tip!r:.80}")
         meta = {
             "consiglio_id": tip["id"], "consiglio_enabled": tip["enabled"],
@@ -173,9 +207,14 @@ def validate_feed(feed: object) -> None:
             "consiglio_stop_codes": (tip["match"] or {}).get("stopCodes", []),
             "consiglio_line_ids": (tip["match"] or {}).get("lineIds", []),
             "consiglio_icon": tip["icon"],
+            "consiglio_city": (tip["match"] or {}).get("city", False),
         }
-        if not isinstance(tip["match"], dict) or set(tip["match"]) != {"stopCodes", "lineIds"}:
-            raise FeedError(f"{tip['id']}: match deve avere stopCodes e lineIds")
+        if "when" in tip:
+            meta["consiglio_when"] = tip["when"]
+        if not isinstance(tip["match"], dict) or not {"stopCodes", "lineIds"} <= set(tip["match"]) <= {"stopCodes", "lineIds", "city"}:
+            raise FeedError(f"{tip['id']}: match deve avere stopCodes e lineIds (e city solo se true)")
+        if "city" in tip["match"] and tip["match"]["city"] is not True:
+            raise FeedError(f"{tip['id']}: match.city c'è solo quando è true")
         if not isinstance(tip["url"], str) or not tip["url"].startswith("https://"):
             raise FeedError(f"{tip['id']}: url deve essere https")
         if tip["enabled"] is not True:
@@ -190,15 +229,47 @@ def validate_feed(feed: object) -> None:
         raise FeedError("tips deve essere ordinato per id")
 
 
-def build_feed(tips: list[dict], now: datetime) -> dict:
-    return {"version": SCHEMA_VERSION, "updatedAt": iso(now), "tips": tips}
+def leggi_impostazioni(testo: str | None, avvisi: list[str]) -> dict:
+    """Le impostazioni di dati/consigli.toml per il feed; valori mancanti o sbagliati danno i default.
+
+    citta → settings.cityTips (default true); in_home → settings.homeCount (default 3, ristretto a 1…5)."""
+    st = dict(SETTINGS_DEFAULT)
+    if testo is None:
+        return st
+    try:
+        dati = tomllib.loads(testo)
+    except tomllib.TOMLDecodeError as e:
+        raise FeedError(f"dati/consigli.toml è scritto male ({e})") from None
+    sconosciuti = set(dati) - {"citta", "in_home"}
+    if sconosciuti:
+        avvisi.append(f"dati/consigli.toml: chiavi ignorate: {', '.join(sorted(sconosciuti))}")
+    citta = dati.get("citta", True)
+    if isinstance(citta, bool):
+        st["cityTips"] = citta
+    else:
+        avvisi.append("dati/consigli.toml: citta deve essere true o false; uso true")
+    n = dati.get("in_home", SETTINGS_DEFAULT["homeCount"])
+    if isinstance(n, int) and not isinstance(n, bool):
+        ristretto = min(max(n, HOME_MIN), HOME_MAX)
+        if ristretto != n:
+            avvisi.append(f"dati/consigli.toml: in_home va da {HOME_MIN} a {HOME_MAX}; uso {ristretto}")
+        st["homeCount"] = ristretto
+    else:
+        avvisi.append(f"dati/consigli.toml: in_home deve essere un numero; uso {SETTINGS_DEFAULT['homeCount']}")
+    return st
+
+
+def build_feed(tips: list[dict], now: datetime, settings: dict | None = None) -> dict:
+    return {"version": SCHEMA_VERSION, "updatedAt": iso(now), "tips": tips,
+            "settings": dict(settings if settings is not None else SETTINGS_DEFAULT)}
 
 
 def dumps(feed: dict) -> str:
     return json.dumps(feed, ensure_ascii=False, indent=2) + "\n"
 
 
-KNOWN = {"id", "attivo", "priorita", "titolo", "testo", "cta", "inizio", "fine", "posizioni", "fermate", "linee", "icona"}
+KNOWN = {"id", "attivo", "priorita", "titolo", "testo", "cta", "inizio", "fine", "posizioni", "fermate", "linee", "icona",
+         "citta", "quando"}
 
 
 NOMI_ITALIANI = {"consiglio_priority": "priorita", "consiglio_title": "titolo", "consiglio_body": "testo",
@@ -206,18 +277,20 @@ NOMI_ITALIANI = {"consiglio_priority": "priorita", "consiglio_title": "titolo", 
                  "consiglio_line_ids": "linee", "consiglio_stop_codes": "fermate", "consiglio_cta": "cta"}
 
 
-def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
-    c = l.consiglio
-    if c is None:
-        return None
+def _controlla_chiavi(c: dict, slug: str) -> None:
+    """Solo chiavi note nel [consiglio]."""
     sconosciuti = set(c) - KNOWN
     if sconosciuti:
-        raise FeedError(f"{l.slug}: campi del consiglio non previsti: {', '.join(sorted(sconosciuti))}")
+        raise FeedError(f"{slug}: campi del consiglio non previsti: {', '.join(sorted(sconosciuti))}")
+
+
+def meta_luogo(l) -> tuple[dict, bool, str]:
+    """Metadati del consiglio di una guida luogo, se è attivo e il suo URL. Non controlla i valori."""
+    c = l.consiglio
+    _controlla_chiavi(c, l.slug)
     attivo = c.get("attivo", True)
     if not isinstance(attivo, bool):
         raise FeedError(f"{l.slug}: attivo deve essere true o false")
-    if not attivo:
-        return None
     meta = {
         "consiglio_id": c.get("id", l.slug), "consiglio_enabled": True,
         "consiglio_priority": c.get("priorita"), "consiglio_title": c.get("titolo"),
@@ -226,12 +299,22 @@ def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
         "consiglio_placements": c.get("posizioni"),
         "consiglio_stop_codes": c.get("fermate", [f.codice for f in l.fermate]),
         "consiglio_line_ids": c.get("linee"), "consiglio_icon": c.get("icona"),
+        "consiglio_city": c.get("citta", False), "consiglio_when": c.get("quando"),
     }
+    return meta, attivo, f"{BASE}come-arrivare/{l.slug}.html"
+
+
+def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
+    if l.consiglio is None:
+        return None
+    meta, attivo, url = meta_luogo(l)
+    if not attivo:
+        return None
     for k, v in meta.items():
-        if v is None and k != "consiglio_icon":
+        if v is None and k not in ("consiglio_icon", "consiglio_when"):
             raise FeedError(f"{l.slug}: nel [consiglio] manca {NOMI_ITALIANI.get(k, k)}")
     try:
-        return tip_from_meta(meta, f"{BASE}come-arrivare/{l.slug}.html", avvisi)
+        return tip_from_meta(meta, url, avvisi)
     except FeedError as e:
         raise FeedError(f"{l.slug}: {e}") from e
 
@@ -257,19 +340,13 @@ def _linee_mostrate(luogo, gtfs) -> list[str]:
     return viste
 
 
-def tip_da_evento(ev, avvisi: list[str], adesso: datetime | None = None, *, gtfs) -> dict | None:
-    """Il consiglio dell'app per un evento; None se spento, anticipato dalla stampa o concluso."""
-    if adesso is not None and adesso > ev.fine:
-        return None
+def meta_evento(ev, gtfs) -> tuple[dict, bool, str]:
+    """Metadati del consiglio di un evento (con i default), se è attivo e il suo URL. Non controlla i valori."""
     c = ev.consiglio or {}
-    sconosciuti = set(c) - KNOWN
-    if sconosciuti:
-        raise FeedError(f"{ev.slug}: campi del consiglio non previsti: {', '.join(sorted(sconosciuti))}")
+    _controlla_chiavi(c, ev.slug)
     attivo = c.get("attivo", ev.stato == "confermato")
     if not isinstance(attivo, bool):
         raise FeedError(f"{ev.slug}: attivo deve essere true o false")
-    if not attivo:
-        return None
     su_posto = isinstance(ev.luogo, Posto)
     inizio_default = datetime.combine(ev.inizio.astimezone(ROME).date() - timedelta(days=3), time(0, 0), tzinfo=ROME)
     meta = {
@@ -285,9 +362,20 @@ def tip_da_evento(ev, avvisi: list[str], adesso: datetime | None = None, *, gtfs
         "consiglio_stop_codes": c.get("fermate", [f.codice for f in ev.luogo.fermate]),
         "consiglio_line_ids": c.get("linee", [] if su_posto else _linee_mostrate(ev.luogo, gtfs)),
         "consiglio_icon": c.get("icona"),
+        "consiglio_city": c.get("citta", False), "consiglio_when": c.get("quando"),
     }
+    return meta, attivo, f"{BASE}eventi/{ev.slug}.html"
+
+
+def tip_da_evento(ev, avvisi: list[str], adesso: datetime | None = None, *, gtfs) -> dict | None:
+    """Il consiglio dell'app per un evento; None se spento, anticipato dalla stampa o concluso."""
+    if adesso is not None and adesso > ev.fine:
+        return None
+    meta, attivo, url = meta_evento(ev, gtfs)
+    if not attivo:
+        return None
     try:
-        return tip_from_meta(meta, f"{BASE}eventi/{ev.slug}.html", avvisi)
+        return tip_from_meta(meta, url, avvisi)
     except FeedError as e:
         raise FeedError(f"{ev.slug}: {e}") from e
 

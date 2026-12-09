@@ -5,7 +5,8 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 from .errori import SchedaError
-from .feed import build_feed, dumps, raccogli_tips, validate_feed
+from .feed import build_feed, dumps, leggi_impostazioni, raccogli_tips, validate_feed
+from . import pannello
 from .gtfs import Gtfs
 from .locale import FILE_PROFILI, Locale, carica_locale, leggi_profili
 from .locali_pagine import pagina_locale, pagina_elenco_locali
@@ -115,6 +116,12 @@ def carica_rimandi(radice: Path) -> list[dict]:
     return righe
 
 
+def carica_impostazioni(radice: Path, avvisi: list[str]) -> dict:
+    """dati/consigli.toml → settings del feed; senza file valgono i default."""
+    percorso = radice / "dati" / "consigli.toml"
+    return leggi_impostazioni(percorso.read_text(encoding="utf-8") if percorso.is_file() else None, avvisi)
+
+
 def pagina_ponte(a: str) -> str:
     url = BASE + a
     # Niente noindex: insieme al canonical verso la nuova pagina, Google rischia di applicarlo anche a quella.
@@ -146,6 +153,8 @@ def controlla(radice: Path) -> list[str]:
     carica_rimandi(radice)
     avvisi: list[str] = []
     raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
+    carica_impostazioni(radice, avvisi)
+    pannello.voci_pannello(luoghi, eventi, gtfs)
     return avvisi
 
 
@@ -177,8 +186,10 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
             raise SchedaError(f"il rimando da {r['da']} coprirebbe una pagina generata", "dati/rimandi.toml")
     avvisi: list[str] = []
     tips = raccogli_tips(luoghi, avvisi, eventi, adesso, gtfs)
-    feed = build_feed(tips, adesso)
+    impostazioni = carica_impostazioni(radice, avvisi)
+    feed = build_feed(tips, adesso, impostazioni)
     validate_feed(feed)
+    elenco_pannello = pannello.build_pannello(pannello.voci_pannello(luoghi, eventi, gtfs), impostazioni, adesso)
 
     if uscita.exists():
         shutil.rmtree(uscita)
@@ -222,4 +233,5 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso, locali), encoding="utf-8")
     (uscita / "consigli").mkdir(exist_ok=True)
     (uscita / "consigli" / "feed.json").write_text(dumps(feed), encoding="utf-8")
+    (uscita / "consigli" / "pannello.json").write_text(pannello.dumps(elenco_pannello), encoding="utf-8")
     return avvisi
