@@ -90,6 +90,32 @@ citta = false
 +++
 """
 
+SENZA_TABELLA = """+++
+tipo = "evento"
+nome = "Mercato senza tabella"
+categoria = "mercatini-e-feste"
+luogo = "piazza-solferino"
+inizio = 2026-12-12
+fine = 2026-12-12
+stato = "confermato"
+fonte = "https://example.org/mercato"
+ultimo_controllo = 2026-12-03
+
+[[orario]]
+giorni = "Sabato"
+ore = "8–18"
++++
+Il racconto.
+"""
+
+PARTITA_SENZA_TABELLA = SENZA_TABELLA.replace('categoria = "mercatini-e-feste"', 'categoria = "sport"')
+
+LUOGO_SENZA_TABELLA = """+++
+tipo = "luogo"
+nome = "Altro luogo"
++++
+"""
+
 IMPOSTAZIONI = """# Impostazioni di prova.
 citta = true      # settings.cityTips
 
@@ -167,9 +193,13 @@ class Applica(unittest.TestCase):
             "anticipato": self.radice / "schede/eventi/mercato-anticipato-2027.md",
             "luogo": self.radice / "schede/luoghi/luogo-di-prova.md",
             "impostazioni": self.radice / "dati/consigli.toml",
+            "senza": self.radice / "schede/eventi/mercato-senza-tabella-2026.md",
+            "partita": self.radice / "schede/eventi/partita-senza-tabella-2026.md",
+            "altro-luogo": self.radice / "schede/luoghi/altro-luogo.md",
         }
         for chiave, testo in (("festa", FESTA), ("concerto", CONCERTO), ("anticipato", ANTICIPATO),
-                              ("luogo", LUOGO), ("impostazioni", IMPOSTAZIONI)):
+                              ("luogo", LUOGO), ("impostazioni", IMPOSTAZIONI), ("senza", SENZA_TABELLA),
+                              ("partita", PARTITA_SENZA_TABELLA), ("altro-luogo", LUOGO_SENZA_TABELLA)):
             self.file[chiave].write_bytes(testo.encode("utf-8"))
         self.prima = {k: p.read_bytes() for k, p in self.file.items()}
 
@@ -253,6 +283,34 @@ class Applica(unittest.TestCase):
         self.solo_cambiato("festa", crlf.replace("attivo = true   #", "attivo = false   #"))
         self.applica("pannello: citta-si", "id: festa-di-prova-2026")
         self.assertIn(b"[consiglio]\r\ncitta = true\r\nid = ", self.file["festa"].read_bytes())
+
+    def test_evento_senza_tabella_riceve_un_consiglio_minimo(self):
+        for azione, riga in (("togli", "attivo = false"), ("citta-si", "citta = true")):
+            with self.subTest(azione=azione):
+                self.file["senza"].write_text(SENZA_TABELLA, encoding="utf-8")
+                self.applica(f"pannello: {azione}", "id: mercato-senza-tabella-2026")
+                self.solo_cambiato("senza", SENZA_TABELLA.replace("ore = \"8–18\"\n+++",
+                                                                  f"ore = \"8–18\"\n\n[consiglio]\n{riga}\n+++"))
+
+    def test_evento_senza_tabella_a_capo_windows(self):
+        crlf = SENZA_TABELLA.replace("\n", "\r\n")
+        self.file["senza"].write_bytes(crlf.encode("utf-8"))
+        self.prima["senza"] = crlf.encode("utf-8")
+        self.applica("pannello: citta-si", "id: mercato-senza-tabella-2026")
+        self.solo_cambiato("senza", crlf.replace("+++\r\nIl", "\r\n[consiglio]\r\ncitta = true\r\n+++\r\nIl"))
+
+    def test_evento_senza_tabella_niente_da_cambiare(self):
+        for righe in (("pannello: fai-entrare", "id: mercato-senza-tabella-2026"),
+                      ("pannello: citta-no", "id: mercato-senza-tabella-2026")):
+            with self.subTest(righe=righe), self.assertRaises(ps.NienteDaCambiare):
+                self.applica(*righe)
+        self.niente_cambiato()
+
+    def test_partita_senza_tabella_mai_per_tutta_la_citta(self):
+        self.errore("biglietti", "pannello: citta-si", "id: partita-senza-tabella-2026")
+
+    def test_guida_luogo_senza_tabella_non_ha_consiglio(self):
+        self.errore("nessuna scheda", "pannello: togli", "id: altro-luogo")
 
     def errore(self, frammento, *righe):
         with self.assertRaises(ps.ErroreRichiesta) as e:

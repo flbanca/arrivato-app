@@ -7,6 +7,9 @@ name: Pannello
 # che il workflow unisce da solo, e il workflow Sito che ripubblica.
 # La issue inviata dalla proprietaria è il suo OK per quella sola modifica (eccezione approvata il
 # 2026-12-09, scritta in CLAUDE.md). Ogni altra issue: il job non parte, nessun commento.
+# Il lavoro sta in .github/scripts/pannello.sh (provato da tests/test_pannello_workflow.py).
+# Più richieste possono girare insieme: ogni tentativo riparte da main appena letto e riapplica la
+# richiesta; se il merge non riesce riprova (3 volte), poi commenta e lascia la issue aperta.
 # Il corpo della issue arriva allo script solo come variabile d'ambiente, mai dentro una riga di shell.
 # Non tocca social/.
 on:
@@ -19,22 +22,15 @@ permissions:
   issues: write
   actions: write
 
-# Una richiesta alla volta, senza annullare quella in corso.
-concurrency:
-  group: pannello
-  cancel-in-progress: false
+# Niente concurrency: una coda di GitHub annullerebbe le richieste in attesa. Le corse parallele le
+# gestisce lo script, ripartendo da main a ogni tentativo.
 
 jobs:
   applica:
     name: Applica la richiesta
     if: github.event.issue.user.login == 'flbanca' && contains(github.event.issue.labels.*.name, 'pannello')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      NUMERO: ${{ github.event.issue.number }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,130 +40,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Leggi e applica la richiesta
-        id: richiesta
+      - name: Applica, controlla e unisci
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.issue.number }}
           PANNELLO_CORPO: ${{ github.event.issue.body }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          set +e
-          python scripts/pannello.py > "$RUNNER_TEMP/riassunto.txt" 2> "$RUNNER_TEMP/errore.txt"
-          codice=$?
-          set -e
-          case "$codice" in
-            0) esito=ok ;;
-            2) esito=non-capita ;;
-            3) esito=niente ;;
-            *) esito=guasto ;;
-          esac
-          echo "esito=$esito" >> "$GITHUB_OUTPUT"
-          cat "$RUNNER_TEMP/riassunto.txt" "$RUNNER_TEMP/errore.txt"
-
-      - name: Richiesta non applicata
-        if: steps.richiesta.outputs.esito == 'non-capita' || steps.richiesta.outputs.esito == 'niente'
-        env:
-          ESITO: ${{ steps.richiesta.outputs.esito }}
-        run: |
-          {
-            if [ "$ESITO" = "niente" ]; then
-              echo "Niente è cambiato: il valore è già quello chiesto."
-            else
-              echo "Non ho capito la richiesta: niente è cambiato."
-            fi
-            echo
-            cat "$RUNNER_TEMP/errore.txt"
-          } > "$RUNNER_TEMP/commento.md"
-          gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/commento.md"
-          gh issue close "$NUMERO"
-
-      - name: Ramo e pull request
-        id: pr
-        if: steps.richiesta.outputs.esito == 'ok'
-        run: |
-          riassunto=$(head -n 1 "$RUNNER_TEMP/riassunto.txt")
-          ramo="pannello/$NUMERO"
-          messaggio="chore(site): pannello, $riassunto (#$NUMERO)"
-          # Lo script cambia un solo file: qualunque altra cosa è un errore.
-          cambiati=$(git status --porcelain | wc -l)
-          if [ "$cambiati" -ne 1 ]; then
-            git status --porcelain
-            echo "Mi aspettavo un solo file cambiato, sono $cambiati." >&2
-            exit 1
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898183+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$ramo"
-          git add -A schede dati
-          git commit -m "$messaggio"
-          git push origin "$ramo"
-          printf 'Richiesta dal pannello «Eventi in città»: %s.\n\nChiude #%s\n' "$riassunto" "$NUMERO" > "$RUNNER_TEMP/pr.md"
-          url=$(gh pr create --base main --head "$ramo" --title "$messaggio" --body-file "$RUNNER_TEMP/pr.md")
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-
-      - name: Controllo, build e test
-        id: prove
-        if: steps.richiesta.outputs.esito == 'ok'
-        run: |
-          set +e
-          {
-            python -m motore check &&
-            python -m motore build --out _site &&
-            TZ=America/New_York python -m unittest discover -s tests
-          } > "$RUNNER_TEMP/prove.txt" 2>&1
-          codice=$?
-          set -e
-          echo "esito=$codice" >> "$GITHUB_OUTPUT"
-          cat "$RUNNER_TEMP/prove.txt"
-
-      - name: Unisci, ripubblica il sito e chiudi la issue
-        if: steps.richiesta.outputs.esito == 'ok' && steps.prove.outputs.esito == '0'
-        env:
-          URL_PR: ${{ steps.pr.outputs.url }}
-        run: |
-          riassunto=$(head -n 1 "$RUNNER_TEMP/riassunto.txt")
-          # Subito dopo la creazione GitHub può non sapere ancora se la PR è unibile: qualche tentativo.
-          for tentativo in 1 2 3 4 5; do
-            if gh pr merge "$URL_PR" --squash --subject "chore(site): pannello, $riassunto (#$NUMERO)" --body ""; then
-              break
-            fi
-            if [ "$tentativo" -eq 5 ]; then exit 1; fi
-            sleep 10
-          done
-          # Un merge fatto con GITHUB_TOKEN non avvia il workflow Sito: lo avvia qui.
-          gh workflow run sito.yml --ref main
-          printf 'Fatto: %s.\n\nL'\''app vede la modifica entro circa 6 ore.\n\nPull request: %s\n' "$riassunto" "$URL_PR" > "$RUNNER_TEMP/commento.md"
-          gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/commento.md"
-          gh issue close "$NUMERO"
-
-      - name: Controllo o test falliti
-        if: steps.richiesta.outputs.esito == 'ok' && steps.prove.outputs.esito != '0'
-        env:
-          URL_PR: ${{ steps.pr.outputs.url }}
-        run: |
-          {
-            echo "Il controllo o i test non passano: la pull request $URL_PR resta aperta e non è stata unita. Serve una sessione per sistemarla."
-            echo
-            echo '```'
-            tail -n 60 "$RUNNER_TEMP/prove.txt"
-            echo '```'
-          } > "$RUNNER_TEMP/commento.md"
-          gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/commento.md"
-
-      - name: Errore imprevisto
-        if: failure() || steps.richiesta.outputs.esito == 'guasto'
-        run: |
-          {
-            echo "Qualcosa non ha funzionato nel workflow del pannello: controlla il log prima di riprovare."
-            echo
-            echo "$RUN_URL"
-            if [ -s "$RUNNER_TEMP/errore.txt" ]; then
-              echo
-              echo '```'
-              tail -n 30 "$RUNNER_TEMP/errore.txt"
-              echo '```'
-            fi
-          } > "$RUNNER_TEMP/commento.md"
-          gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/commento.md"
-
-      - name: Segna il job come fallito
-        if: steps.richiesta.outputs.esito == 'guasto' || (steps.richiesta.outputs.esito == 'ok' && steps.prove.outputs.esito != '0')
-        run: exit 1
+          # Copia fuori dal repository: lo script fa checkout di main, che potrebbe cambiare il file mentre gira.
+          cp .github/scripts/pannello.sh "$RUNNER_TEMP/pannello.sh"
+          bash "$RUNNER_TEMP/pannello.sh"

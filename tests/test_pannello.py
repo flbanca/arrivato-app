@@ -16,20 +16,23 @@ RADICE_CHIAVI = {"generato", "impostazioni", "eventi"}
 
 
 def _con_consiglio(radice: Path) -> set[str]:
-    """Gli id dei [consiglio] scritti nelle schede di eventi e luoghi."""
+    """Gli id dei consigli che le schede possono dare: ogni evento (anche senza [consiglio]), le guide con [consiglio]."""
     ids = set()
     for cartella in ("schede/eventi", "schede/luoghi"):
         for p in (radice / cartella).glob("*.md"):
             righe = p.read_text(encoding="utf-8").split("\n")
             fine = next(i for i in range(1, len(righe)) if righe[i].strip() == "+++")
             c = tomllib.loads("\n".join(righe[1:fine])).get("consiglio")
+            if c is None and cartella == "schede/eventi":
+                c = {}
             if isinstance(c, dict):
                 ids.add(c.get("id", p.stem))
     return ids
 
 
 def _evento(nome, inizio, fine, consiglio, categoria="mercatini-e-feste", stato="confermato"):
-    testo = SCHEDA_EVENTO.format(nome=nome, inizio=inizio, fine=fine, stato=stato, extra="[consiglio]\n" + consiglio)
+    extra = "" if consiglio is None else "[consiglio]\n" + consiglio
+    testo = SCHEDA_EVENTO.format(nome=nome, inizio=inizio, fine=fine, stato=stato, extra=extra)
     return testo.replace('categoria = "mercatini-e-feste"', f'categoria = "{categoria}"')
 
 
@@ -48,7 +51,7 @@ class PannelloDelSito(unittest.TestCase):
             self.assertEqual(feed["version"], 1)
             for v in p["eventi"]:
                 self.assertEqual(list(v), list(CHIAVI_VOCE), v["id"])
-            # Una voce per ogni scheda con [consiglio], attiva o no, conclusa o no.
+            # Una voce per ogni scheda che può dare un consiglio, attiva o no, conclusa o no.
             self.assertEqual({v["id"] for v in p["eventi"]}, _con_consiglio(RADICE))
             ordine = [(datetime.fromisoformat(v["fine"]), v["id"]) for v in p["eventi"]]
             self.assertEqual(ordine, sorted(ordine))
@@ -99,6 +102,7 @@ class PannelloConEventiDiProva(unittest.TestCase):
             "festa-finita-2025.md": _evento("Festa finita", "2025-12-05", "2025-12-06", self.BASE_CONSIGLIO),
             "partita-di-prova-2026.md": _evento("Partita di prova", "2026-12-20", "2026-12-20", self.BASE_CONSIGLIO,
                                                 categoria="sport"),
+            "mercato-senza-tabella-2026.md": _evento("Mercato senza tabella", "2026-12-12", "2026-12-12", None),
         }
 
     def test_voci_impostazioni_e_feed(self):
@@ -114,7 +118,8 @@ class PannelloConEventiDiProva(unittest.TestCase):
         voci = {v["id"]: v for v in p["eventi"]}
         # Ordine per fine, poi per id: festa e partita finiscono entrambe il 20/12 alle 23:59:59.
         self.assertEqual([v["id"] for v in p["eventi"]],
-                         ["festa-finita-2025", "festa-spenta-2026", "festa-aperta", "partita-di-prova-2026"])
+                         ["festa-finita-2025", "festa-spenta-2026", "mercato-senza-tabella-2026", "festa-aperta",
+                          "partita-di-prova-2026"])
         self.assertEqual(voci["festa-aperta"], {
             "id": "festa-aperta", "nome": "Festa aperta", "categoria": "mercatini-e-feste",
             "fonte": "https://example.org/evento", "ultimo_controllo": "2026-12-03",
@@ -126,7 +131,10 @@ class PannelloConEventiDiProva(unittest.TestCase):
         self.assertFalse(voci["partita-di-prova-2026"]["citta_permessa"])
         self.assertFalse(voci["partita-di-prova-2026"]["citta"])
         tips = {x["id"]: x for x in feed["tips"]}
-        self.assertEqual(set(tips), {"festa-aperta", "partita-di-prova-2026"})
+        self.assertEqual(set(tips), {"festa-aperta", "partita-di-prova-2026", "mercato-senza-tabella-2026"})
+        # Ogni consiglio del feed è nel pannello: si può togliere anche quello che viene solo dai default.
+        self.assertLessEqual(set(tips), set(voci))
+        self.assertTrue(voci["mercato-senza-tabella-2026"]["attivo"])
         self.assertTrue(tips["festa-aperta"]["match"]["city"])
         self.assertEqual(tips["festa-aperta"]["when"], "Fino al 20 dicembre")
         self.assertNotIn("city", tips["partita-di-prova-2026"]["match"])
@@ -150,6 +158,60 @@ class PannelloConEventiDiProva(unittest.TestCase):
             with self.assertRaises(SchedaError) as e:
                 controlla(radice)
         self.assertIn("partita-di-prova-2026.md: consiglio.citta", str(e.exception))
+
+
+class SchedaSenzaTabella(unittest.TestCase):
+    """Lo script aggiunge un [consiglio] minimo; il feed dà lo stesso consiglio a parte quella chiave."""
+
+    def costruisci(self, radice, out):
+        build(radice, out, ADESSO)
+        feed = json.loads((out / "consigli/feed.json").read_text(encoding="utf-8"))
+        p = json.loads((out / "consigli/pannello.json").read_text(encoding="utf-8"))
+        return {t["id"]: t for t in feed["tips"]}, {v["id"]: v for v in p["eventi"]}
+
+    def applica(self, radice, *righe):
+        from tests.test_pannello_script import ps
+        return ps.applica(ps.leggi_richiesta("\n".join(righe)), radice)
+
+    def test_citta_togli_e_fai_entrare(self):
+        eventi = {
+            "mercato-senza-tabella-2026.md": _evento("Mercato senza tabella", "2026-12-12", "2026-12-12", None),
+            "fiera-anticipata-2026.md": _evento("Fiera anticipata", "2026-12-19", "2026-12-20", None,
+                                                stato="anticipato dalla stampa"),
+        }
+        with tempfile.TemporaryDirectory() as t:
+            radice = PannelloConEventiDiProva().repo(t, eventi, "citta = true\nin_home = 3\n")
+            scheda = radice / "schede/eventi/mercato-senza-tabella-2026.md"
+            testo_prima = scheda.read_text(encoding="utf-8")
+            prima, _ = self.costruisci(radice, Path(t) / "o1")
+            self.assertNotIn("fiera-anticipata-2026", prima)
+
+            self.applica(radice, "pannello: citta-si", "id: mercato-senza-tabella-2026")
+            self.assertEqual(scheda.read_text(encoding="utf-8"),
+                             testo_prima.replace("+++\nIl racconto.", "\n[consiglio]\ncitta = true\n+++\nIl racconto."))
+            self.assertEqual(controlla(radice), [])
+            dopo, voci = self.costruisci(radice, Path(t) / "o2")
+            atteso = json.loads(json.dumps(prima["mercato-senza-tabella-2026"]))
+            atteso["match"]["city"] = True
+            self.assertEqual(dopo["mercato-senza-tabella-2026"], atteso)  # cambia solo match.city
+            self.assertTrue(voci["mercato-senza-tabella-2026"]["citta"])
+
+            self.applica(radice, "pannello: togli", "id: mercato-senza-tabella-2026")
+            tolto, voci = self.costruisci(radice, Path(t) / "o3")
+            self.assertNotIn("mercato-senza-tabella-2026", tolto)  # enabled false: fuori dal feed
+            self.assertFalse(voci["mercato-senza-tabella-2026"]["attivo"])
+            self.applica(radice, "pannello: fai-entrare", "id: mercato-senza-tabella-2026")
+            self.applica(radice, "pannello: citta-no", "id: mercato-senza-tabella-2026")
+            di_nuovo, _ = self.costruisci(radice, Path(t) / "o4")
+            self.assertEqual(di_nuovo["mercato-senza-tabella-2026"], prima["mercato-senza-tabella-2026"])
+
+            # Un evento anticipato dalla stampa è spento di default: fai-entrare lo accende con i default.
+            self.applica(radice, "pannello: fai-entrare", "id: fiera-anticipata-2026")
+            acceso, voci = self.costruisci(radice, Path(t) / "o5")
+            self.assertEqual(acceso["fiera-anticipata-2026"]["url"], "https://arriva-to.it/eventi/fiera-anticipata-2026.html")
+            self.assertEqual(acceso["fiera-anticipata-2026"]["startAt"], "2026-12-16T00:00:00+01:00")
+            self.assertEqual(acceso["fiera-anticipata-2026"]["endAt"], voci["fiera-anticipata-2026"]["fine"])
+            self.assertNotIn("city", acceso["fiera-anticipata-2026"]["match"])
 
 
 if __name__ == "__main__":

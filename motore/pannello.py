@@ -1,8 +1,10 @@
 # motore/pannello.py
 """Elenco per il pannello «Eventi in città» (consigli/pannello.json).
 
-Una voce per ogni scheda con una tabella [consiglio], attiva o spenta, conclusa o no: il pannello
-dei dati la legge per mostrare gli eventi e preparare le issue «pannello». Solo dati già pubblici.
+Una voce per ogni scheda che può dare un consiglio nel feed, con la stessa regola del feed: ogni evento
+(anche senza tabella [consiglio]: valgono i default) e ogni guida luogo con la tabella [consiglio].
+Le voci ci sono anche se il consiglio è spento o concluso, così la proprietaria può togliere o far
+rientrare qualunque consiglio dell'app. Solo dati già pubblici.
 I nomi delle chiavi sono un contratto con la pagina del pannello (arrivato-dati): non cambiarli.
 """
 from __future__ import annotations
@@ -55,8 +57,6 @@ def voci_pannello(luoghi, eventi, gtfs) -> list[dict]:
         meta, attivo, url = meta_luogo(l)
         righe.append(_voce(meta, attivo, url, l.nome, l.categoria, None, l.ultimo_controllo))
     for ev in eventi:
-        if ev.consiglio is None:
-            continue
         meta, attivo, url = meta_evento(ev, gtfs)
         righe.append(_voce(meta, attivo, url, ev.nome, ev.categoria, ev.fonte, ev.ultimo_controllo))
     visti: set[str] = set()

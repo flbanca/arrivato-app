@@ -131,7 +131,10 @@ class Scheda:
 
 
 def trova_scheda(radice: Path, id_consiglio: str) -> Scheda:
-    """La scheda con un [consiglio] il cui id (o, senza id, il nome del file) è quello chiesto."""
+    """La scheda del consiglio con quell'id (senza id nel [consiglio], il nome del file).
+
+    Come il feed: ogni evento dà un consiglio, anche senza tabella [consiglio] (valgono i default);
+    una guida luogo solo se ha la tabella."""
     trovate = []
     for cartella in CARTELLE_SCHEDE:
         for p in sorted((radice / cartella).glob("*.md")):
@@ -140,6 +143,8 @@ def trova_scheda(radice: Path, id_consiglio: str) -> Scheda:
             except (ErroreRichiesta, tomllib.TOMLDecodeError):
                 continue  # una scheda rotta la segnala motore check, non il pannello
             cons = c.get("consiglio")
+            if cons is None and cartella.endswith("eventi"):
+                cons = {}
             if not isinstance(cons, dict):
                 continue
             if cons.get("id", p.stem) == id_consiglio:
@@ -183,19 +188,30 @@ def _imposta_riga(righe: list[str], inizio: int, fine: int, chiave: str, valore:
 
 
 def imposta_nel_consiglio(testo: str, chiave: str, valore: bool) -> str:
-    """Il testo della scheda con `chiave = valore` nella tabella [consiglio]; tutto il resto identico."""
+    """Il testo della scheda con `chiave = valore` nella tabella [consiglio]; tutto il resto identico.
+
+    Senza tabella [consiglio] ne aggiunge una minima, in fondo ai campi, con quella sola chiave: il motore
+    completa il resto con i default, quindi il consiglio resta lo stesso a parte quella chiave."""
     righe = _spezza(testo)
     a, b = _righe_campi(righe)
+    prima = _campi(testo)
     testate = [i for i in range(a + 1, b) if re.match(r"^\s*\[\s*consiglio\s*\]\s*(#.*)?$", righe[i])]
-    if len(testate) != 1:
+    if not testate and "consiglio" not in prima:
+        fine_riga = "\r\n" if righe[0].endswith("\r\n") else "\n"
+        nuove = list(righe)
+        if not nuove[b - 1].endswith("\n"):
+            nuove[b - 1] += fine_riga
+        nuove[b:b] = [fine_riga, f"[consiglio]{fine_riga}", f"{chiave} = {_valore_toml(valore)}{fine_riga}"]
+    elif len(testate) != 1:
         raise ErroreRichiesta("la scheda non ha una e una sola riga [consiglio]: va cambiata a mano.")
-    h = testate[0]
-    fine = next((i for i in range(h + 1, b) if re.match(r"^\s*\[", righe[i])), b)
-    nuove = _imposta_riga(righe, h + 1, fine, chiave, valore, h + 1, "[consiglio]")
+    else:
+        h = testate[0]
+        fine = next((i for i in range(h + 1, b) if re.match(r"^\s*\[", righe[i])), b)
+        nuove = _imposta_riga(righe, h + 1, fine, chiave, valore, h + 1, "[consiglio]")
     nuovo = "".join(nuove)
-    prima, dopo = _campi(testo), _campi(nuovo)
+    dopo = _campi(nuovo)
     atteso = dict(prima)
-    atteso["consiglio"] = dict(prima["consiglio"]) | {chiave: valore}
+    atteso["consiglio"] = dict(prima.get("consiglio", {})) | {chiave: valore}
     if dopo != atteso:
         raise ErroreRichiesta(f"non riesco a cambiare solo «{chiave}» nella scheda: va cambiata a mano.")
     return nuovo
