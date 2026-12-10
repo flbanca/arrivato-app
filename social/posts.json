@@ -661,6 +661,20 @@
       "note": "saltata il 10/12: tre storie su Cremonini in quattro giorni erano troppe; restano il 9/12 e il 12/12"
     },
     {
+      "id": "2026-12-10-consigli-weekend",
+      "type": "story",
+      "publish_at": "2026-12-10T12:30:00+01:00",
+      "image": "img/storia-consigli-weekend-11-dicembre.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia su fondo azzurro e lilla. Nell'app, Consigli: questo weekend a Torino, e la linea per arrivarci. Da venerdì 11 a domenica 13 apre la nuova Biblioteca Centrale a Torino Esposizioni, ingresso gratuito, linee 67 e 9. Sabato 12 Cesare Cremonini all'Inalpi Arena, l'ultima delle tre date torinesi, tram 10. Domenica 13 il Gran Balôn a Borgo Dora, dalle 8 alle 18, tram 4. Li trovi nella home di arrivaTO su iPhone, con le fermate vicine: aggiorna l'app alla versione 1.6. App non ufficiale.",
+      "check_before": [
+        "date e linee dalle schede eventi del sito (Biblioteca: comunicato della Città n. 513; Cremonini: pagina dell'Inalpi Arena; Gran Balôn: balon.it, seconda domenica del mese), rilette il 10/12"
+      ],
+      "publish": "automatica",
+      "approved": true,
+      "status": "scheduled"
+    },
+    {
       "id": "2026-12-11-biblioteca-apre",
       "type": "story",
       "publish_at": "2026-12-11T09:00:00+01:00",
