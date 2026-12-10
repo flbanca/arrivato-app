@@ -1,0 +1,17 @@
+{
+  "modello": "cinema",
+  "formato": "post",
+  "tema": "scuro",
+  "luogo": "Mole Antonelliana · Museo del Cinema",
+  "sopra": "Dal 17 dicembre alla Mole",
+  "titolo": "T. rex\ncontro T. rex",
+  "titolo_px": 104,
+  "sotto": "Due scheletri veri,\nuno di fronte all'altro.",
+  "nota": "Nell'Aula del Tempio, fino al 31 gennaio 2028.\nScendi a Po con il 6, il 18 o il 68.",
+  "fermata": "Fermata Po · 3′",
+  "linee": ["6", "18", "68", "STAR 1"],
+  "foto": "foto/trex-cleveland-robosorne.jpg",
+  "sfocatura": 2,
+  "credito": "Foto: Robosorne, CC BY-SA 3.0",
+  "piede": "App non ufficiale"
+}
