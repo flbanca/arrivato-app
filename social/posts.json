@@ -657,7 +657,8 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "skipped",
+      "note": "saltata il 10/12: tre storie su Cremonini in quattro giorni erano troppe; restano il 9/12 e il 12/12"
     },
     {
       "id": "2026-12-11-biblioteca-apre",
