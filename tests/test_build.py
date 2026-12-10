@@ -59,6 +59,11 @@ class FileNonPubblicati(unittest.TestCase):
             self.assertFalse((out / ".gitignore").exists())
             self.assertFalse((out / ".htmlvalidate.json").exists())
 
+    def test_studio_e_claude_non_pubblicati(self):
+        from motore.build import ESCLUSI
+        self.assertIn("studio", ESCLUSI)
+        self.assertIn(".claude", ESCLUSI)
+
 
 class UscitaSicura(unittest.TestCase):
     def test_rifiuta_radice_antenati_e_cartelle_del_repo(self):
