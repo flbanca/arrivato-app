@@ -1237,6 +1237,20 @@
       "approved": true
     },
     {
+      "id": "2026-12-16-trex-storia",
+      "type": "story",
+      "publish_at": "2026-12-16T12:30:00+01:00",
+      "image": "img/storia-trex-16-dicembre.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia su fondo blu notte con il disegno di due teste di T. rex, una rossa e una blu, dalla locandina della mostra. Scritte: Mole Antonelliana, Museo del Cinema. Domani apre alla Mole T. rex contro T. rex. Due scheletri veri, uno di fronte all’altro. Dove: Aula del Tempio e rampa elicoidale, fino al 31 gennaio 2028. Come: scendi a Po con il 6, il 18 o il 68, poi tre minuti a piedi. Fermata Po, 3 minuti, linee 6, 18, 68 e STAR 1. Immagine: Museo Nazionale del Cinema, artwork di Claudia Schramke. App non ufficiale.",
+      "check_before": [
+        "data di apertura 17/12: https://www.museocinema.it/it/mostre/t-rex-vs-t-rex-da-fossili-icone-del-cinema (letta il 10/12), da ricontrollare il 15/12"
+      ],
+      "publish": "automatica",
+      "approved": true,
+      "status": "scheduled"
+    },
+    {
       "id": "2026-12-16-scendi-qui-fiorio",
       "type": "feed",
       "publish_at": "2026-12-16T18:15:00+01:00",
