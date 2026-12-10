@@ -17,6 +17,7 @@ Valgono per ogni post, storia e reel di arrivaTO. `render.py` controlla da solo 
 - «App non ufficiale» su ogni grafica che mostra dati. Niente loghi o colori GTT.
 - Al massimo 5 linee per fermata o per voce. (c)
 - Foto solo con licenza libera e credito sull'immagine. (c: `foto` senza `credito` è rifiutato)
+- Eccezione decisa da Francesca il 2026-12-10: il materiale stampa dell'organizzatore (locandine, foto ufficiali) si può usare solo nei post su quell'evento, con il credito che chiede l'organizzatore. Mai i loghi degli sponsor, mai il marchio dell'organizzatore come se fosse nostro: si ritaglia solo l'immagine.
 
 ## Formati
 - Post 1080×1350, storia 1080×1920, reel 1080×1920 a 30 fps.
