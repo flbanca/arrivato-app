@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap">
+<style>
+html,body{margin:0}
+.st{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Manrope,sans-serif;color:#0c1220;
+ background:radial-gradient(circle 620px at 60px 420px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 600px at 1080px 1100px,rgba(199,179,255,.75),rgba(199,179,255,0)),radial-gradient(circle 560px at 200px 1800px,rgba(169,219,255,.75),rgba(169,219,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
+.eye{font-size:34px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#1442b0}
+.ttl{font-family:Sora;font-weight:700;font-size:92px;letter-spacing:-.045em;line-height:1.02;margin-top:22px}
+.ttl em{font-style:normal;color:#1442b0}
+.ph{position:absolute;left:520px;top:620px;width:540px;padding:15px;border-radius:88px;background:#0c1220;box-sizing:border-box;box-shadow:0 60px 120px rgba(30,50,120,.3),inset 0 0 0 3px #3a4256}
+.scr{border-radius:74px;overflow:hidden;aspect-ratio:1206/2622}.scr img{width:100%;display:block}
+.nt{position:absolute;left:64px;top:830px;width:640px;box-sizing:border-box;padding:30px 34px;border-radius:44px;background:rgba(255,255,255,.95);box-shadow:0 30px 80px rgba(30,50,120,.28);display:grid;grid-template-columns:84px 1fr auto;column-gap:24px}
+.nt img{grid-row:span 3;width:84px;height:84px;border-radius:20px}
+.nt .a{font-size:24px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5b6475}.nt small{font-size:24px;font-weight:700;color:#5b6475}
+.nt b{grid-column:2/4;font-size:40px;font-weight:800;margin-top:6px}.nt span{grid-column:2/4;font-size:30px;font-weight:600;color:#2a3140;margin-top:4px}
+.ch{position:absolute;left:64px;top:1100px;width:440px;box-sizing:border-box;padding:26px 30px;border-radius:40px;background:rgba(255,255,255,.94);box-shadow:0 30px 80px rgba(30,50,120,.26)}
+.ch b{display:block;font-size:36px;font-weight:800}.ch span{font-size:30px;font-weight:700;color:#1442b0}
+.play{position:absolute;left:200px;top:1330px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 20px 50px rgba(30,50,120,.3);display:grid;place-items:center}
+.play svg{width:46px;height:46px;margin-left:8px}
+.foot{position:absolute;left:86px;top:1560px;display:flex;align-items:center;gap:16px;font-size:26px;font-weight:700;color:#3e4656}.foot img{width:62px;height:62px;border-radius:15px}
+</style></head><body><div class="st" id="st"></div>
+<script>
+const ic='../reel-kit/icon.png';
+const C={
+ preferiti:{ttl:'Preferiti.<br><em>Subito in Home.</em>',scr:'../reel-preferiti/s-home.png',
+   a:'<div class="ch" style="top:830px;width:470px"><b>Porta Nuova</b><span>tocchi la stella, la ritrovi</span></div>',
+   b:'<div class="ch" style="top:1040px"><b>Ogni mattina</b><span>il prossimo passaggio</span></div>'},
+ percorso:{ttl:'Calcola il percorso.<br><em>Bus, tram e metro.</em>',scr:'../reel-percorso/s-list.png',
+   a:'<div class="ch" style="top:830px;width:470px"><b>14 min</b><span>arrivo 18:21 col 61</span></div>',
+   b:'<div class="ch" style="top:1040px"><b>Segui il viaggio</b><span>fino all’arrivo</span></div>'},
+ live:{ttl:'Segui il mezzo<br><em>dal vivo.</em>',scr:'../reel-live/s-timeline.png',
+   a:'<div class="ch" style="top:830px;width:470px"><b>Il 9 è qui</b><span>alla tua fermata</span></div>',
+   b:'<div class="ch" style="top:1040px"><b>Fermata per fermata</b><span>minuto per minuto</span></div>'},
+ vicino:{ttl:'Vicino a me.<br><em>Dal lato giusto.</em>',scr:'../reel-vicino/s-near.png',
+   a:'<div class="ch" style="top:830px;width:470px"><b>Fermata 39</b><span>il 9 va a San Salvario</span></div>',
+   b:'<div class="ch" style="top:1040px"><b>Fermata 40</b><span>il 9 va a Barriera Lanzo</span></div>'},
+};
+const k=location.hash.slice(1), c=C[k];
+document.getElementById('st').innerHTML=`<div style="position:absolute;left:80px;right:80px;top:300px"><div class="eye">Come si usa · Reel</div><div class="ttl">${c.ttl}</div></div>
+<div class="ph"><div class="scr"><img src="${c.scr}" alt=""></div></div>${c.a}${c.b}
+<div class="play"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z" fill="#1442b0"/></svg></div>
+<div class="foot"><img src="${ic}" alt="">arrivaTO · app non ufficiale</div>`;
+</script></body></html>

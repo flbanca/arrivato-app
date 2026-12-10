@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap">
+<style>
+html,body{margin:0;background:#000}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#0c1220;
+ background:radial-gradient(circle 620px at 60px 300px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 600px at 1080px 1100px,rgba(199,179,255,.75),rgba(199,179,255,0)),radial-gradient(circle 560px at 200px 1800px,rgba(169,219,255,.75),rgba(169,219,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
+.k{font-size:30px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#1442b0}
+.t{font-family:Sora,sans-serif;font-weight:700;font-size:80px;letter-spacing:-.04em;line-height:1.04}
+.t em{font-style:normal;color:#1442b0}
+#head{position:absolute;left:80px;right:80px;top:270px}
+#mapbox{position:absolute;left:40px;top:500px;width:1000px;height:740px;border-radius:56px;overflow:hidden;background:rgba(255,255,255,.55);box-shadow:0 40px 100px rgba(30,50,120,.22),inset 0 0 0 2px rgba(255,255,255,.7)}
+svg{position:absolute;inset:0}
+#cap{position:absolute;left:80px;right:80px;top:1280px}
+#cap b{display:block;font-family:Sora;font-weight:700;font-size:64px;letter-spacing:-.035em;line-height:1.06}
+#cap span{display:flex;align-items:center;gap:14px;font-size:36px;font-weight:700;color:#3a4458;margin-top:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:52px;padding:0 14px;border-radius:14px;background:linear-gradient(#2b6fff,#1a56e0);color:#fff;font-weight:800;font-size:30px}
+#intro,#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#intro img,#end img{width:230px;height:230px;border-radius:54px;box-shadow:0 40px 90px rgba(30,50,120,.3)}
+.w{font-family:Sora;font-weight:700;font-size:120px;letter-spacing:-.045em;margin-top:34px}
+.l{font-size:46px;font-weight:700;color:#2a3140;line-height:1.3}
+.btn{display:inline-flex;align-items:center;padding:24px 56px;border-radius:999px;background:linear-gradient(#2b6fff,#1a56e0);color:#fff;font-weight:800;font-size:42px;box-shadow:0 20px 50px rgba(26,86,224,.4);margin-top:50px}
+.s{font-size:24px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5b6475;margin-top:40px}
+</style></head><body>
+<div id="st">
+ <div id="intro"><img src="icon.png" alt="" id="ii"><div class="w" id="iw">arrivaTO</div><div class="l" id="il" style="font-size:62px;margin-top:10px">Dove andiamo oggi?</div></div>
+ <div id="head"><div class="k">Torino · in bus e tram</div><div class="t">Cosa fare in città,<br><em>e la linea per arrivarci.</em></div></div>
+ <div id="mapbox"><svg id="map" viewBox="0 0 1000 740"></svg></div>
+ <div id="cap"><b id="cb"></b><span id="cs"></span></div>
+ <div id="end"><img src="icon.png" alt=""><div class="w" style="font-size:96px">@arrivato.app</div>
+   <div class="l" style="margin-top:20px">Ogni giorno un posto o un evento<br>a Torino, con la linea giusta.</div>
+   <div class="btn">Seguici</div><div class="s">App non ufficiale</div></div>
+</div>
+<script>
+// proiezione: gradi -> pixel della mappa (1000x640), centro su Torino
+const C={lat:45.063,lon:7.700}, K=6400, cos=Math.cos(C.lat*Math.PI/180);
+const P=(lat,lon)=>[500+(lon-C.lon)*K*cos, 370-(lat-C.lat)*K];
+const path=pts=>pts.map((p,i)=>(i?'L':'M')+P(...p).map(v=>v.toFixed(1)).join(' ')).join(' ');
+const PO=[[45.005,7.672],[45.025,7.680],[45.040,7.684],[45.052,7.688],[45.060,7.693],[45.066,7.697],[45.072,7.700],[45.080,7.705],[45.090,7.712],[45.100,7.722],[45.112,7.735]];
+const DORA=[[45.088,7.600],[45.085,7.630],[45.083,7.655],[45.081,7.675],[45.083,7.690],[45.087,7.703],[45.090,7.712]];
+const STURA=[[45.112,7.660],[45.108,7.690],[45.105,7.715],[45.103,7.725]];
+const LUOGHI=[
+ {tag:'Inalpi Arena', n:'I concerti all’Inalpi Arena', f:'Fermata Filadelfia', l:['10'], p:[45.0418,7.6503]},
+ {tag:'Balôn', n:'Il Balôn a Borgo Dora', f:'Fermata Borgo Dora', l:['4'], p:[45.0790,7.6830]},
+ {tag:'Biblioteca', n:'La nuova Biblioteca Centrale', f:'Fermata Torino Esposizioni', l:['67','9'], p:[45.0495,7.6816]},
+ {tag:'Villaggio di Natale', n:'Il Villaggio di Natale', f:'Fermata Solferino', l:['11','29','59'], p:[45.0687,7.6773]},
+ {tag:'Via Po', n:'I caffè storici di via Po', f:'Fermata Po', l:['6','18','68'], p:[45.0676,7.6905]},
+ {tag:'Superga', n:'Su a Superga in cremagliera', f:'Tram 15 fino a Sassi', l:['15'], p:[45.0806,7.7672]},
+];
+const svg=document.getElementById('map');
+svg.innerHTML=`<defs><linearGradient id="hill" x1="0" x2="1"><stop offset="0" stop-color="#b9e3c8" stop-opacity="0"/><stop offset="1" stop-color="#a9d8b9" stop-opacity=".55"/></linearGradient></defs>
+<g id="cam">
+ <path d="M ${P(45.00,7.700)[0]} ${P(45.00,7.700)[1]} ${path(PO).replace('M','L')} L 1400 -400 L 1400 1200 Z" fill="url(#hill)"/>
+ ${[...Array(14)].map((_,i)=>`<line x1="${-200+i*100}" y1="-300" x2="${-200+i*100}" y2="1000" stroke="#1442b0" stroke-opacity=".05" stroke-width="2"/>`).join('')}
+ ${[...Array(10)].map((_,i)=>`<line x1="-300" y1="${-200+i*100}" x2="1400" y2="${-200+i*100}" stroke="#1442b0" stroke-opacity=".05" stroke-width="2"/>`).join('')}
+ <path d="${path(PO)}" fill="none" stroke="#7fb4ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+ <path d="${path(DORA)}" fill="none" stroke="#7fb4ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+ <path d="${path(STURA)}" fill="none" stroke="#7fb4ff" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+ <text x="${P(45.031,7.690)[0]}" y="${P(45.031,7.690)[1]}" font-family="Manrope" font-weight="800" font-size="22" fill="#4a7ad8" letter-spacing="4" transform="rotate(-70 ${P(45.031,7.690)[0]} ${P(45.031,7.690)[1]})">PO</text>
+ <ellipse cx="${P(45.0535,7.6855)[0]}" cy="${P(45.0535,7.6855)[1]}" rx="34" ry="62" fill="#a9d8b9" opacity=".55" transform="rotate(-14 ${P(45.0535,7.6855)[0]} ${P(45.0535,7.6855)[1]})"/>
+ ${[['Porta Nuova',45.0623,7.6786],['Mole',45.0690,7.6933],['Porta Susa',45.0717,7.6650],['Lingotto',45.0300,7.6620]].map(([n,a,o])=>{const [x,y]=P(a,o);return `<g transform="translate(${x} ${y})"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="#5b6475" opacity=".55"/><text x="14" y="7" font-family="Manrope" font-weight="700" font-size="19" fill="#5b6475">${n}</text></g>`}).join('')}
+ <text x="${P(45.075,7.735)[0]}" y="${P(45.075,7.735)[1]}" font-family="Manrope" font-weight="800" font-size="20" fill="#3f8a5c" letter-spacing="5" opacity=".8">COLLINA</text>
+ ${LUOGHI.map((L,i)=>{const [x,y]=P(...L.p);return `<g id="pin${i}" transform="translate(${x} ${y})" opacity="0"><circle r="34" fill="#1a56e0" opacity=".18" id="pu${i}"/><circle r="17" fill="#fff" stroke="#1a56e0" stroke-width="8"/><g id="tag${i}"><rect x="28" y="-27" rx="14" height="54" width="${L.tag.length*15+40}" fill="#fff" stroke="rgba(20,66,176,.15)" stroke-width="2"/><text x="48" y="10" font-family="Manrope" font-weight="800" font-size="27" fill="#0c1220">${L.tag}</text></g></g>`}).join('')}
+</g>`;
+
+// lunghezze cumulative fino a ogni luogo
+const cum=[0]; for(let i=1;i<LUOGHI.length;i++){ const a=P(...LUOGHI[i-1].p), b=P(...LUOGHI[i].p); cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1])); }
+const $=id=>document.getElementById(id), cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ramp=(t,a,b)=>cl((t-a)/(b-a)), eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const A=1.6, D=1.45, E=A+LUOGHI.length*D; // fine dei luoghi ~ 10.3 s
+let cur=-1;
+function render(t){
+  const i0=eo(ramp(t,0,.5)), iout=ramp(t,A-.35,A);
+  $('ii').style.transform=`scale(${.6+.4*i0})`; $('ii').style.opacity=i0;
+  $('iw').style.opacity=eo(ramp(t,.2,.6)); $('il').style.opacity=eo(ramp(t,.5,.9)); $('intro').style.opacity=1-iout;
+  const vis=Math.min(eo(ramp(t,A-.2,A+.35)),1-ramp(t,E+1.1,E+1.5));
+  ['head','mapbox','cap'].forEach(id=>$(id).style.opacity=vis);
+  $('head').style.transform=`translateY(${(1-eo(ramp(t,A-.2,A+.35)))*30}px)`;
+  $('mapbox').style.transform=`translateY(${(1-eo(ramp(t,A-.2,A+.45)))*60}px)`;
+  let k=cl(Math.floor((t-A)/D),0,LUOGHI.length-1);
+  // camera: si avvicina al luogo corrente, poi si allarga sulla città alla fine
+  const tgt=i=>P(...LUOGHI[i].p);
+  const kk=cl((t-A)/D,0,LUOGHI.length-1), a=Math.floor(kk), f=eio(cl((kk-a)/.45)), b=Math.min(a+1,LUOGHI.length-1);
+  const [ax,ay]=tgt(a), [bx,by]=tgt(b); let cx=ax+(bx-ax)*(kk-a<.45?0:1)*0, cy;
+  const m=kk-a; const s=eio(cl(m/.35)); // passaggio verso il luogo nuovo nei primi 0,5 s
+  const px=(a>0?tgt(a-1)[0]:ax), py=(a>0?tgt(a-1)[1]:ay);
+  cx=px+(ax-px)*s; cy=py+(ay-py)*s;
+  const wide=eio(ramp(t,E-.3,E+.5)); const Z=1.55*(1-wide)+0.92*wide;
+  const fx=cx*(1-wide)+520*wide, fy=cy*(1-wide)+370*wide;
+  $('cam').setAttribute('transform',`translate(${500-fx*Z} ${370-fy*Z}) scale(${Z})`);
+  // linea che si disegna fino al luogo corrente
+  const reach=cum[a]+(a<LUOGHI.length-1?0:0); const prev=a>0?cum[a-1]:0; const drawn=prev+(cum[a]-prev)*s;
+  LUOGHI.forEach((L,i)=>{ const st=A+i*D+.3, p=eo(ramp(t,st,st+.35)); const g=$('pin'+i);
+    g.setAttribute('opacity',t>=st?1:0); const [x,y]=P(...L.p); g.setAttribute('transform',`translate(${x} ${y}) scale(${(0.4+0.6*p)/Z*1.3})`);
+    $('tag'+i).setAttribute('opacity', (i===k && t<E-.4) ? 1 : 0);
+    const pu=(t-st)%1.2/1.2; $('pu'+i).setAttribute('r',34+pu*30); $('pu'+i).setAttribute('opacity',(.25*(1-pu)).toFixed(3)); });
+  if(t>=E-.3){ if(cur!==99){cur=99; $('cb').textContent='E ogni giorno un posto nuovo.'; $('cs').innerHTML='<em style="font-style:normal">Con la fermata e la linea per arrivarci.</em>';} }
+  else if(t>=A && k!==cur){ cur=k; $('cb').textContent=LUOGHI[k].n; $('cs').innerHTML=LUOGHI[k].l.map(x=>`<i class="badge" style="font-style:normal">${x}</i>`).join('')+`<em style="font-style:normal">${LUOGHI[k].f}</em>`; }
+  const cin=eo(ramp(t,A+k*D+.25,A+k*D+.6)); $('cap').style.transform=`translateY(${(1-cin)*24}px)`; $('cap').style.opacity= t>=E-.3 ? vis*eo(ramp(t,E-.3,E+.1)) : vis*Math.min(cin, 1-ramp(t,A+(k+1)*D-.15,A+(k+1)*D));
+  const e=eo(ramp(t,E+1.4,E+2.0)); $('end').style.opacity=e; $('end').style.transform=`translateY(${(1-e)*40}px)`;
+}
+let T=0; window.__advance=ms=>{T+=ms; render(T/1000);}; document.fonts.ready.then(()=>render(+(location.hash.slice(1)||0))); render(+(location.hash.slice(1)||0));
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "modello": "consigli",
+  "formato": "storia",
+  "titolo": "Questo weekend\na Torino,",
+  "titolo_caps": "e la linea",
+  "accento": "per arrivarci.",
+  "voci": [
+    {"giorni": "11–13", "sotto": "Ven · Dom", "titolo": "Apre la nuova Biblioteca Centrale", "testo": "Torino Esposizioni, ingresso gratuito.", "linee": ["67", "9"]},
+    {"giorni": "12", "sotto": "Sabato", "titolo": "Cesare Cremonini all'Inalpi Arena", "testo": "Ultima delle tre date torinesi.", "linee": ["10"]},
+    {"giorni": "13", "sotto": "Domenica", "titolo": "Gran Balôn a Borgo Dora", "testo": "Il mercato delle pulci, dalle 8 alle 18.", "linee": ["4"]}
+  ],
+  "nota": "Li trovi nella home di arrivaTO su iPhone, con le fermate vicine. Aggiorna l'app alla versione 1.6."
+}

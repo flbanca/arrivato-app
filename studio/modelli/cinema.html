@@ -1,0 +1,77 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@500;600;800;900&display=swap">
+<style>
+body{margin:0;background:#000}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;color:#f1eadb;font-family:Archivo,sans-serif;background:#0a1224}
+.post.storia{height:1920px}
+.glow{position:absolute;inset:0;background:radial-gradient(700px 600px at 85% 88%,rgba(122,92,255,.55),transparent 70%),radial-gradient(800px 600px at 10% 105%,rgba(43,108,255,.45),transparent 70%),linear-gradient(180deg,#05080f 0%,#0a1224 45%,#141a3a 100%)}
+.ambra .glow{background:radial-gradient(700px 600px at 85% 88%,rgba(214,120,72,.55),transparent 70%),radial-gradient(800px 600px at 10% 105%,rgba(150,70,40,.45),transparent 70%),linear-gradient(180deg,#050505 0%,#0e0b0a 45%,#2a1810 100%)}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.82) saturate(.85) contrast(1.05)}
+.shade{position:absolute;inset:0;background:radial-gradient(700px 520px at 88% 92%,rgba(122,92,255,.4),transparent 70%),linear-gradient(180deg,rgba(5,8,15,.25) 0%,rgba(5,8,15,.05) 30%,rgba(10,18,36,.75) 62%,rgba(10,18,36,.96) 100%)}
+.grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.pin{position:absolute;left:92px;top:86px;display:flex;align-items:center;gap:12px;font-size:23px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,234,219,.85)}
+.storia .pin{top:250px}
+.pin svg{width:20px;height:26px}
+.testo{position:absolute;left:92px;right:92px;top:220px}
+.storia .testo{top:340px}
+.con-foto .testo{top:auto;bottom:260px}
+.storia.con-foto .testo{bottom:420px}
+.serif{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-.01em}
+.caps{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.86}
+.sopra{font-size:104px;line-height:.95}
+.sotto{font-size:64px;line-height:1.05;margin-top:34px}
+.righe{margin-top:52px;border-top:2px solid rgba(241,234,219,.22)}
+.righe>div{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:36px;padding:40px 0;border-bottom:2px solid rgba(241,234,219,.22)}
+.righe .e{font-size:52px;line-height:.92}
+.righe>div+div .e{color:#7aa6ff}
+.righe .x{font-size:34px;font-weight:500;line-height:1.36}
+.nota{font-size:28px;font-weight:500;line-height:1.4;margin-top:30px;color:rgba(241,234,219,.85)}
+.sig{position:absolute;right:86px;bottom:78px;display:flex;align-items:center;gap:22px}
+.storia .sig{bottom:190px}
+.sig img{width:66px;height:66px;border-radius:16px}
+.sig .div{width:2px;height:66px;background:rgba(241,234,219,.35)}
+.sig .t{font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;color:rgba(241,234,219,.9)}
+.sig .t b{display:block;font-size:30px;letter-spacing:-.01em;text-transform:none;font-weight:800;color:#f1eadb}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:42px;padding:0 10px;border-radius:12px;background:linear-gradient(#2b6fff,#1a56e0);color:#fff;font-weight:800;font-size:22px;letter-spacing:0;margin:8px 6px 0 0}
+.credit{position:absolute;left:92px;bottom:40px;font-size:18px;font-weight:500;color:rgba(241,234,219,.65)}
+.storia .credit{bottom:140px}
+.chiaro{background:linear-gradient(180deg,#e6eeff,#c9d9f5);color:#0c1220}
+.chiaro .glow{background:radial-gradient(circle 720px at 54px 230px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 670px at 1080px 960px,rgba(199,179,255,.75),rgba(199,179,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
+.chiaro .grain{opacity:.16;mix-blend-mode:multiply}
+.chiaro .pin{color:rgba(12,18,32,.75)}
+.chiaro .righe,.chiaro .righe>div{border-color:rgba(12,18,32,.16)}
+.chiaro .righe>div+div .e{color:#1442b0}
+.chiaro .nota{color:rgba(12,18,32,.85)}
+.chiaro .sig .div{background:rgba(12,18,32,.25)}
+.chiaro .sig .t{color:rgba(12,18,32,.75)}
+.chiaro .sig .t b{color:#0c1220}
+.chiaro .credit{color:rgba(12,18,32,.65)}
+</style></head><body><div id="root"></div>
+<script>
+{
+const DATI = /*DATI*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = s => esc(s).replace(/\n/g, '<br>');
+const PIN = '<svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>';
+function pagina(d) {
+  const classi = ['post', d.formato === 'post' ? '' : 'storia', d.tema === 'chiaro' ? 'chiaro' : '', d.luce === 'ambra' ? 'ambra' : '', d.foto ? 'con-foto' : ''].filter(Boolean).join(' ');
+  const sfoca = +d.sfocatura > 0 ? `;filter:blur(${+d.sfocatura}px) brightness(.8) saturate(.85) contrast(1.05);transform:scale(1.08)` : '';
+  const fondo = d.foto ? `<div class="photo" style="background-image:url('${esc(d.foto)}')${sfoca}"></div><div class="shade"></div>` : '<div class="glow"></div>';
+  const righe = (d.righe || []).map(r => `<div><div class="caps e">${br(r[0])}</div><div class="x">${br(r[1])}</div></div>`).join('');
+  const linee = (d.linee || []).map(l => `<span class="badge">${esc(l)}</span>`).join('');
+  const piede = [d.credito, d.piede ?? 'App non ufficiale · Come arrivare: arriva-to.it'].filter(Boolean).map(esc).join(' · ');
+  return `<div class="${classi}">${fondo}<div class="grain"></div>
+    ${d.luogo ? `<div class="pin">${PIN}${esc(d.luogo)}</div>` : ''}
+    <div class="testo">
+      ${d.sopra ? `<div class="serif sopra">${br(d.sopra)}</div>` : ''}
+      <div class="caps" style="font-size:${+d.titolo_px || 140}px;margin-top:10px">${br(d.titolo)}</div>
+      ${d.sotto ? `<div class="serif sotto">${br(d.sotto)}</div>` : ''}
+      ${righe ? `<div class="righe">${righe}</div>` : ''}
+      ${d.nota ? `<div class="nota">${br(d.nota)}</div>` : ''}
+    </div>
+    <div class="sig"><img src="icon.png" alt=""><div class="div"></div><div class="t"><b>arrivaTO</b>${esc(d.fermata || 'Bus e tram a Torino')}${linee ? `<div>${linee}</div>` : ''}</div></div>
+    <div class="credit">${piede}</div></div>`;
+}
+if (DATI) document.getElementById('root').innerHTML = pagina(DATI);
+}
+</script></body></html>

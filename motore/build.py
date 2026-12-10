@@ -20,7 +20,7 @@ from .posto import Posto, carica_posto
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
 
-ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", ".htmlvalidate.json", ".gitignore"}
+ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", ".claude", ".htmlvalidate.json", ".gitignore"}
 
 
 def _ignora_per(radice: Path):

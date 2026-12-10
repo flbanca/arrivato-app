@@ -15,6 +15,13 @@ Indicazioni per chi lavora su questo repository (agenti e persone).
 - Dopo modifiche alle schede o al motore: `python3 -m motore check`, poi `python3 -m motore build --out _site`, poi i test `python3 -m unittest discover -s tests`.
 - Le pagine generate (`come-arrivare/*.html`, `eventi/*.html`, `consigli/feed.json`, `consigli/pannello.json`) non si editano a mano: si cambiano le schede o il codice in `motore/`.
 
+## Studio social e Redazione
+
+- Le grafiche social si fanno con lo studio in `studio/` (modelli `cinema` e `consigli`, regole in `studio/regole.md`), con il comando `python3 -m studio immagine <dati.json> <uscita.jpg>`. La skill `grafica-social` spiega i passi.
+- `studio/` e `.claude/` non vengono pubblicati dalla build del sito.
+- La coda `social/posts.json` cambia solo con l'OK di Francesca, post per post («Pubblica» in Redazione). Spec: `docs/superpowers/specs/2026-12-10-redazione-design.md` nel repo `flbanca/arrivato`.
+- I lavori in corso stanno in `studio/lavori/`. Mai in `/private/tmp`, che macOS svuota.
+
 ## UI «Come arrivare»
 
 - Stile in `come-arrivare/come-arrivare.css` (sopra a `/style.css`).

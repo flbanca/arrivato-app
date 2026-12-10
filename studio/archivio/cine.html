@@ -1,0 +1,340 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@500;600;800;900&display=swap">
+<style>
+body{margin:0;background:#000}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;color:#f1eadb;font-family:Archivo,sans-serif;background:#0a1224}
+/* luce: blu e lilla (arrivaTO) o ambra (lampioni) */
+.glow{position:absolute;inset:0;background:radial-gradient(700px 600px at 85% 88%,rgba(122,92,255,.55),transparent 70%),radial-gradient(800px 600px at 10% 105%,rgba(43,108,255,.45),transparent 70%),linear-gradient(180deg,#05080f 0%,#0a1224 45%,#141a3a 100%)}
+.warm .glow{background:radial-gradient(700px 600px at 85% 88%,rgba(214,120,72,.55),transparent 70%),radial-gradient(800px 600px at 10% 105%,rgba(150,70,40,.45),transparent 70%),linear-gradient(180deg,#050505 0%,#0e0b0a 45%,#2a1810 100%)}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.82) saturate(.85) contrast(1.05)}
+.shade{position:absolute;inset:0;background:radial-gradient(700px 520px at 88% 92%,rgba(122,92,255,.4),transparent 70%),linear-gradient(180deg,rgba(5,8,15,.25) 0%,rgba(5,8,15,.05) 30%,rgba(10,18,36,.75) 62%,rgba(10,18,36,.96) 100%)}
+.warm .shade{background:radial-gradient(700px 520px at 88% 92%,rgba(214,120,72,.45),transparent 70%),linear-gradient(180deg,rgba(5,5,5,.25) 0%,rgba(5,5,5,.05) 30%,rgba(34,18,10,.8) 62%,rgba(24,13,8,.96) 100%)}
+.grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.pin{position:absolute;left:92px;top:86px;display:flex;align-items:center;gap:12px;font-size:23px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,234,219,.85)}
+.pin svg{width:20px;height:26px}
+.serif{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-.01em}
+.caps{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.86}
+.sig{position:absolute;right:86px;bottom:78px;display:flex;align-items:center;gap:22px}
+.sig img{width:66px;height:66px;border-radius:16px}
+.sig .div{width:2px;height:66px;background:rgba(241,234,219,.35)}
+.sig .t{font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;color:rgba(241,234,219,.9)}
+.sig .t b{display:block;font-size:30px;letter-spacing:-.01em;text-transform:none;font-weight:800;color:#f1eadb}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:42px;padding:0 10px;border-radius:12px;background:linear-gradient(#2b6fff,#1a56e0);color:#fff;font-weight:800;font-size:22px;margin-right:6px}
+.credit{position:absolute;left:92px;bottom:40px;font-size:16px;color:rgba(241,234,219,.55);letter-spacing:.04em}
+.nonuff{position:absolute;left:92px;bottom:86px;font-size:20px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,234,219,.6)}
+.rule{height:2px;background:rgba(241,234,219,.22);margin:0}
+</style><style>
+.post.light{color:#0c1220;background:radial-gradient(circle 506px at 54px 162px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 472px at 1080px 675px,rgba(199,179,255,.75),rgba(199,179,255,0)),radial-gradient(circle 438px at 216px 1282px,rgba(169,219,255,.75),rgba(169,219,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
+.light .grain{opacity:.16;mix-blend-mode:multiply}
+.light .pin,.light .nonuff{color:rgba(12,18,32,.72)}
+.light .sig .div{background:rgba(12,18,32,.25)}
+.light .sig .t{color:rgba(12,18,32,.75)}
+.light .sig .t b{color:#0c1220}
+.light .rule{background:rgba(12,18,32,.18)}
+.light .acc{color:#1442b0}
+</style>
+<style>
+/* Natale: filo di lucine e riflessi sfocati */
+.xb{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.xb i{position:absolute;border-radius:50%;filter:blur(var(--b));opacity:var(--o)}
+.xs{position:absolute;left:0;top:0;width:1080px;height:330px;pointer-events:none}
+</style></head><body><div id="root"></div>
+<script>
+const pin = t => `<div class="pin"><svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>${t}</div>`;
+const sig = (top, lines) => `<div class="sig"><img src="icon.png" alt=""><div class="div"></div><div class="t"><b>arrivaTO</b>${top}${lines ? `<div style="margin-top:8px">${lines.map(l=>`<span class="badge">${l}</span>`).join('')}</div>` : ''}</div></div>`;
+let P = {
+  photo: (warm) => `<div class="post ${warm?'warm':''}"><div class="photo" style="background-image:url(photo-mulassano.jpg)"></div><div class="shade"></div><div class="grain"></div>
+    ${pin('Piazza Castello 15, Torino')}
+    <div style="position:absolute;left:92px;right:92px;top:760px">
+      <div class="serif" style="font-size:118px;line-height:.95;text-align:right;margin-right:6px">Caffè</div>
+      <div class="caps" style="font-size:134px;margin-top:-4px">Mulassano</div>
+      <div class="serif" style="font-size:66px;line-height:1.05;margin-top:30px">Dove è nato il tramezzino.</div>
+      <div style="font-size:27px;font-weight:500;line-height:1.4;margin-top:16px;color:rgba(241,234,219,.85)">Scendi a Castello, due minuti a piedi.</div>
+    </div>
+    ${sig('Fermata Castello · 2′', ['13','15','55','56'])}
+    <div class="credit">Foto: Herbert_wie, CC BY-SA 4.0 · App non ufficiale</div></div>`,
+  dates: () => `<div class="post"><div class="glow"></div><div class="grain"></div>
+    <div class="pin" style="left:92px">Weekend a Torino · 21–22 novembre</div>
+    <div style="position:absolute;left:92px;right:92px;top:170px">
+      <div class="serif" style="font-size:112px;line-height:.98">Tre cose da fare,<br>e la fermata<br>per arrivarci.</div>
+      <div class="rule" style="margin-top:56px"></div>
+      ${[['SAB','Yayoi Kusama alle OGR.','Fermata Bixio, linea 94.'],['SAB','Vendita di piante al Mercato Centrale.','Fermata Porta Palazzo Sud.'],['DOM','Fan Ho a Palazzo Barolo.','Fermata Garibaldi, linee 52 e 67.']].map((r,i)=>`
+      <div style="display:grid;grid-template-columns:250px 1fr;align-items:center;gap:36px;padding:34px 0">
+        <div class="caps" style="font-size:96px;${i===2?'color:#7aa6ff':''}">${r[0]}</div>
+        <div style="font-size:31px;font-weight:500;line-height:1.35">${r[1]}<br><span style="color:rgba(241,234,219,.7)">${r[2]}</span></div></div><div class="rule"></div>`).join('')}
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Bus e tram a Torino')}</div>`,
+  number: () => `<div class="post"><div class="glow"></div><div class="grain"></div>
+    <div class="caps" style="position:absolute;left:0;right:0;top:150px;text-align:center;font-size:640px;letter-spacing:-.06em">2′</div>
+    <div style="position:absolute;left:92px;right:92px;top:830px;text-align:center">
+      <div class="serif" style="font-size:84px;line-height:1.02">Il prossimo passa<br>tra due minuti.</div>
+      <div style="font-size:29px;font-weight:500;margin-top:24px;color:rgba(241,234,219,.8)">E se è <b style="color:#7ce0a6">Live</b>, sta arrivando davvero.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Arrivi in tempo reale')}</div>`
+};
+
+const lines = a => a;
+const photoPost = d => `<div class="post"><div class="photo" style="background-image:url(${d.img})"></div><div class="shade"></div><div class="grain"></div>
+    ${pin(d.pin)}
+    <div style="position:absolute;left:92px;right:92px;top:${d.top||760}px">
+      <div class="serif" style="font-size:${d.s1||118}px;line-height:.95;text-align:${d.alignA||'right'};margin-right:6px">${d.a}</div>
+      <div class="caps" style="font-size:${d.s2||134}px;margin-top:-4px">${d.b}</div>
+      <div class="serif" style="font-size:${d.s3||62}px;line-height:1.05;margin-top:30px">${d.c}</div>
+      <div style="font-size:27px;font-weight:500;line-height:1.4;margin-top:16px;color:rgba(241,234,219,.85);max-width:${d.dw||900}px">${d.d}</div>
+    </div>
+    ${sig(d.stop, d.lines)}
+    <div class="credit">${d.credit} · App non ufficiale</div></div>`;
+P.bicerin = () => photoPost({ img:'photo-bicerin.jpg', pin:'Piazza della Consolata 5, Torino', a:'Caffè', b:'Al Bicerin', c:'Dove è nato il bicerin.', d:'Caffè, cioccolato e crema di latte, dal 1763. Chiuso il mercoledì.', stop:'Fermata Giulio · 1′', lines:['52','67','STAR 2'], credit:'Foto: Jorge Franganillo, CC BY 2.0', s2:150 });
+P.mulassano = () => photoPost({ img:'photo-mulassano.jpg', pin:'Piazza Castello 15, Torino', a:'Caffè', b:'Mulassano', c:'Dove è nato il tramezzino.', d:'Scendi a Castello, due minuti a piedi.', stop:'Fermata Castello · 2′', lines:['13','15','55','56'], credit:'Foto: Herbert_wie, CC BY-SA 4.0' });
+P.musei = () => photoPost({ img:'photo-musei.jpg', pin:'Piazzetta Reale 1, Torino', a:'Domenica 6 dicembre', b:'Musei Reali', c:'Gratis, prima domenica del mese.', d:'Palazzo Reale, Armeria e Galleria Sabauda. Biglietti solo in biglietteria.', stop:'Fermata Duomo - Musei Reali · 2′', lines:['4','11','19','27','51'], credit:'Foto: Fredericks, pubblico dominio', s1:70, s2:132, dw:640 });
+P.panettoni = () => `<div class="post"><div class="glow"></div><div class="grain"></div>
+    ${pin('Via Gobetti 15, Torino · 27–29 novembre')}
+    <div style="position:absolute;left:92px;right:92px;top:250px">
+      <div class="serif" style="font-size:120px;line-height:.95">Una Mole di</div>
+      <div class="caps" style="font-size:150px;margin-top:6px">Panettoni</div>
+      <div class="serif" style="font-size:64px;line-height:1.08;margin-top:44px">I panettoni artigianali<br>di tutta Italia, in un weekend.</div>
+      <div style="font-size:29px;font-weight:500;line-height:1.45;margin-top:26px;color:rgba(241,234,219,.82);max-width:820px">Domenica il centro è chiuso per la maratona: vacci nel pomeriggio.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Fermata Arcivescovado · 3′', ['4','11','15','55','58','92'])}</div>`;
+
+
+P.fiorio = () => photoPost({ img:'photo-fiorio.jpg', pin:'Via Po 8, Torino', a:'Caffè', b:'Fiorio', c:'Sotto i portici di via Po, dal 1780.', d:'Qui, si racconta, è nato il cono da passeggio. Scendi a Po, tre minuti a piedi.', stop:'Fermata Po · 3′', lines:['6','18','68','STAR 1'], credit:'Foto: HEN-Magonza, CC BY-SA 2.0', s2:170, top:690, dw:600 });
+P.stratta = () => `<div class="post warm"><div class="glow"></div><div class="grain"></div>
+    ${pin('Piazza San Carlo 191, Torino')}
+    <div style="position:absolute;left:92px;right:92px;top:400px">
+      <div class="serif" style="font-size:120px;line-height:.95">Confetteria</div>
+      <div class="caps" style="font-size:190px;margin-top:6px">Stratta</div>
+      <div class="serif" style="font-size:64px;line-height:1.08;margin-top:44px">Marron glacé e confetti,<br>sotto i portici di San Carlo.</div>
+      <div style="font-size:29px;font-weight:500;line-height:1.45;margin-top:26px;color:rgba(241,234,219,.82);max-width:820px">Un regalo di Natale da fare a piedi, in centro. Scendi a Roma, un minuto.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Fermata Roma · 1′', ['STAR 1','STAR 2'])}</div>`;
+
+// Natale: riflessi (bokeh) e filo di lucine. Posizioni fisse (seme), così il rendering è sempre uguale.
+function rnd(seed){ let x=seed; return ()=>{ x=(x*16807)%2147483647; return x/2147483647; }; }
+const XC=['255,196,110','255,226,160','255,150,120','160,200,255','255,240,210'];
+function bokeh(seed=7,n=26,area=[0,0,1080,1350]){ const r=rnd(seed); let h='';
+  for(let k=0;k<n;k++){ const d=40+r()*150, x=area[0]+r()*area[2], y=area[1]+r()*area[3], c=XC[Math.floor(r()*XC.length)];
+    h+=`<i style="left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px;background:radial-gradient(circle,rgba(${c},.85),rgba(${c},.25) 60%,rgba(${c},0) 72%);--b:${(2+r()*10).toFixed(1)}px;--o:${(.25+r()*.5).toFixed(2)}"></i>`; }
+  return `<div class="xb">${h}</div>`; }
+function lights(){ return ''; }
+function lightsOld(seed=3,y0=40,sag=90){ const r=rnd(seed); const pts=[]; let bulbs='';
+  // due festoni che pendono dall'alto
+  const sw=(x0,x1,yy,sg)=>{ const N=14; let p=`M${x0},${yy}`; for(let k=1;k<=N;k++){const t=k/N, x=x0+(x1-x0)*t, y=yy+sg*4*t*(1-t); p+=` L${x.toFixed(1)},${y.toFixed(1)}`; if(k<N){ const c=XC[Math.floor(r()*XC.length)];
+      bulbs+=`<circle cx="${x}" cy="${y+16}" r="26" fill="rgba(${c},.35)" filter="url(#g)"/><ellipse cx="${x}" cy="${y+16}" rx="8" ry="11" fill="rgb(${c})"/>`; } } return ''; };
+  const wires=sw(-40,560,y0,sag)+sw(520,1120,y0+10,sag*1.1);
+  return `<svg class="xs" viewBox="0 0 1080 330"><defs><filter id="g" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="9"/></filter></defs>${wires}${bulbs}</svg>`; }
+P.strattaX = () => `<div class="post"><div class="glow"></div>${bokeh(11,22,[0,700,1080,650])}<div class="grain"></div>${lights(5,-10,110)}
+    <div class="pin">${'<svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>'}Piazza San Carlo 191, Torino</div>
+    <div style="position:absolute;left:92px;right:92px;top:400px">
+      <div class="serif" style="font-size:120px;line-height:.95">Confetteria</div>
+      <div class="caps" style="font-size:190px;margin-top:6px">Stratta</div>
+      <div class="serif" style="font-size:64px;line-height:1.08;margin-top:44px">Marron glacé e confetti,<br>sotto i portici di San Carlo.</div>
+      <div style="font-size:29px;font-weight:500;line-height:1.45;margin-top:26px;color:rgba(241,234,219,.82);max-width:820px">Un regalo di Natale da fare a piedi, in centro. Scendi a Roma, un minuto.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Fermata Roma · 1′', ['STAR 1','STAR 2'])}</div>`;
+P.fiorioX = () => P.fiorio().replace('<div class="grain"></div>', bokeh(23,18,[0,0,1080,700])+'<div class="grain"></div>'+lights(9,-10,100));
+
+P.fiorioIn = () => photoPost({ img:'photo-fiorio-in.jpg', pin:'Via Po 8, Torino', a:'Caffè', b:'Fiorio', c:'Sotto i portici di via Po, dal 1780.', d:'Qui, si racconta, è nato il cono da passeggio. Scendi a Po, tre minuti a piedi.', stop:'Fermata Po · 3′', lines:['6','18','68','STAR 1'], credit:'Foto: Mister654321, CC BY-SA 4.0', alignA:'left', s2:170, top:690, dw:600 }).replace('<div class="grain"></div>', bokeh(23,14,[0,0,1080,600])+'<div class="grain"></div>');
+P.fiorioOut = () => photoPost({ img:'photo-fiorio-out.jpg', pin:'Via Po 8, Torino', a:'Caffè', b:'Fiorio', c:'Sotto i portici di via Po, dal 1780.', d:'Qui, si racconta, è nato il cono da passeggio. Scendi a Po, tre minuti a piedi.', stop:'Fermata Po · 3′', lines:['6','18','68','STAR 1'], credit:'Foto: Enryonthecloud, pubblico dominio', s2:170, top:690, dw:600 });
+P.fiorioT = () => `<div class="post"><div class="glow"></div>${bokeh(31,22,[0,700,1080,650])}<div class="grain"></div>
+    <div class="pin"><svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>Via Po 8, Torino</div>
+    <div style="position:absolute;left:92px;right:92px;top:400px">
+      <div class="serif" style="font-size:120px;line-height:.95">Caffè</div>
+      <div class="caps" style="font-size:210px;margin-top:6px">Fiorio</div>
+      <div class="serif" style="font-size:64px;line-height:1.08;margin-top:44px">Sotto i portici di via Po,<br>dal 1780.</div>
+      <div style="font-size:29px;font-weight:500;line-height:1.45;margin-top:26px;color:rgba(241,234,219,.82);max-width:820px">Qui, si racconta, è nato il cono da passeggio. Scendi a Po, tre minuti a piedi.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Fermata Po · 3′', ['6','18','68','STAR 1'])}</div>`;
+
+P.panF0 = () => photoPost({ img:'photo-panettone-0.jpg', pin:'Via Gobetti 15, Torino · 27–29 novembre', a:'Una Mole di', b:'Panettoni', c:'I panettoni artigianali<br>di tutta Italia, in un weekend.', d:'Domenica il centro è chiuso per la maratona: vacci nel pomeriggio.', stop:'Fermata Arcivescovado · 3′', lines:['4','11','15','55','58','92'], credit:'Foto: Nicola da Fiumicino, CC BY 2.0', s1:92, s2:150, top:700, dw:640 }).replace('<div class="grain"></div>','<div class="grain" style="opacity:.08"></div>');
+P.panF9 = () => photoPost({ img:'photo-panettone-9.jpg', pin:'Via Gobetti 15, Torino · 27–29 novembre', a:'Una Mole di', b:'Panettoni', c:'I panettoni artigianali<br>di tutta Italia, in un weekend.', d:'Domenica il centro è chiuso per la maratona: vacci nel pomeriggio.', stop:'Fermata Arcivescovado · 3′', lines:['4','11','15','55','58','92'], credit:'Foto: Muago, CC0', s1:92, s2:150, top:700, dw:640 });
+
+P.babbiF = () => photoPost({ img:'photo-babbi.jpg', pin:'Piazza Polonia, Torino · domenica 13 dicembre', a:'Raduno dei', b:'Babbi Natale', c:'In moto per i bambini<br>del Regina Margherita.', d:'Dalle 11 in piazza Polonia. Strade chiuse per la sfilata: guarda gli avvisi GTT.', stop:'Bus e tram a Torino', lines:null, credit:'Foto: Tom Reynolds, CC BY 2.0', s1:92, s2:128, top:610, dw:560 });
+
+P.babbiX = () => `<div class="post"><div class="glow"></div>${bokeh(41,24,[0,700,1080,650])}<div class="grain"></div>
+    <div class="pin"><svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>Piazza Polonia, Torino · domenica 13 dicembre</div>
+    <div style="position:absolute;left:92px;right:92px;top:330px">
+      <div class="serif" style="font-size:120px;line-height:.95">Raduno dei</div>
+      <div class="caps" style="font-size:168px;margin-top:6px">Babbi<br>Natale</div>
+      <div class="serif" style="font-size:64px;line-height:1.08;margin-top:40px">In moto per i bambini<br>del Regina Margherita.</div>
+      <div style="font-size:29px;font-weight:500;line-height:1.45;margin-top:26px;color:rgba(241,234,219,.82);max-width:820px">Dalle 11 in piazza Polonia. Strade chiuse per la sfilata: prima di uscire guarda gli avvisi GTT.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Bus e tram a Torino')}</div>`;
+
+P.babbiB = () => photoPost({ img:'photo-babbi-blur.jpg', pin:'Piazza Polonia, Torino · domenica 13 dicembre', a:'Raduno dei', b:'Babbi Natale', c:'In moto per i bambini<br>del Regina Margherita.', d:'Dalle 11 in piazza Polonia. Strade chiuse per la sfilata: guarda gli avvisi GTT.', stop:'Bus e tram a Torino', lines:null, credit:'Foto sfocata: Jonathan G Meath, CC BY-SA 2.5', alignA:'left', s1:92, s2:128, top:610, dw:560 }).replace('<div class="grain"></div>', bokeh(47,14,[0,0,1080,620])+'<div class="grain"></div>');
+
+P.villaggioF = () => photoPost({ img:'photo-villaggio-blur.jpg', pin:'Piazza Solferino, Torino · fino al 6 gennaio', a:'Sabato 5 dicembre apre il', b:'Villaggio di Natale', c:'Casette in legno<br>e pista di pattinaggio.', d:'Ci vai in tram o in bus? Attiva l’avviso 5′ prima sulla fermata del ritorno.', stop:'Fermata Solferino · 1′', lines:['11','14','29','59','63','67'], credit:'Foto sfocata: Derek Harper, CC BY-SA 2.0', alignA:'left', s1:72, s2:120, top:600, dw:600 });
+
+P.villaggioStory = () => photoPost({ img:'photo-villaggio-story.jpg', pin:'Piazza Solferino, Torino · fino al 6 gennaio', a:'Sabato 5 dicembre apre il', b:'Villaggio di Natale', c:'Casette in legno<br>e pista di pattinaggio.', d:'Ci vai in tram o in bus? Attiva l’avviso 5′ prima sulla fermata del ritorno.', stop:'Fermata Solferino · 1′', lines:['11','14','29','59','63','67'], credit:'Foto sfocata: Derek Harper, CC BY-SA 2.0', alignA:'left', s1:76, s2:130, top:800, dw:640 })
+  .replace('<div class="post">','<div class="post" style="height:1920px">')
+  .replace('<div class="pin">','<div class="pin" style="top:270px">')
+  .replace('<div class="sig">','<div class="sig" style="bottom:360px">')
+  .replace('<div class="credit">','<div class="credit" style="bottom:320px">');
+const lsig = (top, lines) => sig(top, lines);
+P.lCover = () => `<div class="post light"><div class="grain"></div>
+    ${pin('Weekend a Torino · 21–22 novembre')}
+    <div style="position:absolute;left:92px;right:92px;top:170px">
+      <div class="serif" style="font-size:104px;line-height:.98">Tre cose da fare,<br>e la fermata<br>per arrivarci.</div>
+      <div class="rule" style="margin-top:50px"></div>
+      ${[['10–20','Yayoi Kusama alle OGR','Fermata Bixio · linea 94'],['10–17','Vendita di piante al Mercato Centrale','Fermata Porta Palazzo Sud · 7 linee'],['10–19','Fan Ho a Palazzo Barolo','Fermata Garibaldi · linee 52 e 67']].map((r,i)=>`
+      <div style="display:grid;grid-template-columns:300px 1fr;align-items:center;gap:30px;padding:30px 0">
+        <div class="caps ${i===1?'acc':''}" style="font-size:96px">${r[0]}</div>
+        <div style="font-size:31px;font-weight:600;line-height:1.3">${r[1]}<br><span style="font-weight:500;color:rgba(12,18,32,.65)">${r[2]}</span></div></div><div class="rule"></div>`).join('')}
+      <div style="font-size:24px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(12,18,32,.6);margin-top:22px">Orari di sabato e domenica · scorri →</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Bus e tram a Torino')}</div>`;
+const lEv = d => `<div class="post light"><div class="grain"></div>
+    ${pin(d.pin)}
+    <div style="position:absolute;left:92px;right:92px;top:${d.top||330}px">
+      <div class="serif" style="font-size:${d.s1||104}px;line-height:.95">${d.a}</div>
+      <div class="caps" style="font-size:${d.s2||150}px;margin-top:8px">${d.b}</div>
+      <div class="serif" style="font-size:60px;line-height:1.08;margin-top:40px">${d.c}</div>
+      <div style="font-size:29px;font-weight:500;line-height:1.45;margin-top:24px;color:rgba(12,18,32,.75);max-width:860px">${d.d}</div>
+    </div>
+    <div class="nonuff">${d.n} · App non ufficiale</div>
+    ${sig(d.stop, d.lines)}</div>`;
+P.lKusama = () => lEv({ pin:'OGR · Corso Castelfidardo 22, Torino', a:'Mostra alle OGR', b:'Yayoi<br>Kusama', c:'Una Infinity Mirror Room<br>da attraversare.', d:'«The Quantum Effect». Sabato e domenica dalle 10 alle 20.', stop:'Fermata Bixio · 2′', lines:['94'], n:'1 / 3', top:300 });
+P.lPiante = () => lEv({ pin:'Mercato Centrale · Piazza della Repubblica 25', a:'Al Mercato Centrale', b:'Vendita<br>di piante', s2:138, c:'Piante per tutte le tasche.', d:'Ingresso libero su prenotazione. Fino a domenica, dalle 10 alle 17.', stop:'Fermata Porta Palazzo Sud · 1′', lines:['4','11','19','27','51','92'], n:'2 / 3', top:300 });
+P.lFanho = () => lEv({ pin:'Palazzo Barolo · Via delle Orfane 7/A, Torino', a:'Mostra a Palazzo Barolo', s1:96, b:'Fan Ho', s2:210, c:'Cento fotografie<br>della Hong Kong di strada.', d:'Quasi tutte in bianco e nero. Sabato e domenica dalle 10 alle 19.', stop:'Fermata Garibaldi · 2′', lines:['52','67'], n:'3 / 3', top:300 });
+P.lEnd = () => `<div class="post light"><div class="grain"></div>
+    ${pin('Prima di uscire')}
+    <div style="position:absolute;left:92px;right:92px;top:330px">
+      <div class="serif" style="font-size:120px;line-height:.98">Cerca la fermata.</div>
+      <div class="caps acc" style="font-size:132px;margin-top:20px">Guarda<br>quando passa.</div>
+      <div style="font-size:31px;font-weight:600;line-height:1.45;margin-top:60px;max-width:820px">Salva il post: il weekend a Torino torna ogni venerdì.</div>
+    </div>
+    <div class="nonuff">App non ufficiale · link in bio</div>
+    ${sig('Arrivi in tempo reale')}</div>`;
+
+P.l2Cover = () => `<div class="post light"><div class="grain"></div>
+    ${pin('Weekend a Torino · 5–6 dicembre')}
+    <div style="position:absolute;left:92px;right:92px;top:170px">
+      <div class="serif" style="font-size:104px;line-height:.98">Tre cose da fare,<br>e la fermata<br>per arrivarci.</div>
+      <div class="rule" style="margin-top:50px"></div>
+      ${[['5.12','Il Balon a Borgo Dora','Sabato · fermata Borgo Dora'],['5·6','Natale è Reale a Stupinigi','Sabato e domenica · fermata Stupinigi'],['6.12','Il Libro Ritrovato','Domenica · fermata Carlo Felice']].map((r,i)=>`
+      <div style="display:grid;grid-template-columns:300px 1fr;align-items:center;gap:30px;padding:30px 0">
+        <div class="caps ${i===1?'acc':''}" style="font-size:104px">${r[0]}</div>
+        <div style="font-size:31px;font-weight:600;line-height:1.3">${r[1]}<br><span style="font-weight:500;color:rgba(12,18,32,.65)">${r[2]}</span></div></div><div class="rule"></div>`).join('')}
+      <div style="font-size:24px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(12,18,32,.6);margin-top:22px">Scorri: linee e minuti a piedi →</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Bus e tram a Torino')}</div>`;
+P.l2Balon = () => lEv({ pin:'Borgo Dora, Torino', a:'Sabato a Borgo Dora', b:'Il Balon', s2:190, c:'Il mercato delle pulci<br>di Torino.', d:'Vintage, libri, dischi e cose che non sapevi di cercare. Tutto il sabato.', stop:'Fermata Borgo Dora · 2′', lines:['4','11','51','92'], n:'1 / 3', top:300 });
+P.l2Natale = () => lEv({ pin:'Palazzina di Caccia di Stupinigi', a:'Alla Palazzina di Stupinigi', s1:92, b:'Natale<br>è Reale', s2:160, c:'Il mercatino di Natale,<br>con la casa di Babbo Natale.', d:'Sabato e domenica, poi lunedì 7, martedì 8 e il weekend dopo. Orari sul sito dell’evento.', stop:'Fermata Stupinigi · 5′', lines:['41','48'], n:'2 / 3', top:300 });
+P.l2Libro = () => lEv({ pin:'Piazza Carlo Felice, Torino', a:'Domenica in piazza Carlo Felice', s1:84, b:'Il Libro<br>Ritrovato', s2:150, c:'Libri antichi,<br>fuori catalogo e usati.', d:'Sotto gli alberi davanti a Porta Nuova. Anche con la metro: fermata Porta Nuova.', stop:'Fermata Carlo Felice · 1′', lines:['6','35','68+'], n:'3 / 3', top:300 });
+
+P.musei2 = () => photoPost({ img:'photo-musei2.jpg', pin:'Piazzetta Reale 1, Torino', a:'Domenica 6 dicembre', b:'Musei Reali', c:'Gratis, prima domenica del mese.', d:'Palazzo Reale, Armeria e Galleria Sabauda. Biglietti solo in biglietteria.', stop:'Fermata Duomo - Musei Reali · 2′', lines:['4','11','19','27','51'], credit:'Foto: Ambra75, CC BY-SA 4.0', s1:70, s2:132, dw:640 });
+P.musei3 = () => photoPost({ img:'photo-musei3.jpg', pin:'Piazzetta Reale 1, Torino', a:'Domenica 6 dicembre', b:'Musei Reali', c:'Gratis, prima domenica del mese.', d:'Palazzo Reale, Armeria e Galleria Sabauda. Biglietti solo in biglietteria.', stop:'Fermata Duomo - Musei Reali · 2′', lines:['4','11','19','27','51'], credit:'Foto: Benjamin Smith, CC BY-SA 4.0', s1:70, s2:132, dw:640 });
+
+P.bicerin2 = () => photoPost({ img:'photo-bicerin2.jpg', pin:'Piazza della Consolata 5, Torino', a:'Caffè', b:'Al Bicerin', c:'Dove è nato il bicerin.', d:'Caffè, cioccolato e crema di latte, dal 1763. Chiuso il mercoledì.', stop:'Fermata Giulio · 1′', lines:['52','67','STAR 2'], credit:'Foto: Geobia, CC BY-SA 4.0', s2:150 });
+
+P.atp = () => photoPost({ img:'photo-atp.jpg', pin:'Inalpi Arena · Corso Sebastopoli 123', a:'Semifinali e finali', s1:84, b:'ATP Finals', s2:150, c:'Sabato 21 e domenica 22.', d:'Domenica il doppio alle 15 e il singolare alle 18. Per il ritorno, controlla gli avvisi GTT.', stop:'Fermata Sebastopoli · 3′', lines:['10','17','91'], credit:'Foto: SetteTreSette, CC BY-SA 4.0', dw:700 });
+
+P.atp2 = () => photoPost({ img:'photo-atp2.jpg', pin:'Inalpi Arena · Corso Sebastopoli 123', a:'Semifinali e finali', s1:84, b:'ATP Finals', s2:150, c:'Sabato 21 e domenica 22.', d:'Domenica il doppio alle 15 e il singolare alle 18. Per il ritorno, controlla gli avvisi GTT.', stop:'Fermata Sebastopoli · 3′', lines:['10','17','91'], credit:'Foto: Bruce The Deus, CC BY-SA 4.0 · ATP Finals 2021', dw:700, top:790 });
+
+P.atp3 = () => `<div class="post"><div class="photo" style="background-image:url(photo-atp2.jpg)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.92) 0%,rgba(5,8,20,.7) 30%,rgba(5,8,20,.05) 55%,rgba(5,8,20,0) 75%,rgba(5,8,20,.75) 100%)"></div><div class="grain"></div>
+    ${pin('Inalpi Arena · Corso Sebastopoli 123')}
+    <div style="position:absolute;left:92px;right:92px;top:150px">
+      <div class="serif" style="font-size:84px;line-height:.95">Semifinali e finali</div>
+      <div class="caps" style="font-size:160px;margin-top:6px">ATP Finals</div>
+      <div class="serif" style="font-size:58px;line-height:1.05;margin-top:22px">Sabato 21 e domenica 22.</div>
+    </div>
+    ${sig('Fermata Sebastopoli · 3′', ['10','17','91'])}
+    <div class="credit">Foto: Bruce The Deus, CC BY-SA 4.0 · ATP Finals 2021 · App non ufficiale</div></div>`;
+
+P.atp4 = () => `<div class="post"><div class="photo" style="background-image:url(photo-atp4.jpg);filter:brightness(.78) saturate(.9)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.95) 0%,rgba(5,8,20,.8) 26%,rgba(5,8,20,.15) 50%,rgba(5,8,20,0) 70%,rgba(5,8,20,.7) 100%)"></div><div class="grain"></div>
+    ${pin('Inalpi Arena · Corso Sebastopoli 123')}
+    <div style="position:absolute;left:92px;right:92px;top:150px">
+      <div class="serif" style="font-size:84px;line-height:.95">Semifinali e finali</div>
+      <div class="caps" style="font-size:160px;margin-top:6px">ATP Finals</div>
+      <div class="serif" style="font-size:58px;line-height:1.05;margin-top:22px">Sabato 21 e domenica 22.</div>
+    </div>
+    ${sig('Fermata Sebastopoli · 3′', ['10','17','91'])}
+    <div class="credit">Foto d’archivio, ATP Finals 2016 · CC BY-SA 4.0 · App non ufficiale</div></div>`;
+
+P.atp5 = () => `<div class="post"><div class="photo" style="background-image:url(photo-atp5.jpg);filter:brightness(.9) saturate(.9)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,30,.9) 0%,rgba(5,8,30,.6) 30%,rgba(5,8,30,.05) 52%,rgba(5,8,30,0) 70%,rgba(5,8,30,.8) 100%)"></div><div class="grain"></div>
+    ${pin('Inalpi Arena · Corso Sebastopoli 123')}
+    <div style="position:absolute;left:92px;right:92px;top:150px">
+      <div class="serif" style="font-size:84px;line-height:.95">Semifinali e finali</div>
+      <div class="caps" style="font-size:160px;margin-top:6px">ATP Finals</div>
+      <div class="serif" style="font-size:58px;line-height:1.05;margin-top:22px">Sabato 21 e domenica 22.</div>
+    </div>
+    ${sig('Fermata Sebastopoli · 3′', ['10','17','91'])}
+    <div class="credit">App non ufficiale</div></div>`;
+P.atp5story = () => `<div class="post" style="height:1920px"><div class="photo" style="background-image:url(photo-atp5-story.jpg);filter:brightness(.9) saturate(.9)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,30,.92) 0%,rgba(5,8,30,.6) 28%,rgba(5,8,30,.05) 48%,rgba(5,8,30,0) 62%,rgba(5,8,30,.85) 85%,rgba(5,8,30,.95) 100%)"></div><div class="grain"></div>
+    <div class="pin" style="top:240px">Inalpi Arena · Corso Sebastopoli 123</div>
+    <div style="position:absolute;left:92px;right:92px;top:310px">
+      <div class="serif" style="font-size:88px;line-height:.95">Semifinali e finali</div>
+      <div class="caps" style="font-size:168px;margin-top:6px">ATP Finals</div>
+      <div class="serif" style="font-size:62px;line-height:1.05;margin-top:22px">Oggi e domani.</div>
+    </div>
+    <div style="position:absolute;left:92px;right:92px;bottom:500px">
+      <div class="serif" style="font-size:56px;line-height:1.1">Per il ritorno, guarda gli avvisi GTT in arrivaTO.</div>
+    </div>
+    <div class="sig" style="bottom:340px">${sig('Fermata Sebastopoli · 3′', ['10','17','91']).replace('<div class="sig">','').replace(/<\/div>$/,'')}</div>
+    <div class="credit" style="bottom:300px">App non ufficiale</div></div>`;
+
+
+// 8 dicembre 2026: apertura della Biblioteca Centrale (post scuro, solo testo: non c'è una foto libera della sede nuova)
+// e storia «Oggi <concerto>» fatta dalla scheda dell'evento.
+const orari = rows => `<div class="rule" style="margin-top:44px"></div><div style="display:grid;grid-template-columns:repeat(${rows.length},1fr)">${rows.map((r,i)=>`
+  <div style="padding:30px 0 30px ${i?34:0}px;${i?'border-left:2px solid rgba(241,234,219,.22)':''}">
+    <div style="font-size:23px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,234,219,.75)">${r[0]}</div>
+    <div class="caps" style="font-size:78px;margin-top:14px;${r[2]?'color:#7aa6ff':''}">${r[1]}</div></div>`).join('')}</div><div class="rule"></div>`;
+P.biblio = () => `<div class="post"><div class="glow"></div><div class="grain"></div>
+    ${pin("Corso Massimo d'Azeglio 15, Torino")}
+    <div style="position:absolute;left:92px;right:92px;top:196px">
+      <div class="serif" style="font-size:104px;line-height:.95">Venerdì apre la nuova</div>
+      <div class="caps" style="font-size:140px;margin-top:10px">Biblioteca<br>Centrale</div>
+      <div class="serif" style="font-size:62px;line-height:1.05;margin-top:34px">Tre giorni di festa<br>a Torino Esposizioni.</div>
+      ${orari([['Ven 11 dicembre','12–24',1],['Sab 12','9–24'],['Dom 13','9–17']])}
+      <div style="font-size:28px;font-weight:500;line-height:1.4;margin-top:30px;color:rgba(241,234,219,.85)">Ingresso gratuito. Il bus 67 ferma davanti,<br>il tram 9 è a due passi.</div>
+    </div>
+    <div class="nonuff">App non ufficiale</div>
+    ${sig('Torino Esposizioni · 1′ a piedi', ['67'])}</div>`;
+P.biblioStory = () => `<div class="post" style="height:1920px"><div class="glow"></div><div class="grain"></div>
+    ${pin("Corso Massimo d'Azeglio 15, Torino").replace('class="pin"','class="pin" style="top:250px"')}
+    <div style="position:absolute;left:92px;right:92px;top:340px">
+      <div class="serif" style="font-size:104px;line-height:.95">Oggi apre la nuova</div>
+      <div class="caps" style="font-size:140px;margin-top:10px">Biblioteca<br>Centrale</div>
+      <div class="serif" style="font-size:66px;line-height:1.05;margin-top:36px">Dalle 12 a mezzanotte,<br>ingresso gratuito.</div>
+      ${orari([['Oggi','12–24',1],['Sabato','9–24'],['Domenica','9–17']])}
+      <div class="serif" style="font-size:54px;line-height:1.12;margin-top:44px">Il bus 67 ferma davanti.<br>Il tram 9 è a due passi.</div>
+    </div>
+    <div class="sig" style="bottom:190px">${sig('Torino Esposizioni · 1′ a piedi', ['67']).replace('<div class="sig">','').replace(/<\/div>$/,'')}</div>
+    <div class="credit" style="bottom:140px">App non ufficiale · Come arrivare: arriva-to.it</div></div>`;
+// Storia di un concerto: nome dell'artista, luogo, andata e ritorno dalla guida del luogo.
+const concerto = d => `<div class="post" style="height:1920px"><div class="glow"></div><div class="grain"></div>
+    ${pin(d.pin).replace('class="pin"','class="pin" style="top:250px"')}
+    <div style="position:absolute;left:92px;right:92px;top:340px">
+      <div class="serif" style="font-size:112px;line-height:.95">${d.quando}</div>
+      <div class="caps" style="font-size:${d.s||146}px;margin-top:10px">${d.nome}</div>
+      <div class="serif" style="font-size:66px;line-height:1.05;margin-top:30px">${d.dove}</div>
+      <div class="rule" style="margin-top:52px"></div>
+      ${d.righe.map((r,i)=>`<div style="display:grid;grid-template-columns:250px 1fr;align-items:center;gap:36px;padding:40px 0">
+        <div class="caps" style="font-size:52px;line-height:.92;${i?'color:#7aa6ff':''}">${r[0]}</div>
+        <div style="font-size:34px;font-weight:500;line-height:1.36">${r[1]}</div></div><div class="rule"></div>`).join('')}
+    </div>
+    <div class="sig" style="bottom:190px">${sig(d.stop, d.lines).replace('<div class="sig">','').replace(/<\/div>$/,'')}</div>
+    <div class="credit" style="bottom:140px">App non ufficiale · Come arrivare e tornare: arriva-to.it</div></div>`;
+P.cremonini = () => concerto({ pin:'Inalpi Arena · Corso Sebastopoli 123', quando:'Oggi in concerto', nome:'Cesare<br>Cremonini', dove:"all'Inalpi Arena.",
+  righe:[['Andata','Tram 10 fino a Filadelfia, poi 5–8 minuti a piedi.<br><span style="color:rgba(241,234,219,.7)">Da Porta Susa sono circa 25 minuti in tutto.</span>'],
+         ['Ritorno','Dopo il concerto le corse si diradano.<br><span style="color:rgba(241,234,219,.7)">Guarda il prossimo passaggio prima di uscire.</span>']],
+  stop:'Fermata Filadelfia · 5′', lines:['10'] });
+// Variante chiara («Giorno»): stessa pagina sul fondo chiaro dell'app, per la scacchiera della griglia.
+P.biblioL = () => P.biblio().replace('<div class="post"><div class="glow"></div>', '<div class="post light">').replaceAll('rgba(241,234,219', 'rgba(12,18,32').replaceAll('#7aa6ff', '#1442b0');
+const m = location.hash.slice(1);
+document.getElementById('root').innerHTML = m === 'photoWarm' ? P.photo(true) : (P[m] ? P[m]() : '');
+</script></body></html>
