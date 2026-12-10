@@ -1,0 +1,16 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Mole Antonelliana · Museo del Cinema",
+  "sopra": "Domani apre alla Mole",
+  "titolo": "T. rex\ncontro T. rex",
+  "titolo_px": 104,
+  "sotto": "Due scheletri veri,\nuno di fronte all'altro.",
+  "righe": [["Dove", "Aula del Tempio e rampa elicoidale,\nfino al 31 gennaio 2028."], ["Come", "Scendi a Po con il 6, il 18 o il 68,\npoi tre minuti a piedi."]],
+  "fermata": "Fermata Po · 3′",
+  "linee": ["6", "18", "68", "STAR 1"],
+  "foto": "foto/trex-locandina-museo-storia.jpg",
+  "credito": "Immagine: Museo Nazionale del Cinema, artwork di Claudia Schramke",
+  "piede": "App non ufficiale"
+}
