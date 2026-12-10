@@ -71,3 +71,23 @@ class Componi(unittest.TestCase):
 
     def test_dimensioni(self):
         self.assertEqual(DIMENSIONI, {"post": (1080, 1350), "storia": (1080, 1920)})
+
+
+class ModelloCinema(unittest.TestCase):
+    def setUp(self):
+        self.html = (RADICE / "studio/modelli/cinema.html").read_text(encoding="utf-8")
+
+    def test_ha_segnaposto_e_firma_storia(self):
+        self.assertIn("/*DATI*/null", self.html)
+        self.assertIn(".storia .sig{bottom:190px", self.html)
+        self.assertIn(".storia .credit{bottom:140px", self.html)
+
+    def test_esempi_validi(self):
+        for nome in ("biblioteca-storia.json", "museo-cinema-post.json"):
+            dati = json.loads((RADICE / "studio/esempi" / nome).read_text(encoding="utf-8"))
+            self.assertEqual(controlla(dati), [], nome)
+            self.assertIn('"modello": "cinema"', componi(self.html, dati))
+
+    def test_niente_html_dai_dati(self):
+        self.assertIn("const esc", self.html)
+        self.assertNotIn("innerHTML = DATI", self.html)

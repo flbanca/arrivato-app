@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Corso Massimo d'Azeglio 15, Torino",
+  "sopra": "Oggi apre la nuova",
+  "titolo": "Biblioteca\nCentrale",
+  "sotto": "Dalle 12 a mezzanotte,\ningresso gratuito.",
+  "nota": "Il bus 67 ferma davanti.\nIl tram 9 è a due passi.",
+  "fermata": "Torino Esposizioni · 1′ a piedi",
+  "linee": ["67"]
+}
