@@ -91,3 +91,21 @@ class ModelloCinema(unittest.TestCase):
     def test_niente_html_dai_dati(self):
         self.assertIn("const esc", self.html)
         self.assertNotIn("innerHTML = DATI", self.html)
+
+
+class ModelloConsigli(unittest.TestCase):
+    def setUp(self):
+        self.html = (RADICE / "studio/modelli/consigli.html").read_text(encoding="utf-8")
+
+    def test_segnaposto_firma_e_non_ufficiale(self):
+        self.assertIn("/*DATI*/null", self.html)
+        self.assertIn("bottom:190px", self.html)
+        self.assertIn("App non ufficiale", self.html)
+
+    def test_badge_non_si_allargano(self):
+        self.assertIn(".row span.badge{display:inline-flex", self.html)
+
+    def test_esempio_valido(self):
+        dati = json.loads((RADICE / "studio/esempi/consigli-weekend.json").read_text(encoding="utf-8"))
+        self.assertEqual(controlla(dati), [])
+        componi(self.html, dati)
