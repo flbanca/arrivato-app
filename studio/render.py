@@ -62,3 +62,42 @@ def componi(html_modello: str, dati: dict) -> str:
         raise ValueError("Il modello non ha il segnaposto dei dati.")
     js = json.dumps(dati, ensure_ascii=False).replace("</", "<\\/")
     return html_modello.replace(SEGNAPOSTO, js, 1)
+
+
+def _node() -> str:
+    """Node con WebSocket globale (≥ 22): variabile ARRIVATO_NODE, poi quello di nvm, poi il PATH."""
+    if os.environ.get("ARRIVATO_NODE"):
+        return os.environ["ARRIVATO_NODE"]
+    nvm = Path.home() / ".nvm/versions/node/v24.11.0/bin/node"
+    return str(nvm) if nvm.exists() else "node"
+
+
+def rendi_immagine(dati: dict, uscita: Path, base: Path = STUDIO) -> Path:
+    errori = controlla(dati)
+    if errori:
+        raise ValueError("\n".join(errori))
+    w, h = DIMENSIONI[dati.get("formato", "storia")]
+    html = (base / "modelli" / f"{dati['modello']}.html").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as t:
+        cartella = Path(t)
+        shutil.copy(base / "modelli" / "icon.png", cartella / "icon.png")
+        if dati.get("foto"):
+            foto = base / dati["foto"]
+            shutil.copy(foto, cartella / foto.name)
+            dati = {**dati, "foto": foto.name}
+        pagina = cartella / "index.html"
+        pagina.write_text(componi(html, dati), encoding="utf-8")
+        png = cartella / "scatto.png"
+        subprocess.run([_node(), str(base / "scatta.mjs"), pagina.as_uri(), str(png), str(w), str(h)], check=True, timeout=90)
+        uscita.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "90", str(png), "--out", str(uscita)], check=True, capture_output=True)
+    return uscita
+
+
+def rendi_reel(pagina: Path, uscita: Path, secondi: float, fps: int = 30) -> Path:
+    """La pagina espone window.__advance(ms); i fotogrammi diventano un MP4 H.264."""
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run([_node(), str(STUDIO / "reel/cdp.mjs"), pagina.resolve().as_uri(), t, str(secondi), str(fps)], check=True)
+        uscita.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["swift", str(STUDIO / "reel/encode.swift"), t, str(uscita), str(fps)], check=True)
+    return uscita
