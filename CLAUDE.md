@@ -21,6 +21,7 @@ Indicazioni per chi lavora su questo repository (agenti e persone).
 - `studio/` e `.claude/` non vengono pubblicati dalla build del sito.
 - La coda `social/posts.json` cambia solo con l'OK di Francesca, post per post («Pubblica» in Redazione). Spec: `docs/superpowers/specs/2026-12-10-redazione-design.md` nel repo `flbanca/arrivato`.
 - I lavori in corso stanno in `studio/lavori/`. Mai in `/private/tmp`, che macOS svuota.
+- Il mattino di Redazione: il motore in `redazione/` scrive le proposte alle 7 in `~/Library/Application Support/arrivaTO/redazione/` (fuori da git); le skill `proposte`, `scheda-evento`, `grafica-social` e `coda-social` le portano fino alla PR. «Teniamo» vuol dire preparare, «Pubblica» è l'OK per quella sola PR. Dettagli in `redazione/LEGGIMI.md`.
 
 ## UI «Come arrivare»
 

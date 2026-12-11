@@ -133,11 +133,13 @@ class Riga(Base):
 
 
 class RigaDiComando(Base):
-    def test_riga_segna_letto(self):
+    def test_letto_solo_dopo_la_notifica(self):
         scrivi(self.stato, "2026-12-12", [])
-        self.assertFalse(mattino.letto(self.stato, OGGI))
+        argomenti = ["--oggi", "2026-12-12", "--stato", str(self.stato)]
         with redirect_stdout(io.StringIO()):
-            mattino.main(["riga", "--oggi", "2026-12-12", "--stato", str(self.stato)])
+            mattino.main(["riga"] + argomenti)
+        self.assertFalse(mattino.letto(self.stato, OGGI))
+        mattino.main(["letto"] + argomenti)
         self.assertTrue(mattino.letto(self.stato, OGGI))
 
     def test_lista_e_registra(self):

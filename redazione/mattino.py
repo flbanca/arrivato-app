@@ -2,6 +2,7 @@
 
 Uso:
   python3 -m redazione.mattino riga [--oggi AAAA-MM-GG] [--stato DIR]
+  python3 -m redazione.mattino letto [--oggi AAAA-MM-GG] [--stato DIR]    (dopo che la notifica è partita)
   python3 -m redazione.mattino lista [--oggi AAAA-MM-GG] [--stato DIR] [--massimo N]
   python3 -m redazione.mattino registra ID RISPOSTA [--nota TESTO] [--stato DIR]
 
@@ -126,7 +127,7 @@ def letto(stato: Path, oggi: date) -> bool:
 
 def main(argv=None) -> int:
     a = argparse.ArgumentParser(prog="python3 -m redazione.mattino")
-    a.add_argument("comando", choices=["riga", "lista", "registra"])
+    a.add_argument("comando", choices=["riga", "letto", "lista", "registra"])
     a.add_argument("id", nargs="?")
     a.add_argument("risposta", nargs="?")
     a.add_argument("--nota", default="")
@@ -138,6 +139,7 @@ def main(argv=None) -> int:
     oggi = x.oggi or ora.date()
     if x.comando == "riga":
         print(riga(x.stato, oggi))
+    elif x.comando == "letto":
         segna_letto(x.stato, oggi)
     elif x.comando == "lista":
         out = {"da_chiedere": da_chiedere(x.stato, oggi, x.massimo), "avvisi": avvisi(x.stato, oggi)}

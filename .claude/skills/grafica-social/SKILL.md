@@ -24,7 +24,7 @@ description: Fa una grafica social di arrivaTO (post, storia o reel) con lo stud
    - firma leggibile;
    - niente sovrapposizioni.
 6. Mostrala alla owner nella pagina privata «Redazione arrivaTO» (artifact). Se non c'è ancora, creala: una pagina con le bozze del giorno. Scrivi anche la didascalia proposta.
-7. Non mettere niente in coda e non aprire PR senza il suo «Pubblica». Il «Teniamo» vale solo per preparare la bozza.
+7. Non mettere niente in coda e non aprire PR senza il suo «Pubblica». Il «Teniamo» vale solo per preparare la bozza. Dopo il «Pubblica» segui la skill `coda-social`.
 
 Reel: la pagina deve esporre `window.__advance(ms)`. Esempio in `studio/reel/mappa.html`.
 
