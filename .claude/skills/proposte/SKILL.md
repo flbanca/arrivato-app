@@ -42,6 +42,10 @@ Il motore gira alle 7:00 (launchd `it.arrivato.redazione`) e scrive le proposte 
    4. mostra tutto nella pagina privata «Redazione arrivaTO» e chiedi «Pubblica?».
 7. Su «Pubblica» segui `coda-social` fino al merge, poi registra `pubblicato`. Il «Pubblica» vale per quella sola PR.
 
+Lavora sempre in un worktree nuovo da `origin/main`, mai nella cartella della sessione: se la sessione è aperta sul clone dedicato del motore, alle 7 `mattina.sh` lo riporta su `main` e con modifiche aperte si ferma.
+
+`git fetch -q origin && git worktree add -b site/<ramo> "../lavoro-<slug>" origin/main`
+
 Mai pubblicare, mettere in coda o unire senza il «Pubblica» della owner. «Teniamo» vuol dire solo preparare e mostrare.
 
 Prova a secco: tutti i comandi accettano `--oggi AAAA-MM-GG` e `--stato <cartella>`. In una prova non aprire PR e non toccare `social/posts.json`.
