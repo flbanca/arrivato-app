@@ -30,7 +30,7 @@
         <h1>Informativa privacy</h1>
         <a class="lingua" href="#en" lang="en">English version</a>
       </div>
-      <p class="meta">Ultimo aggiornamento: 5 dicembre 2026</p>
+      <p class="meta">Ultimo aggiornamento: 11 dicembre 2026</p>
       <p class="intro">Vale per arrivaTO su iPhone e su Android e per il sito arriva-to.it. In breve: arrivaTO non ti chiede di registrarti, non raccoglie dati personali, non ti traccia e non mostra pubblicità.</p>
     </div>
 
@@ -49,6 +49,9 @@
           <li><a href="#avvisi-gtt">Avvisi di servizio GTT (dalla versione 1.1)</a></li>
           <li><a href="#widget">Widget (dalla versione 1.6 per iPhone)</a></li>
           <li><a href="#consigli">Consigli dalla città (dalla versione 1.6 per iPhone)</a></li>
+          <li><a href="#mappa-linea">Mappa di una linea (dalla versione 1.7 per iPhone)</a></li>
+          <li><a href="#percorsi-salvati">Percorsi salvati e percorsi abituali (dalla versione 1.7 per iPhone)</a></li>
+          <li><a href="#indicazioni-a-piedi">Indicazioni a piedi</a></li>
           <li><a href="#notifiche">Notifiche</a></li>
           <li><a href="#sito">Il sito arriva-to.it</a></li>
           <li><a href="#cosa-non-facciamo">Cosa non facciamo</a></li>
@@ -106,7 +109,14 @@
       </section>
       <section>
         <h2 id="consigli">Consigli dalla città (dalla versione 1.6 per iPhone)</h2>
-        <p>Per mostrare i consigli dalla città (ad esempio come arrivare a un evento servito dalle tue fermate), l'app scarica ogni tanto da questo sito un elenco di consigli: il file <code>consigli/feed.json</code>, uguale per tutti. La richiesta non contiene dati su di te: né le tue fermate, né la tua posizione, né un identificativo. Quale consiglio mostrare lo decide l'app <strong>sul telefono</strong>, e anche il fatto che ne hai nascosto uno resta sul telefono. Come ogni richiesta su internet, chi ospita il sito (GitHub Pages) riceve i dati tecnici della richiesta, come l'indirizzo IP, e li tratta secondo la propria informativa, non la nostra. Non misuriamo quante volte un consiglio viene mostrato. Se tocchi il collegamento alla guida, si apre una pagina di questo sito nel browser: vale quanto scritto sotto, in «Il sito arriva-to.it».</p>
+        <p>Per mostrare i consigli dalla città (ad esempio come arrivare a un evento servito dalle tue fermate), l'app scarica ogni tanto da questo sito un elenco di consigli: il file <code>consigli/feed.json</code>, uguale per tutti. La richiesta non contiene dati su di te: né le tue fermate, né la tua posizione, né un identificativo. Quale consiglio mostrare lo decide l'app <strong>sul telefono</strong>, e anche il fatto che ne hai nascosto uno resta sul telefono. Come ogni richiesta su internet, chi ospita il sito (GitHub Pages) riceve i dati tecnici della richiesta, come l'indirizzo IP, e li tratta secondo la propria informativa, non la nostra. Non misuriamo quante volte un consiglio viene mostrato. Se tocchi il collegamento alla guida, si apre una pagina di questo sito nel browser: vale quanto scritto sotto, in «Il sito arriva-to.it». Dalla versione 1.7 per iPhone lo stesso elenco riempie anche la scheda e la pagina «In città»; «Come arrivare» apre Percorso con la meta già scritta, e lì vale quanto scritto sopra per Percorso.</p>
+        <h2 id="mappa-linea">Mappa di una linea (dalla versione 1.7 per iPhone)</h2>
+        <p>Quando apri la mappa di una linea, l'app scarica il tracciato e le fermate della linea da Muoversi a Torino (5T) e la posizione dei mezzi dal servizio pubblico di GTT (<code>percorsieorari.gtt.to.it</code>), circa ogni 30 secondi e solo finché la mappa è aperta. Le richieste non contengono la tua posizione né dati su di te. Come ogni richiesta su internet, GTT riceve l'indirizzo IP del tuo dispositivo e lo tratta secondo la propria informativa, non la nostra.</p>
+        <h2 id="percorsi-salvati">Percorsi salvati e percorsi abituali (dalla versione 1.7 per iPhone)</h2>
+        <p>Se tocchi «Salva questo percorso», l'app tiene sul telefono il nome che gli dai, la partenza e la destinazione, per mostrarli in Home accanto a Casa e Lavoro. Puoi rinominarli o toglierli tenendoli premuti.</p>
+        <p>Per proporti i percorsi abituali, l'app tiene sul telefono un breve diario dei tragitti che apri: la destinazione, il punto di partenza e l'ora. Se la partenza è la tua posizione, l'app la arrotonda a circa 100 metri prima di salvarla. Il diario tiene al massimo 200 tragitti degli ultimi 90 giorni, <strong>non va nei backup</strong> del telefono e non viene mai inviato a noi o ad altri. Per capire se sei vicino alla partenza di un percorso abituale l'app usa la posizione solo mentre è aperta, come per «Vicino a me». Puoi spegnere la proposta e cancellare il diario da Info › Percorsi abituali.</p>
+        <h2 id="indicazioni-a-piedi">Indicazioni a piedi</h2>
+        <p>«Indicazioni a piedi» apre l'app di navigazione che scegli, Mappe di Apple o Google Maps, con la meta già impostata. Le passiamo solo le coordinate della meta; da lì in poi vale l'informativa di quell'app, non la nostra. Se sul telefono non c'è nessuna delle due, si apre il sito di Mappe di Apple nel browser.</p>
       </section>
       <section>
         <h2 id="notifiche">Notifiche</h2>
@@ -120,7 +130,7 @@
         <h2 id="cosa-non-facciamo">Cosa non facciamo</h2>
         <ul>
           <li>Nessun account o registrazione.</li>
-          <li>Nessuna raccolta della tua posizione: non la salviamo e non la riceviamo (la inviamo solo ai servizi descritti sopra, per ottenere fermate e percorsi).</li>
+          <li>Nessuna raccolta della tua posizione: non la riceviamo mai e la inviamo solo ai servizi descritti sopra, per ottenere fermate e percorsi. Sul telefono resta solo il punto di partenza arrotondato dei percorsi abituali, se la proposta è accesa.</li>
           <li>Nell'app, nessun servizio di analisi, statistiche o tracciamento. Sul sito, solo le statistiche anonime descritte sopra.</li>
           <li>Nessuna pubblicità e nessuna cessione di dati a terzi, oltre alle richieste ai servizi descritti sopra, necessarie per farti vedere passaggi e percorsi.</li>
         </ul>
@@ -146,7 +156,7 @@
     <section id="en" class="parte-en" lang="en">
       <div class="pagina">
         <h1 class="parte-en-titolo">Privacy policy</h1>
-        <p class="meta">Last updated: 5 December 2026</p>
+        <p class="meta">Last updated: 11 December 2026</p>
         <p class="lede">This applies to arrivaTO on iPhone and Android and to the arriva-to.it website. In short: arrivaTO requires no account, collects no personal data, does not track you and shows no ads.</p>
         <nav class="in-pagina" aria-label="On this page">
           <p>On this page</p>
@@ -162,6 +172,9 @@
             <li><a href="#en-notices">GTT service notices (from version 1.1)</a></li>
             <li><a href="#en-widgets">Widgets (from version 1.6 on iPhone)</a></li>
             <li><a href="#en-tips">City tips (“Consigli dalla città”, from version 1.6 on iPhone)</a></li>
+            <li><a href="#en-line-map">Line map (from version 1.7 on iPhone)</a></li>
+            <li><a href="#en-saved-routes">Saved routes and usual routes (from version 1.7 on iPhone)</a></li>
+            <li><a href="#en-walking">Walking directions</a></li>
             <li><a href="#en-notifications">Notifications</a></li>
             <li><a href="#en-website">The arriva-to.it website</a></li>
             <li><a href="#en-dont">What we don't do</a></li>
@@ -217,7 +230,14 @@
           </section>
           <section>
             <h2 id="en-tips">City tips (“Consigli dalla città”, from version 1.6 on iPhone)</h2>
-            <p>To show city tips (for example how to reach an event served by your stops), the app occasionally downloads a list of tips from this site: the file <code>consigli/feed.json</code>, the same for everyone. The request carries no data about you: not your stops, not your location, no identifier. Which tip to show is decided by the app <strong>on your phone</strong>, and the fact that you hid one also stays on your phone. Like any internet request, the host of this site (GitHub Pages) receives the technical data of the request, such as the IP address, and handles it under its own privacy statement, not ours. We do not measure how often a tip is shown. If you tap the link to the guide, a page of this site opens in your browser: what is written below, under “The arriva-to.it website”, applies.</p>
+            <p>To show city tips (for example how to reach an event served by your stops), the app occasionally downloads a list of tips from this site: the file <code>consigli/feed.json</code>, the same for everyone. The request carries no data about you: not your stops, not your location, no identifier. Which tip to show is decided by the app <strong>on your phone</strong>, and the fact that you hid one also stays on your phone. Like any internet request, the host of this site (GitHub Pages) receives the technical data of the request, such as the IP address, and handles it under its own privacy statement, not ours. We do not measure how often a tip is shown. If you tap the link to the guide, a page of this site opens in your browser: what is written below, under “The arriva-to.it website”, applies. From version 1.7 on iPhone the same list also fills the “In città” card and page; “Come arrivare” (how to get there) opens Percorso with the destination already filled in, and what is written above for Percorso applies.</p>
+            <h2 id="en-line-map">Line map (from version 1.7 on iPhone)</h2>
+            <p>When you open the map of a line, the app downloads the line's path and stops from Muoversi a Torino (5T) and the vehicle positions from GTT's public service (<code>percorsieorari.gtt.to.it</code>), about every 30 seconds and only while the map is open. The requests contain neither your location nor data about you. Like any internet request, GTT receives your device's IP address and handles it under its own policy, not ours.</p>
+            <h2 id="en-saved-routes">Saved routes and usual routes (from version 1.7 on iPhone)</h2>
+            <p>If you tap “Salva questo percorso” (save this route), the app keeps on your phone the name you give it, the start and the destination, to show them on Home next to Casa and Lavoro. You can rename or remove them with a long press.</p>
+            <p>To suggest your usual routes, the app keeps on your phone a short log of the trips you open: destination, start point and time. If the start is your location, the app rounds it to about 100 metres before saving it. The log holds at most 200 trips from the last 90 days, is <strong>excluded from phone backups</strong> and is never sent to us or anyone else. To tell whether you are near the start of a usual route the app uses your location only while it is open, as for “Near me”. You can turn the suggestion off and clear the log in Info › Percorsi abituali.</p>
+            <h2 id="en-walking">Walking directions</h2>
+            <p>“Indicazioni a piedi” (walking directions) opens the navigation app you choose, Apple Maps or Google Maps, with the destination already set. We pass it only the destination's coordinates; from there on that app's policy applies, not ours. If neither is on your phone, the Apple Maps website opens in your browser.</p>
           </section>
           <section>
             <h2 id="en-notifications">Notifications</h2>
@@ -231,7 +251,7 @@
             <h2 id="en-dont">What we don't do</h2>
             <ul>
               <li>No account or sign-up.</li>
-              <li>No location collection: we neither store nor receive your location (it is sent only to the services described above, to get stops and trips).</li>
+              <li>No location collection: we never receive your location, and it is sent only to the services described above, to get stops and trips. On your phone only the rounded start point of usual routes is kept, if the suggestion is on.</li>
               <li>In the app, no analytics or tracking. On the website, only the anonymous statistics described above.</li>
               <li>No advertising and no sharing of data with third parties, other than the requests to the services described above, needed to show you arrivals and trips.</li>
             </ul>
