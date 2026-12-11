@@ -704,7 +704,14 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "17942933037401663",
+          "url": "https://www.instagram.com/stories/arrivato.app/4049651318528221355"
+        }
+      },
+      "published_at": "2026-12-11T08:01:26.042Z"
     },
     {
       "id": "2026-12-12-cremonini-oggi",
