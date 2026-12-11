@@ -42,3 +42,18 @@ class Giro(unittest.TestCase):
             # Il giorno dopo lo stesso evento non torna.
             dopo = giro(date(2026, 12, 12), RADICE, stato, scarica)
             self.assertNotIn("comune-9", [p["id"] for p in dopo["proposte"]])
+
+
+class Repliche(unittest.TestCase):
+    def test_stesso_spettacolo_una_volta(self):
+        def scarica2(url):
+            if "/wp/v2/events" in url and "&page=1" in url:
+                righe = [{"id": i, "title": {"rendered": "La città che ha tante voci"}, "event_start_date": g,
+                          "event_end_date": g, "event-categories": [31], "link": L + "trex/",
+                          "excerpt": {"rendered": ""}} for i, g in ((7, "2026-12-14"), (8, "2026-12-15"))]
+                return json.dumps(righe).encode()
+            return scarica(url)
+        with tempfile.TemporaryDirectory() as t:
+            out = giro(date(2026, 12, 11), RADICE, Path(t), scarica2)
+            ids = [p["id"] for p in out["proposte"] if p["titolo"] == "La città che ha tante voci"]
+            self.assertEqual(ids, ["comune-7"])

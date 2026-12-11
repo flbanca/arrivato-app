@@ -7,11 +7,17 @@ RAGGIO_M = 400
 LINEE_CHE_CONTANO = 4   # oltre la quarta linea, una in più non vale la camminata
 
 
+# Linee che servono a chi legge un post: urbane e suburbane, tram 16, STAR e metro.
+# Fuori: notturne (10N, N08), navette e scolastiche a 4 cifre, varianti (93/, 68+), speciali (E68, S18, 1C, 44S).
+UTILE = re.compile(r"\d{1,3}|16 C[DS]|STAR \d|M1S?")
+
+
 def linee_utili(linee: tuple[str, ...]) -> list[str]:
     out = []
     for l in linee:
-        if re.fullmatch(r"[NE]\d.*", l) or l.endswith(("/", "+")):
+        if not UTILE.fullmatch(l):
             continue
+        l = "M1" if l == "M1S" else l
         if l not in out:
             out.append(l)
     return out

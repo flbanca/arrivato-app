@@ -40,5 +40,13 @@ class Filtro(unittest.TestCase):
         self.assertEqual(self.stato(titolo="Choco Tram", fonte_nome="ATTS", categorie=("Tram storico",),
                                     coordinate=None, prezzo="pagamento"), "entra")
 
+    def test_in_corso_da_mesi(self):
+        self.assertEqual(self.stato(titolo="Disegnare la città", categorie=("Varie",),
+                                    inizio=date(2026, 10, 18), fine=date(2026, 12, 13)), "scarta")
+
+    def test_riservato_ai_soci(self):
+        self.assertEqual(self.stato(titolo="Cena di Natale 2026 riservata ai soci", fonte_nome="ATTS",
+                                    categorie=("Tram storico",), coordinate=None), "scarta")
+
     def test_motivo_in_italiano(self):
         self.assertEqual(classifica(candidato(categorie=("Laboratorio",)), OGGI), ("scarta", "incontro o laboratorio"))

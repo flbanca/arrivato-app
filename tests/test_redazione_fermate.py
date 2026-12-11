@@ -11,6 +11,7 @@ class Fermate(unittest.TestCase):
     def test_linee_utili(self):
         self.assertEqual(linee_utili(("24", "93/", "E68", "N08")), ["24"])
         self.assertEqual(linee_utili(("6", "18", "68", "68+", "STAR 1")), ["6", "18", "68", "STAR 1"])
+        self.assertEqual(linee_utili(("10N", "91", "3006", "S18", "44S", "16 CD", "M1S", "M1")), ["91", "16 CD", "M1"])
 
     def test_museo_del_cinema(self):
         m = migliori(GTFS, (45.069106, 7.69297))

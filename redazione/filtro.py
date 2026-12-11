@@ -4,7 +4,7 @@ from datetime import date
 
 from redazione.modello import Candidato
 
-PAROLE_SCARTO = re.compile(r"assemblea|tavolo|laboratorio|\bcorso\b|conferenza|presentazione del libro|incontro con", re.I)
+PAROLE_SCARTO = re.compile(r"assemblea|tavolo|laboratorio|\bcorso\b|conferenza|presentazione del libro|incontro con|riservat[ao] ai soci", re.I)
 SOLO_INCONTRI = {"Laboratorio", "Conferenza", "Formazione", "Lettura"}
 MOSTRE = {"Mostra", "Exhibition", "Museum"}
 TEATRO = {"Teatro", "Theater", "Danza"}
@@ -18,9 +18,9 @@ def _regola(c: Candidato, oggi: date) -> tuple[str, str]:
         return "scarta", "incontro o laboratorio"
     if cat and cat <= SOLO_INCONTRI:
         return "scarta", "incontro o laboratorio"
+    if c.inizio < oggi and (c.fine - c.inizio).days > 30:
+        return "scarta", "mostra già aperta" if cat & MOSTRE else "in corso da più di un mese"
     if cat & MOSTRE:
-        if c.inizio < oggi and (c.fine - c.inizio).days > 30:
-            return "scarta", "mostra già aperta"
         return "entra", "apre una mostra"
     if cat & TEATRO and (c.fine - c.inizio).days > 7:
         return "scarta", "stagione teatrale"

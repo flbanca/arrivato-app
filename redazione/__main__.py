@@ -35,9 +35,12 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
     visti = set(json.loads(visti_file.read_text())) if visti_file.exists() else set()
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     proposte = []
-    for c in candidati:
-        if c.id in visti:
-            continue
+    titoli = set()
+    for c in sorted(candidati, key=lambda c: (c.inizio, c.id)):
+        chiave = " ".join(c.titolo.lower().split())
+        if c.id in visti or chiave in titoli:
+            continue                     # stesso spettacolo in più date: basta la prima
+        titoli.add(chiave)
         s, motivo = classifica(c, oggi)
         if s == "scarta":
             continue
