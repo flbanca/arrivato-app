@@ -132,6 +132,36 @@ class Riga(Base):
                          "Fra, stamattina il motore non ha girato. Scrivimi in Redazione e guardo cosa è successo.")
 
 
+class Ricontrolli(unittest.TestCase):
+    CODA = {"posts": [
+        {"id": "2026-12-15-storia-concerto", "publish_at": "2026-12-15T12:30:00+01:00", "status": "scheduled",
+         "check_before": ["ok al post", "14/12: ricontrollare che le prenotazioni aprano il 15"]},
+        {"id": "2026-12-19-storia-cabaret", "publish_at": "2026-12-19T12:30:00+01:00", "status": "scheduled",
+         "check_before": ["ok al post", "18/12: ricontrollare data e orario"]},
+        {"id": "2026-12-12-uscito", "publish_at": "2026-12-12T09:00:00+01:00", "status": "published",
+         "check_before": ["ok al post", "11/12: ricontrollare"]},
+        {"id": "2027-01-02-capodanno", "publish_at": "2027-01-02T12:30:00+01:00", "status": "scheduled",
+         "check_before": ["30/12: ricontrollare il programma"]},
+    ]}
+
+    def test_il_giorno_giusto(self):
+        self.assertEqual(mattino.ricontrolli(self.CODA, date(2026, 12, 14)), [
+            {"id": "2026-12-15-storia-concerto", "uscita": "2026-12-15T12:30:00+01:00", "giorno": "2026-12-14",
+             "cosa": "ricontrollare che le prenotazioni aprano il 15"}])
+
+    def test_uno_saltato_resta_fino_all_uscita(self):
+        ids = [r["id"] for r in mattino.ricontrolli(self.CODA, date(2026, 12, 15))]
+        self.assertEqual(ids, ["2026-12-15-storia-concerto"])
+        self.assertEqual(mattino.ricontrolli(self.CODA, date(2026, 12, 16)), [])
+
+    def test_gia_fatto(self):
+        self.assertEqual(mattino.ricontrolli(self.CODA, date(2026, 12, 14), {"ricontrollo:2026-12-15-storia-concerto"}), [])
+
+    def test_a_cavallo_dell_anno_e_niente_prima(self):
+        self.assertEqual(mattino.ricontrolli(self.CODA, date(2026, 12, 13)), [])
+        self.assertEqual([r["giorno"] for r in mattino.ricontrolli(self.CODA, date(2026, 12, 30))], ["2026-12-30"])
+
+
 class RigaDiComando(Base):
     def test_letto_solo_dopo_la_notifica(self):
         scrivi(self.stato, "2026-12-12", [])
@@ -149,7 +179,8 @@ class RigaDiComando(Base):
             mattino.main(["registra", "a", "scarta", "--stato", str(self.stato)])
             mattino.main(["lista", "--oggi", "2026-12-12", "--stato", str(self.stato)])
         out = json.loads(buf.getvalue().split("\n", 1)[1])
-        self.assertEqual(out, {"da_chiedere": [], "avvisi": ["Concerto"]})
+        self.assertEqual((out["da_chiedere"], out["avvisi"]), ([], ["Concerto"]))
+        self.assertIsInstance(out["ricontrolli"], list)
 
 
 if __name__ == "__main__":
