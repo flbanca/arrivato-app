@@ -1,0 +1,75 @@
+"""Il giro del mattino: fonti, filtro, fermate, giorni liberi, file delle proposte.
+
+Uso: python3 -m redazione [--oggi AAAA-MM-GG] [--stato DIR] [--giorni N]
+"""
+import argparse
+import json
+import sys
+from datetime import date, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from motore.gtfs import Gtfs
+from redazione import atts, comune
+from redazione.fermate import migliori
+from redazione.filtro import classifica
+from redazione.modello import Proposta, proposta_in_json
+from redazione.rete import ErroreFonte, scarica as scarica_vero
+from redazione.slot import assegna
+
+ROMA = ZoneInfo("Europe/Rome")
+STATO = Path.home() / "Library/Application Support/arrivaTO/redazione"
+FONTI = {"comune": comune.leggi, "atts": atts.leggi}
+ORDINE = {"entra": 0, "dubbio": 1, "avviso": 2}
+
+
+def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> dict:
+    esito, candidati = {}, []
+    for nome, leggi in FONTI.items():
+        try:
+            candidati += leggi(scarica, oggi, giorni)
+            esito[nome] = "ok"
+        except (ErroreFonte, ValueError) as e:
+            esito[nome] = f"errore: {e}"
+    visti_file = stato / "visti.json"
+    visti = set(json.loads(visti_file.read_text())) if visti_file.exists() else set()
+    gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
+    proposte = []
+    titoli = set()
+    for c in sorted(candidati, key=lambda c: (c.inizio, c.id)):
+        chiave = " ".join(c.titolo.lower().split())
+        if c.id in visti or chiave in titoli:
+            continue                     # stesso spettacolo in più date: basta la prima
+        titoli.add(chiave)
+        s, motivo = classifica(c, oggi)
+        if s == "scarta":
+            continue
+        fermate = migliori(gtfs, c.coordinate) if c.coordinate else []
+        proposte.append(Proposta(candidato=c, stato=s, motivo=motivo, fermate=fermate))
+    coda = json.loads((radice / "social" / "posts.json").read_text(encoding="utf-8"))
+    assegna(proposte, coda, oggi, giorni)
+    proposte.sort(key=lambda p: (ORDINE[p.stato], p.giorno or p.candidato.inizio, p.candidato.id))
+    out = {"data": oggi.isoformat(), "generato": datetime.now(ROMA).isoformat(timespec="seconds"),
+           "fonti": esito, "proposte": [proposta_in_json(p) for p in proposte]}
+    (stato / "proposte").mkdir(parents=True, exist_ok=True)
+    (stato / "proposte" / f"{oggi.isoformat()}.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    visti_file.write_text(json.dumps(sorted(visti | {p.candidato.id for p in proposte}), indent=0) + "\n")
+    return out
+
+
+def main(argv=None) -> int:
+    a = argparse.ArgumentParser(prog="python3 -m redazione")
+    a.add_argument("--oggi", type=date.fromisoformat, default=None)
+    a.add_argument("--stato", type=Path, default=STATO)
+    a.add_argument("--giorni", type=int, default=10)
+    x = a.parse_args(argv)
+    oggi = x.oggi or datetime.now(ROMA).date()
+    out = giro(oggi, Path(__file__).resolve().parent.parent, x.stato, scarica_vero, x.giorni)
+    conta = {s: sum(p["stato"] == s for p in out["proposte"]) for s in ORDINE}
+    print(f"{oggi}: {conta['entra']} entrano, {conta['dubbio']} in dubbio, {conta['avviso']} avvisi; fonti {out['fonti']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

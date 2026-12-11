@@ -1,0 +1,46 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//wp-events-plugin.com//7.5//EN
+TZID:Europe/Rome
+X-WR-TIMEZONE:Europe/Rome
+BEGIN:VEVENT
+UID:8454@eventi.comune.torino.it
+DTSTART;TZID=Europe/Rome:20261213T213000
+DTEND;TZID=Europe/Rome:20261213T233000
+DTSTAMP:20261104T111924Z
+URL:https://eventi.comune.torino.it/calendario/cristina-dona/
+SUMMARY:Cristina Donà
+DESCRIPTION:\nCristina Donà è una cantautrice italiana\, tra le figure pi
+ ù rappresentative del rock d’autore e della scena indipendente nazional
+ e. Esordisce nel 1997 con Tregua\, prodotto da Manuel Agnelli degli Afterh
+ ours\, conquistando la Targa Tenco per il miglior album d’esordio. La su
+ a musica intreccia rock alternativo\, folk e cantautorato\, distinguendosi
+  per una voce intensa e una scrittura poetica e visionaria. Nel corso dell
+ a carriera pubblica album come Nido\, La quinta stagione\, Così vicini e 
+ deSidera\, collaborando con artisti come Ginevra Di Marco e Saverio Lanza.
+  Nel 2026 torna con il singolo Possibili superstiti\, che anticipa il nuov
+ o album L’arte di scomparire\, in uscita a novembre. Un percorso artisti
+ co capace di coniugare sperimentazione sonora\, profondità emotiva e una 
+ forte identità espressiva.\n\n\n\nA pagamento. Necessaria prenotazione.\n
+ \n\n\nContatti: info@offtopictorino.it\n\n\n\n\n
+ATTACH;FMTTYPE=image/jpeg:https://eventi.comune.torino.it/wp-content/uploa
+ ds/2025/09/Logo-Sito.png
+CATEGORIES:Musica
+LOCATION:OFF Topic\, via Giorgio Pallavicino 35\, Torino\, Piemonte\, 10153
+ \, Torino\, Italia
+GEO:45.073431;7.703481
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=via Giorgio Pallavicino 35\
+ , Torino\, Piemonte\, 10153\, Torino\, Italia;X-APPLE-RADIUS=100;X-TITLE=O
+ FF Topic:geo:45.073431,7.703481
+END:VEVENT
+BEGIN:VTIMEZONE
+TZID:Europe/Rome
+X-LIC-LOCATION:Europe/Rome
+BEGIN:STANDARD
+DTSTART:20261025T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+END:VTIMEZONE
+END:VCALENDAR

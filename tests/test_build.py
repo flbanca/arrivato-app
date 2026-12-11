@@ -63,6 +63,7 @@ class FileNonPubblicati(unittest.TestCase):
         from motore.build import ESCLUSI
         self.assertIn("studio", ESCLUSI)
         self.assertIn(".claude", ESCLUSI)
+        self.assertIn("redazione", ESCLUSI)
 
 
 class UscitaSicura(unittest.TestCase):

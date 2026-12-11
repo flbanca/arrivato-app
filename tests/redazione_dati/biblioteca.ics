@@ -1,0 +1,54 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//wp-events-plugin.com//7.5//EN
+TZID:Europe/Rome
+X-WR-TIMEZONE:Europe/Rome
+BEGIN:VEVENT
+UID:9702@eventi.comune.torino.it
+DTSTART;TZID=Europe/Rome;VALUE=DATE:20261211
+DTEND;TZID=Europe/Rome;VALUE=DATE:20261214
+DTSTAMP:20261210T100446Z
+URL:https://eventi.comune.torino.it/calendario/apertura-biblioteca-central
+ e/
+SUMMARY:Apertura Biblioteca Centrale
+DESCRIPTION:\nLetture ad alta voce\, laboratori\, installazioni sonore\, pe
+ rformance\, visite guidate per festeggiare insieme l’apertura della nuov
+ a Biblioteca Centrale.\n\n\n\nInizia la festa - venerdì 11 dicembre\n\n\n
+ \nDalle 11:30 il taglio del nastro all'ingresso di corso Massimo D'Azeglio
+ \, alla presenza di istituzioni\, insieme a numerose bambine e numerosi ba
+ mbini delle scuole dell'infanzia\, primarie e secondarie di primo grado de
+ lla città.  Dalle 12:00 sarà aperto l'ingresso al pubblico\, fino ad es
+ aurimento posti: si potranno così ammirare i nuovi spazi e partecipare al
+ le iniziative in programma.\n\n\n\nLaboratori e letture per bambine e bamb
+ ini\, visite guidate e l’installazione sonora di Urbaphonia per vivere l
+ a biblioteca fuoriorario.\n\n\n\nUna giornata di storie - sabato 12 dicemb
+ re\n\n\n\nScopri gli spazi della biblioteca accompagnato dalle voci di aut
+ ori\, autrici\, artisti\, musicisti: dodici ore di letture\, racconti\, mu
+ sica e incontri con la regia di Gabriele Vacis e Roberto Tarasco.\n\n\n\nR
+ espirare\, muoversi\, leggere - domenica 13 dicembre\n\n\n\nLa domenica in
+  biblioteca tra meditazione\, sonorizzazioni\, colazione\, libri e ancora 
+ libri.\n\n\n\nProgramma completo\n\n\n\nPer conoscere il programma complet
+ o delle attività previste per le giornate di inaugurazione\, 11\, 12 e 13
+  dicembre\, ti consigliamo di consultare il sito di Valetorino.\n\n\n\nIl 
+ programma è anche disponibile in formato PDF.\n\n\n\n&nbsp\;\n
+ATTACH;FMTTYPE=image/jpeg:https://eventi.comune.torino.it/wp-content/uploa
+ ds/2026/12/Sito-citta-Home-page_450-x-800-scaled.jpg
+CATEGORIES:Varie
+LOCATION:Biblioteca civica Centrale\, Corso Massimo D'Azeglio 15\, Torino\,
+  Piemonte\, 10126\, Torino\, Italia
+GEO:45.049456;7.681565
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Corso Massimo D'Azeglio 15\
+ , Torino\, Piemonte\, 10126\, Torino\, Italia;X-APPLE-RADIUS=100;X-TITLE=B
+ iblioteca civica Centrale:geo:45.049456,7.681565
+END:VEVENT
+BEGIN:VTIMEZONE
+TZID:Europe/Rome
+X-LIC-LOCATION:Europe/Rome
+BEGIN:STANDARD
+DTSTART:20261025T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+END:VTIMEZONE
+END:VCALENDAR
