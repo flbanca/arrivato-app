@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Piazza Statuto, lato via Passalacqua",
+  "sopra": "Domenica 13 dicembre",
+  "titolo": "Viaggio sui\nbinari del tempo",
+  "sotto": "Ritrovo alle 9:30 e alle 11.\nGratis, ma si prenota.",
+  "nota": "Il giro in tram storico dell'ATTS\nsulla memoria della strage del 1922\ne della Resistenza.",
+  "fermata": "Statuto · 1′ a piedi",
+  "linee": ["9", "13"]
+}

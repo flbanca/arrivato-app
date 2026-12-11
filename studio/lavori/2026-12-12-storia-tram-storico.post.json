@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-12-storia-tram-storico",
+  "type": "story",
+  "publish_at": "2026-12-12T09:00:00+01:00",
+  "image": "img/storia-12-13-tram-storico.jpg",
+  "caption": "Domani, domenica 13 dicembre, l'ATTS porta in tram storico il Viaggio sui binari del tempo, sulla memoria della strage del 1922 e della Resistenza. Il ritrovo è in piazza Statuto, alla fermata sul lato di via Passalacqua: una corsa alle 9:30 e una alle 11. È gratis, ma i posti sono pochi e la prenotazione è obbligatoria (fonte: atts.to.it). In piazza Statuto fermano il 9 e il 13.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #tramstorico #torinoeventi",
+  "link_sticker": null,
+  "alt_text": "Storia su fondo blu notte. Scritte: Piazza Statuto, lato via Passalacqua. Domenica 13 dicembre, Viaggio sui binari del tempo. Ritrovo alle 9:30 e alle 11. Gratis, ma si prenota. Il giro in tram storico dell'ATTS sulla memoria della strage del 1922 e della Resistenza. Fermata Statuto, 1 minuto a piedi, linee 9 e 13. App non ufficiale.",
+  "check_before": [
+    "ok al post",
+    "11/12: ricontrollare orari e ritrovo su https://www.atts.to.it/eventi/20261213-18dicembre"
+  ],
+  "location": null,
+  "publish": "automatica"
+}
