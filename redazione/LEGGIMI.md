@@ -27,7 +27,7 @@ Tutto fuori da git, in `~/Library/Application Support/arrivaTO/redazione/`:
 
 - `proposte/AAAA-MM-GG.json`: le proposte del giorno (`data`, `generato`, `fonti`, `proposte`);
 - `visti.json`: gli id già proposti, così lo stesso evento non torna il giorno dopo;
-- `arrivato-app/`: il clone dedicato che usa `mattina.sh`, così non tocca le copie di lavoro;
+- il clone dedicato del motore sta invece in `~/Developer/arrivato-redazione`, così non tocca le copie di lavoro: l'app di Claude non accetta cartelle dentro `~/Library` per le attività pianificate;
 - `decisioni.jsonl`: una riga per ogni risposta della owner (`id`, `risposta`, `ora`, `nota`);
 - `letti/AAAA-MM-GG`: c'è se una sessione ha letto le proposte del giorno; `AAAA-MM-GG-riserva` se è partito l'iMessage;
 - `numero`: il numero della owner per l'iMessage di riserva. Lo scrive lei, non va mai nel repo.
@@ -35,7 +35,7 @@ Tutto fuori da git, in `~/Library/Application Support/arrivaTO/redazione/`:
 ## Il mattino
 
 - 7:00, `mattina.sh`: il motore scrive le proposte.
-- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del clone dedicato (`~/Library/Application Support/arrivaTO/redazione/arrivato-app`, sempre su `origin/main`): skill `proposte`, che manda la notifica e fa le domande.
+- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del clone dedicato (`~/Developer/arrivato-redazione`, sempre su `origin/main`): skill `proposte`, che manda la notifica e fa le domande.
 - 8:30, `riserva.sh`: se nessuna sessione ha letto le proposte, manda la stessa riga via iMessage.
 
 ```bash
