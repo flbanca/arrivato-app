@@ -7,6 +7,7 @@ La fonte è la tabella [consiglio] della scheda; l'URL viene dallo slug.
 from __future__ import annotations
 
 import json
+import math
 import re
 import tomllib
 from datetime import date, datetime, time, timedelta
@@ -32,7 +33,7 @@ KNOWN_KEYS = {
     "consiglio_id", "consiglio_enabled", "consiglio_priority", "consiglio_title",
     "consiglio_body", "consiglio_cta", "consiglio_start", "consiglio_end",
     "consiglio_placements", "consiglio_stop_codes", "consiglio_line_ids", "consiglio_icon",
-    "consiglio_city", "consiglio_when",
+    "consiglio_city", "consiglio_when", "consiglio_place", "consiglio_event_start",
 }
 # Impostazioni della proprietaria (dati/consigli.toml) e valori di default (specifica 1.7).
 SETTINGS_DEFAULT = {"cityTips": True, "homeCount": 3}
@@ -149,6 +150,11 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
     if not canonical or not canonical.startswith(URL_PREFIXES) or not canonical.endswith(".html"):
         raise FeedError(f"{tip_id}: la pagina non ha un canonical {URL_PREFIX}<file>.html o {BASE}eventi/<file>.html")
 
+    place = _place(meta.get("consiglio_place"), tip_id)
+    event_start = meta.get("consiglio_event_start")
+    if event_start is not None:
+        event_start = rome_datetime(event_start, end=False)
+
     match = {"stopCodes": stops, "lineIds": lines}
     # city e when solo quando servono: un feed senza novità 1.7 resta identico a prima.
     if city:
@@ -169,7 +175,30 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
     }
     if when is not None:
         tip["when"] = when
+    # 1.7: dove andare («Come arrivare» apre Percorso) e quando comincia l'evento («In città»).
+    if place is not None:
+        tip["place"] = place
+    if event_start is not None:
+        tip["eventStart"] = iso(event_start)
     return tip
+
+
+def _place(value, tip_id: str) -> dict | None:
+    """Il luogo del consiglio: {"name", "lat", "lon"}, coordinate arrotondate a 6 decimali (circa 10 cm)."""
+    if value is None:
+        return None
+    if not isinstance(value, dict) or set(value) != {"name", "lat", "lon"}:
+        raise FeedError(f"{tip_id}: place deve avere name, lat e lon")
+    name = value["name"]
+    if not isinstance(name, str) or not name.strip() or name != name.strip() or "\n" in name or EMOJI_RE.search(name):
+        raise FeedError(f"{tip_id}: place.name deve essere un testo su una riga, senza emoji")
+    coords = []
+    for key, limit in (("lat", 90), ("lon", 180)):
+        v = value[key]
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or abs(v) > limit:
+            raise FeedError(f"{tip_id}: place.{key} non è una coordinata valida: {v!r}")
+        coords.append(round(float(v), 6))
+    return {"name": name, "lat": coords[0], "lon": coords[1]}
 
 
 def validate_feed(feed: object) -> None:
@@ -196,7 +225,7 @@ def validate_feed(feed: object) -> None:
             "startAt", "endAt", "placements", "match", "icon"}
     seen = set()
     for tip in feed["tips"]:
-        if not isinstance(tip, dict) or not keys <= set(tip) <= keys | {"when"}:
+        if not isinstance(tip, dict) or not keys <= set(tip) <= keys | {"when", "place", "eventStart"}:
             raise FeedError(f"tip con campi non previsti: {tip!r:.80}")
         meta = {
             "consiglio_id": tip["id"], "consiglio_enabled": tip["enabled"],
@@ -211,6 +240,12 @@ def validate_feed(feed: object) -> None:
         }
         if "when" in tip:
             meta["consiglio_when"] = tip["when"]
+        if "place" in tip:
+            meta["consiglio_place"] = tip["place"]
+        if "eventStart" in tip:
+            if not isinstance(tip["eventStart"], str):
+                raise FeedError(f"{tip['id']}: eventStart deve essere una data ISO-8601")
+            meta["consiglio_event_start"] = tip["eventStart"]
         if not isinstance(tip["match"], dict) or not {"stopCodes", "lineIds"} <= set(tip["match"]) <= {"stopCodes", "lineIds", "city"}:
             raise FeedError(f"{tip['id']}: match deve avere stopCodes e lineIds (e city solo se true)")
         if "city" in tip["match"] and tip["match"]["city"] is not True:
@@ -300,8 +335,14 @@ def meta_luogo(l) -> tuple[dict, bool, str]:
         "consiglio_stop_codes": c.get("fermate", [f.codice for f in l.fermate]),
         "consiglio_line_ids": c.get("linee"), "consiglio_icon": c.get("icona"),
         "consiglio_city": c.get("citta", False), "consiglio_when": c.get("quando"),
+        "consiglio_place": _luogo_di(l),
     }
     return meta, attivo, f"{BASE}come-arrivare/{l.slug}.html"
+
+
+def _luogo_di(l) -> dict:
+    """Guida luogo o posto → place del feed: il nome e le coordinate della scheda."""
+    return {"name": l.nome, "lat": l.coordinate[0], "lon": l.coordinate[1]}
 
 
 def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
@@ -311,7 +352,7 @@ def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
     if not attivo:
         return None
     for k, v in meta.items():
-        if v is None and k not in ("consiglio_icon", "consiglio_when"):
+        if v is None and k not in ("consiglio_icon", "consiglio_when", "consiglio_place"):
             raise FeedError(f"{l.slug}: nel [consiglio] manca {NOMI_ITALIANI.get(k, k)}")
     try:
         return tip_from_meta(meta, url, avvisi)
@@ -363,6 +404,7 @@ def meta_evento(ev, gtfs) -> tuple[dict, bool, str]:
         "consiglio_line_ids": c.get("linee", [] if su_posto else _linee_mostrate(ev.luogo, gtfs)),
         "consiglio_icon": c.get("icona"),
         "consiglio_city": c.get("citta", False), "consiglio_when": c.get("quando"),
+        "consiglio_place": _luogo_di(ev.luogo), "consiglio_event_start": ev.inizio,
     }
     return meta, attivo, f"{BASE}eventi/{ev.slug}.html"
 

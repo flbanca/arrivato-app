@@ -56,6 +56,7 @@ class Valid(unittest.TestCase):
             "match": {"stopCodes": ["1294", "2069", "3418", "2529", "2531"],
                       "lineIds": ["11", "14", "29", "59", "59/", "63", "67"]},
             "icon": None,
+            "place": {"name": "Allianz Stadium", "lat": 45.1, "lon": 7.6},
         }])
 
     def test_luogo_without_consiglio_is_left_out(self):
@@ -412,6 +413,59 @@ class ConsigliDaEventi(unittest.TestCase):
         t = b.tip_da_evento(ev, [], gtfs=GP)
         self.assertEqual(t["match"], {"stopCodes": ["501", "502", "503"], "lineIds": ["4"]})
         self.assertEqual(t["body"], "Prendi il 4.")
+
+
+
+class LuogoEInizio(unittest.TestCase):
+    """1.7: «place» (dove andare) e «eventStart» (quando comincia l'evento) nel feed."""
+
+    def evento(self, **s):
+        from motore.evento import carica_evento
+        from tests.test_evento import scheda, LUOGHI
+        from tests.test_pagine import G
+        self.G = G
+        return carica_evento(scheda(**s), "concerto-di-prova-2026.md", G, LUOGHI)
+
+    def test_evento_ha_luogo_e_inizio(self):
+        t = b.tip_da_evento(self.evento(), [], gtfs=self.G)
+        self.assertEqual(t["place"], {"name": "Allianz Stadium", "lat": 45.1, "lon": 7.6})
+        self.assertEqual(t["eventStart"], "2026-12-15T21:00:00+01:00")
+        # Il consiglio si vede da tre giorni prima: startAt resta quello.
+        self.assertEqual(t["startAt"], "2026-12-12T00:00:00+01:00")
+        b.validate_feed(json.loads(b.dumps(b.build_feed([t], datetime(2026, 12, 3, tzinfo=b.ROME)))))
+
+    def test_evento_di_tutto_il_giorno_comincia_a_mezzanotte(self):
+        t = b.tip_da_evento(self.evento(inizio="2026-12-05", fine="2027-01-06"), [], gtfs=self.G)
+        self.assertEqual(t["eventStart"], "2026-12-05T00:00:00+01:00")
+
+    def test_evento_su_posto(self):
+        from motore.evento import carica_evento
+        from tests.test_evento import scheda
+        from tests.test_posto import GP, P
+        ev = carica_evento(scheda(luogo='"piazza-di-prova"'), "festa-in-piazza-2026.md", GP, {"piazza-di-prova": P})
+        t = b.tip_da_evento(ev, [], gtfs=GP)
+        self.assertEqual(t["place"], {"name": "Piazza di prova", "lat": 45.0, "lon": 7.6})
+
+    def test_guida_luogo_ha_luogo_ma_non_inizio(self):
+        t = uno()[0]
+        self.assertIn("place", t)
+        self.assertNotIn("eventStart", t)
+
+    def test_coordinate_arrotondate(self):
+        t = collect([luogo(c=consiglio(), coordinate=(45.07112345678, 7.68571234567))])[0]
+        self.assertEqual(t["place"], {"name": "Allianz Stadium", "lat": 45.071123, "lon": 7.685712})
+
+    def test_validate_controlla_luogo_e_inizio(self):
+        t = b.tip_da_evento(self.evento(), [], gtfs=self.G)
+        ora = datetime(2026, 12, 3, tzinfo=b.ROME)
+        for rotto in ({"name": "X"}, {"name": "X", "lat": 95.0, "lon": 7.6}, {"name": "", "lat": 45.0, "lon": 7.6},
+                      {"name": "X", "lat": "45", "lon": 7.6}, {"name": "X", "lat": 45.0, "lon": 7.6, "z": 1}):
+            with self.assertRaises(b.FeedError, msg=rotto):
+                b.validate_feed(b.build_feed([{**t, "place": rotto}], ora))
+        with self.assertRaises(b.FeedError):
+            b.validate_feed(b.build_feed([{**t, "eventStart": "domani"}], ora))
+        with self.assertRaises(b.FeedError):
+            b.validate_feed(b.build_feed([{**t, "eventStart": "2026-12-15T21:00:00"}], ora))
 
 
 if __name__ == "__main__":
