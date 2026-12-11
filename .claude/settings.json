@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/opt/homebrew/bin/python3.12 -m redazione)",
+      "Bash(/opt/homebrew/bin/python3.12 -m redazione.mattino:*)",
+      "Bash(/opt/homebrew/bin/python3.12 -m redazione.riserva)",
+      "Bash(/opt/homebrew/bin/python3.12 -m motore check)",
+      "Bash(/opt/homebrew/bin/python3.12 -m motore build:*)",
+      "Bash(/opt/homebrew/bin/python3.12 -m studio:*)",
+      "Bash(/opt/homebrew/bin/python3.12 -m unittest:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git fetch:*)",
+      "Bash(git worktree add:*)",
+      "Bash(tail:*)"
+    ]
+  }
+}

@@ -16,7 +16,7 @@ description: Fa una grafica social di arrivaTO (post, storia o reel) con lo stud
    - fermate e linee da `dati/fermate.json` (`motore.gtfs.Gtfs.vicine`): preferisci tram e fermate con più linee, al massimo due fermate e cinque linee.
 4. Disegna:
 
-   `python3 -m studio immagine studio/lavori/<file>.json social/img/<nome>.jpg`
+   `/opt/homebrew/bin/python3.12 -m studio immagine studio/lavori/<file>.json social/img/<nome>.jpg`
 
    Se esce un errore di regole, correggi il JSON: non aggirare il controllo.
 5. Apri l'immagine con Read e controlla:
@@ -28,4 +28,4 @@ description: Fa una grafica social di arrivaTO (post, storia o reel) con lo stud
 
 Reel: la pagina deve esporre `window.__advance(ms)`. Esempio in `studio/reel/mappa.html`.
 
-`python3 -m studio reel <pagina.html> <uscita.mp4> --secondi <s>`
+`/opt/homebrew/bin/python3.12 -m studio reel <pagina.html> <uscita.mp4> --secondi <s>`

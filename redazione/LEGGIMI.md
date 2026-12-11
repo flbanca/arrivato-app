@@ -35,8 +35,8 @@ Tutto fuori da git, in `~/Library/Application Support/arrivaTO/redazione/`:
 ## Il mattino
 
 - 7:00, `mattina.sh`: il motore scrive le proposte.
-- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del clone dedicato (`~/Developer/arrivato-redazione`, sempre su `origin/main`): skill `proposte`, che manda la notifica e fa le domande.
-- 8:30, `riserva.sh`: se nessuna sessione ha letto le proposte, manda la stessa riga via iMessage.
+- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del clone dedicato (`~/Developer/arrivato-redazione`, sempre su `origin/main`): skill `proposte`, che manda subito l'iMessage (le push di Claude dalle attività pianificate non arrivano) e fa le domande. I comandi che la sessione usa senza chiedere sono in `.claude/settings.json`.
+- 8:30, `riserva.sh`: se la sessione delle 7:45 non è partita, manda la stessa riga via iMessage.
 
 ```bash
 python3 -m redazione.mattino riga|letto|lista|registra ID RISPOSTA [--nota TESTO] [--oggi AAAA-MM-GG] [--stato DIR]
