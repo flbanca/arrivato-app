@@ -27,7 +27,24 @@ Tutto fuori da git, in `~/Library/Application Support/arrivaTO/redazione/`:
 
 - `proposte/AAAA-MM-GG.json`: le proposte del giorno (`data`, `generato`, `fonti`, `proposte`);
 - `visti.json`: gli id già proposti, così lo stesso evento non torna il giorno dopo;
-- `arrivato-app/`: il clone dedicato che usa `mattina.sh`, così non tocca le copie di lavoro.
+- `arrivato-app/`: il clone dedicato che usa `mattina.sh`, così non tocca le copie di lavoro;
+- `decisioni.jsonl`: una riga per ogni risposta della owner (`id`, `risposta`, `ora`, `nota`);
+- `letti/AAAA-MM-GG`: c'è se una sessione ha letto le proposte del giorno; `AAAA-MM-GG-riserva` se è partito l'iMessage;
+- `numero`: il numero della owner per l'iMessage di riserva. Lo scrive lei, non va mai nel repo.
+
+## Il mattino
+
+- 7:00, `mattina.sh`: il motore scrive le proposte.
+- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del clone dedicato (`~/Library/Application Support/arrivaTO/redazione/arrivato-app`, sempre su `origin/main`): skill `proposte`, che manda la notifica e fa le domande.
+- 8:30, `riserva.sh`: se nessuna sessione ha letto le proposte, manda la stessa riga via iMessage.
+
+```bash
+python3 -m redazione.mattino riga|letto|lista|registra ID RISPOSTA [--nota TESTO] [--oggi AAAA-MM-GG] [--stato DIR]
+python3 -m redazione.coda studio/lavori/<id>.post.json
+python3 -m redazione.riserva [--oggi AAAA-MM-GG] [--stato DIR]
+```
+
+Una proposta si chiede il giorno in cui il motore la trova e, senza risposta o con «più tardi», ancora il giorno dopo. Poi non torna più.
 
 Il log del lancio programmato è in `~/Library/Logs/arrivato-redazione.log`.
 
@@ -43,11 +60,23 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/it.arrivato.redazione.pl
 launchctl kickstart gui/$(id -u)/it.arrivato.redazione   # prima prova subito
 ```
 
+La riserva delle 8:30 si installa allo stesso modo, sempre con l'OK di Francesca:
+
+```bash
+B="$HOME/Library/Application Support/arrivaTO/redazione"
+cp scripts/redazione/riserva.sh "$B/riserva.sh"; chmod +x "$B/riserva.sh"
+sed "s#__HOME__#$HOME#g" scripts/redazione/it.arrivato.redazione-riserva.plist > ~/Library/LaunchAgents/it.arrivato.redazione-riserva.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/it.arrivato.redazione-riserva.plist
+```
+
+Il numero lo scrive Francesca nel file `numero` della cartella di stato. Al primo invio macOS chiede il permesso di usare Messaggi.
+
 ## Toglierlo
 
 ```bash
 launchctl bootout gui/$(id -u)/it.arrivato.redazione
-rm ~/Library/LaunchAgents/it.arrivato.redazione.plist
+launchctl bootout gui/$(id -u)/it.arrivato.redazione-riserva
+rm ~/Library/LaunchAgents/it.arrivato.redazione.plist ~/Library/LaunchAgents/it.arrivato.redazione-riserva.plist
 ```
 
 ## Prove
