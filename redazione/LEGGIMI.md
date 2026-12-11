@@ -35,7 +35,7 @@ Tutto fuori da git, in `~/Library/Application Support/arrivaTO/redazione/`:
 ## Il mattino
 
 - 7:00, `mattina.sh`: il motore scrive le proposte.
-- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del repo: skill `proposte`, che manda la notifica e fa le domande.
+- 7:45, attività pianificata dell'app desktop di Claude sulla cartella del clone dedicato (`~/Library/Application Support/arrivaTO/redazione/arrivato-app`, sempre su `origin/main`): skill `proposte`, che manda la notifica e fa le domande.
 - 8:30, `riserva.sh`: se nessuna sessione ha letto le proposte, manda la stessa riga via iMessage.
 
 ```bash
