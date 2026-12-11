@@ -11,6 +11,7 @@ o con «più tardi», ancora il giorno dopo. Poi non torna più.
 """
 import argparse
 import json
+import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -18,7 +19,9 @@ from zoneinfo import ZoneInfo
 
 ROMA = ZoneInfo("Europe/Rome")
 STATO = Path.home() / "Library/Application Support/arrivaTO/redazione"
-RISPOSTE = {"teniamo", "scarta", "piu-tardi", "pubblicato"}
+CODA = Path(__file__).resolve().parent.parent / "social" / "posts.json"
+DATA_RICONTROLLO = re.compile(r"\s*(\d{1,2})/(\d{1,2})\s*:\s*(.+)", re.S)
+RISPOSTE = {"teniamo", "scarta", "piu-tardi", "pubblicato", "ricontrollato"}
 CHIUSE = {"teniamo", "scarta", "pubblicato"}
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
@@ -78,6 +81,31 @@ def da_chiedere(stato: Path, oggi: date, massimo: int = 8) -> list[dict]:
 def avvisi(stato: Path, oggi: date) -> list[str]:
     dati = _proposte(stato, oggi) or {"proposte": []}
     return [p["titolo"] for p in dati["proposte"] if p["stato"] == "avviso"]
+
+
+def ricontrolli(coda: dict, oggi: date, fatti: set[str] = frozenset()) -> list[dict]:
+    """I «check_before» con una data («14/12: ricontrollare …») già arrivata, per i post che devono ancora uscire.
+
+    `fatti` sono gli id già registrati come «ricontrollo:<id del post>».
+    """
+    out = []
+    for p in coda["posts"]:
+        if p.get("status") != "scheduled":
+            continue
+        uscita = datetime.fromisoformat(p["publish_at"]).astimezone(ROMA).date()
+        if uscita < oggi or f"ricontrollo:{p['id']}" in fatti:
+            continue
+        for voce in p.get("check_before") or []:
+            m = DATA_RICONTROLLO.fullmatch(voce)
+            if not m:
+                continue
+            giorno, mese, cosa = int(m[1]), int(m[2]), m[3].strip()
+            quando = date(uscita.year, mese, giorno)
+            if quando > uscita:
+                quando = date(uscita.year - 1, mese, giorno)
+            if quando <= oggi:
+                out.append({"id": p["id"], "uscita": p["publish_at"], "giorno": quando.isoformat(), "cosa": cosa})
+    return sorted(out, key=lambda r: (r["uscita"], r["id"]))
 
 
 def _data(d: date, oggi: date) -> str:
@@ -142,7 +170,9 @@ def main(argv=None) -> int:
     elif x.comando == "letto":
         segna_letto(x.stato, oggi)
     elif x.comando == "lista":
-        out = {"da_chiedere": da_chiedere(x.stato, oggi, x.massimo), "avvisi": avvisi(x.stato, oggi)}
+        coda = json.loads(CODA.read_text(encoding="utf-8"))
+        out = {"da_chiedere": da_chiedere(x.stato, oggi, x.massimo), "avvisi": avvisi(x.stato, oggi),
+               "ricontrolli": ricontrolli(coda, oggi, set(decisioni(x.stato)))}
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         if not (x.id and x.risposta):

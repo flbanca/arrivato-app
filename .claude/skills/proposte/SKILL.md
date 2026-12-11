@@ -20,7 +20,8 @@ Usa sempre `/opt/homebrew/bin/python3.12`: il `python3` di sistema è il 3.9 di 
    `/opt/homebrew/bin/python3.12 -m redazione.mattino lista`
 
    - `da_chiedere`: al massimo 8 proposte, già in ordine: prima post e storie, poi consigli, poi quelle in dubbio. `da_ieri: true` vuol dire che è la seconda e ultima volta;
-   - `avvisi`: concerti e spettacoli a pagamento. Non si chiedono: elencali in una frase alla fine.
+   - `avvisi`: concerti e spettacoli a pagamento. Non si chiedono: elencali in una frase alla fine;
+   - `ricontrolli`: post e storie in coda con un ricontrollo da fare oggi (o saltato nei giorni scorsi). Per ognuno apri la fonte scritta in `cosa` e controlla data, ora, luogo e prenotazioni. Se torna tutto, registra `/opt/homebrew/bin/python3.12 -m redazione.mattino registra ricontrollo:<id> ricontrollato --nota "<cosa hai visto>"` e dillo alla owner in una riga. Se qualcosa è cambiato, chiedile cosa fare prima delle proposte; la correzione del post segue la skill `coda-social` (worktree, PR, «Pubblica»).
 
    Se il motore non ha girato, leggi le ultime righe del registro e dillo alla owner in parole semplici.
 
