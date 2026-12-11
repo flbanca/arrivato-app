@@ -11,7 +11,7 @@ description: Scrive la scheda di un evento in schede/eventi/ con il suo [consigl
 4. `luogo` deve esistere in `schede/luoghi/` o `schede/posti/`. Se manca, crea prima la scheda del luogo da `schede/_modelli/luogo.md`.
 5. Fermate e linee: usa le fermate della proposta, poi trova gli id con
 
-   `python3 -c "from pathlib import Path; from motore.gtfs import Gtfs; g=Gtfs.da_file(Path('dati/fermate.json')); [print(f.codice, f.nome, round(d), f.linee) for f, d in g.vicine((LAT, LON), raggio_m=400, massimo=12)]"`
+   `/opt/homebrew/bin/python3.12 -c "from pathlib import Path; from motore.gtfs import Gtfs; g=Gtfs.da_file(Path('dati/fermate.json')); [print(f.codice, f.nome, round(d), f.linee) for f, d in g.vicine((LAT, LON), raggio_m=400, massimo=12)]"`
 
    Nel testo `{67}` per una linea e `{fermata:3325|Torino Esposizioni}` per una fermata. Al massimo 5 linee nel `[consiglio]`.
 6. `[consiglio]`:
@@ -20,7 +20,7 @@ description: Scrive la scheda di un evento in schede/eventi/ con il suo [consigl
    - `testo`: una o due frasi intere, con le linee che fermano lì.
 7. Controlla e prova:
 
-   `python3 -m motore check && python3 -m motore build --out _site && python3 -m unittest discover -s tests`
+   `/opt/homebrew/bin/python3.12 -m motore check && /opt/homebrew/bin/python3.12 -m motore build --out _site && /opt/homebrew/bin/python3.12 -m unittest discover -s tests`
 
    Se `check` dà un errore, correggi la scheda: non aggirare il controllo.
 8. Ramo `site/evento-<slug>`, commit `feat(site): evento <titolo breve>`, PR con il link alla fonte. Unisci solo dopo il «Pubblica» della owner, con il controllo «Build e controlli» verde.

@@ -7,18 +7,17 @@ description: Il mattino di Redazione. Legge le proposte di oggi del motore event
 
 Il motore gira alle 7:00 (launchd `it.arrivato.redazione`) e scrive le proposte in `~/Library/Application Support/arrivaTO/redazione/proposte/<oggi>.json`. Il registro è `~/Library/Logs/arrivato-redazione.log`.
 
-1. Prendi la riga della notifica:
+Usa sempre `/opt/homebrew/bin/python3.12`: il `python3` di sistema è il 3.9 di Xcode e il motore lì non parte.
 
-   `python3 -m redazione.mattino riga`
+1. Controlla che il motore abbia girato: deve esistere `~/Library/Application Support/arrivaTO/redazione/proposte/<oggi>.json`. Se manca, leggi le ultime righe del registro e, solo se oggi non è ancora partito, fallo girare una volta: `/opt/homebrew/bin/python3.12 -m redazione`. Mai più di un giro al giorno.
+2. Manda l'avviso sul telefono con l'iMessage, subito:
 
-2. Manda la riga con lo strumento `PushNotification`, così com'è. Solo se la notifica è partita, segna che la sessione ha letto, così la riserva delle 8:30 non manda l'iMessage:
+   `/opt/homebrew/bin/python3.12 -m redazione.riserva`
 
-   `python3 -m redazione.mattino letto`
-
-   Se lo strumento manca o dà errore, non segnare niente e vai avanti: alle 8:30 parte l'iMessage di riserva.
+   Scrive anche il segno che ferma il secondo invio delle 8:30. Le notifiche push di Claude da un'attività pianificata non arrivano (prova dell'11/12, Remote Control non attivo), quindi l'iMessage è l'avviso vero. Se lo strumento `PushNotification` c'è, manda anche la riga di `/opt/homebrew/bin/python3.12 -m redazione.mattino riga`, poi segna `/opt/homebrew/bin/python3.12 -m redazione.mattino letto`.
 3. Leggi la lista:
 
-   `python3 -m redazione.mattino lista`
+   `/opt/homebrew/bin/python3.12 -m redazione.mattino lista`
 
    - `da_chiedere`: al massimo 8 proposte, già in ordine: prima post e storie, poi consigli, poi quelle in dubbio. `da_ieri: true` vuol dire che è la seconda e ultima volta;
    - `avvisi`: concerti e spettacoli a pagamento. Non si chiedono: elencali in una frase alla fine.
@@ -33,7 +32,7 @@ Il motore gira alle 7:00 (launchd `it.arrivato.redazione`) e scrive le proposte 
 
 5. Registra ogni risposta subito, una riga per proposta:
 
-   `python3 -m redazione.mattino registra <id> teniamo|scarta|piu-tardi --nota "<risposta libera, se c'è>"`
+   `/opt/homebrew/bin/python3.12 -m redazione.mattino registra <id> teniamo|scarta|piu-tardi --nota "<risposta libera, se c'è>"`
 
 6. Per ogni «Teniamo», fai il lavoro nell'ordine:
    1. ricontrolla data, ora e luogo sulla `fonte_url`. Se non tornano, dillo e chiedi di nuovo;

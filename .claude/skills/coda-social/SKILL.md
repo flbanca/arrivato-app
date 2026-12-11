@@ -21,11 +21,11 @@ La coda è `social/posts.json`. Il workflow `social-publish` pubblica da solo i 
 
    `git switch -c site/social-<id>`
 
-   `python3 -m redazione.coda studio/lavori/<id>.post.json`
+   `/opt/homebrew/bin/python3.12 -m redazione.coda studio/lavori/<id>.post.json`
 
    Il comando rifiuta il post se manca qualcosa (giorno già occupato, immagine assente, «App non ufficiale», hashtag, emoji, ora non di Torino). Correggi il post, non il controllo.
 4. Commit di `social/posts.json` e dell'immagine: `feat(site): in coda <id>`. Push, PR con immagine e didascalia nel testo.
 5. Aspetta che «Build e controlli» sia verde, poi `gh pr merge <n> --squash`. Con un controllo rosso non si unisce: dillo alla owner.
-6. Registra `python3 -m redazione.mattino registra <id della proposta> pubblicato`.
+6. Registra `/opt/homebrew/bin/python3.12 -m redazione.mattino registra <id della proposta> pubblicato`.
 
 Il giorno prima della pubblicazione resta il ricontrollo di `check_before`: se la fonte è cambiata, chiedi di nuovo.

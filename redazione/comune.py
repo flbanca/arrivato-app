@@ -37,7 +37,7 @@ def _linee_ical(testo: str) -> list[str]:
 
 
 def _valore(v: str) -> str:
-    return v.replace("\\n", "\n").replace("\\,", ",").replace("\;", ";").replace("\\\\", "\\")
+    return v.replace("\\n", "\n").replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\")
 
 
 def leggi_ical(testo: str) -> dict:

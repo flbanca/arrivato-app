@@ -2,7 +2,7 @@
 # Giro del mattino di Redazione: aggiorna il clone dedicato e scrive le proposte del giorno.
 set -eu
 BASE="$HOME/Library/Application Support/arrivaTO/redazione"
-CLONE="$BASE/arrivato-app"
+CLONE="$HOME/Developer/arrivato-redazione"
 mkdir -p "$BASE"
 if [ ! -d "$CLONE/.git" ]; then
   git clone -q https://github.com/flbanca/arrivato-app.git "$CLONE"
