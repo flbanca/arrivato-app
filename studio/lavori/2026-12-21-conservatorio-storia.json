@@ -1,0 +1,14 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Conservatorio Giuseppe Verdi · Piazza Bodoni",
+  "sopra": "Lunedì 21 alle 21",
+  "titolo": "Il concerto\ndi Natale",
+  "sotto": "Gratis, ma si entra solo prenotando:\nsu Vivaticket si apre oggi.",
+  "nota": "La STAR 1 ferma in piazza Bodoni.\nIn via Carlo Alberto passano il 9 e il 33.",
+  "fermata": "Bodoni · 1′ a piedi",
+  "linee": [
+    "STAR 1"
+  ]
+}

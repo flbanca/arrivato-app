@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-15-storia-concerto-conservatorio",
+  "type": "story",
+  "publish_at": "2026-12-15T12:30:00+01:00",
+  "image": "img/storia-12-21-conservatorio.jpg",
+  "caption": "Da oggi si prenota Collective Christmas, il concerto di Natale del Centro Civico di Formazione Musicale: lunedì 21 dicembre alle 21 al Conservatorio Giuseppe Verdi, in piazza Bodoni. È gratis, ma si entra solo con la prenotazione su Vivaticket, che apre oggi (fonte: Città di Torino). La STAR 1 ferma in piazza Bodoni, in via Carlo Alberto passano il 9 e il 33.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #natale #concerti #torinoeventi",
+  "link_sticker": null,
+  "alt_text": "Storia su fondo blu notte. Scritte: Conservatorio Giuseppe Verdi, piazza Bodoni. Lunedì 21 alle 21, il concerto di Natale. Gratis, ma si entra solo prenotando: su Vivaticket si apre oggi. La STAR 1 ferma in piazza Bodoni. In via Carlo Alberto passano il 9 e il 33. Fermata Bodoni, 1 minuto a piedi, linea STAR 1. App non ufficiale.",
+  "check_before": [
+    "ok al post",
+    "14/12: ricontrollare che le prenotazioni aprano il 15 e che il link Vivaticket ci sia su https://eventi.comune.torino.it/calendario/collective-christmas-2026/"
+  ],
+  "location": null,
+  "publish": "automatica"
+}
