@@ -1,0 +1,50 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//wp-events-plugin.com//7.5//EN
+TZID:Europe/Rome
+X-WR-TIMEZONE:Europe/Rome
+BEGIN:VEVENT
+UID:4300@eventi.comune.torino.it
+DTSTART;TZID=Europe/Rome;VALUE=DATE:20261209
+DTEND;TZID=Europe/Rome;VALUE=DATE:20261214
+DTSTAMP:20261203T072441Z
+URL:https://eventi.comune.torino.it/calendario/festival-del-classico-2/
+SUMMARY:Festival del Classico
+DESCRIPTION:\nCome possiamo vivere insieme? È questa la domanda al centro 
+ della riflessione che il Festival del Classico dedica quest’anno al tema
+  della Politeia e delle convivenze. Termine tra i più ricchi e complessi 
+ del pensiero antico\, al quale Aristotele riserva un’ampia riflessione\,
+  Politeia indica l’insieme delle istituzioni\, delle norme e dei valori 
+ della società ideale\, dettando le condizioni della buona convivenza.\n\n
+ \n\nLezioni\, dialoghi\, letture\, dispute dialettiche\, presentazione di 
+ libri\, spettacoli teatrali\, alimentati dalle parole della letteratura 
+ e della filosofia\, sullo sfondo della storia. Il presidente onorario de
+ lla rassegna è Luciano Canfora\; Ugo Cardinale il curatore.\n\n\n\nIl Fes
+ tival si svolgerà in diversi luoghi della cultura:\n\n\n\nil Circolo dei 
+ lettori | via Bogino 9\n\n\n\nBiblioteca Nazionale Universitaria | p.za Ca
+ rlo Alberto 3\n\n\n\nConservatorio Giuseppe Verdi |  piazza Bodoni\n\n\n\
+ nAccademia delle Scienze di Torino | via Accademia delle Scienze 6\n\n\n\n
+ Teatro San Giuseppe | via Doria 18\n\n\n\nTra i vari protagonisti di quest
+ a edizione ci sono Alberto Angela\; il cardinale Matteo Maria Zuppi discut
+ e di pace con Lucio Caracciolo e Ivano Dionigi\, Telmo Pievani\, Matteo Nu
+ cci\, Laura Pepe con Marco Bonini\, Aldo Schiavone\, Giovanna Botteri con 
+ Michela Marzano\, Christian Greco\, Annalena Benini\, Mauro Bonazzi\, Luci
+ ano Bossina\, Gennaro Carillo\, Maurizio Bettini\, Silvia Romani\, Luca Me
+ rcalli\, Farian Sabahi\, Massimo Mori e molti altri ancora.\n\n\n\nScopri 
+ il programma del Festiva del Classico\n\n\n\nAcquista i biglietti del Fest
+ ival del Classico\n\n\n\nMaggiori informazioni sul Festival del Classico\n
+ATTACH;FMTTYPE=image/jpeg:https://eventi.comune.torino.it/wp-content/uploa
+ ds/2026/12/politeia800.jpg
+CATEGORIES:Festival
+END:VEVENT
+BEGIN:VTIMEZONE
+TZID:Europe/Rome
+X-LIC-LOCATION:Europe/Rome
+BEGIN:STANDARD
+DTSTART:20261025T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+END:VTIMEZONE
+END:VCALENDAR

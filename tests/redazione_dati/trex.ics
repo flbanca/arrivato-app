@@ -1,0 +1,54 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//wp-events-plugin.com//7.5//EN
+TZID:Europe/Rome
+X-WR-TIMEZONE:Europe/Rome
+BEGIN:VEVENT
+UID:8118@eventi.comune.torino.it
+DTSTART;TZID=Europe/Rome:20261217T090000
+DTEND;TZID=Europe/Rome:20280131T190000
+DTSTAMP:20261022T124429Z
+URL:https://eventi.comune.torino.it/calendario/t-rex-vs-t-rex-da-fossili-a
+ -icone-del-cinema/
+SUMMARY:T. REX VS. T. REX Da fossili a icone del cinema
+DESCRIPTION:Un evento espositivo spettacolare: due scheletri di T. rex sara
+ nno montati ed esposti uno di fronte all’altro in un unico allestimento 
+ museale\, trasformando l’Aula del Tempio in uno spettacolare terreno d
+ ’incontro tra paleontologia e cinema che racconta come il più celebre e
+  temuto dei dinosauri abbia conquistato l’immaginario collettivo.\n\nIng
+ resso a pagamento. Senza prenotazione.\n\nPer una visione completa degli d
+ egli orari\nPer maggiori informazioni visita il sito del Museo Nazionale d
+ el Cinema .
+ATTACH;FMTTYPE=image/jpeg:https://eventi.comune.torino.it/wp-content/uploa
+ ds/2026/10/T-rex.jpg
+CATEGORIES:Mostra
+LOCATION:Museo del Cinema\, Via Montebello\, 20\, Torino\, Piemonte\, 10124
+ \, Torino\, Italia
+GEO:45.069106;7.69297
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Via Montebello\, 20\, Torin
+ o\, Piemonte\, 10124\, Torino\, Italia;X-APPLE-RADIUS=100;X-TITLE=Museo de
+ l Cinema:geo:45.069106,7.69297
+END:VEVENT
+BEGIN:VTIMEZONE
+TZID:Europe/Rome
+X-LIC-LOCATION:Europe/Rome
+BEGIN:STANDARD
+DTSTART:20261025T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:20270328T030000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:20271031T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+END:VTIMEZONE
+END:VCALENDAR
