@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Spazio Kairos · Via Mottalciata 7",
+  "sopra": "Sabato 19 dicembre",
+  "titolo": "Cabaret\ndi Natale",
+  "sotto": "Palco aperto dalle 19:30,\ningresso gratuito.",
+  "nota": "L'8 e il 49 fermano a Novara.\nIl 77 ferma a Bologna.",
+  "fermata": "Novara · 2′ a piedi",
+  "linee": ["8", "49", "75"]
+}

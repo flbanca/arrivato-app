@@ -1513,6 +1513,23 @@
       "status": "scheduled",
       "approved": true,
       "link_sticker": null
+    },
+    {
+      "id": "2026-12-19-storia-cabaret-di-natale",
+      "type": "story",
+      "publish_at": "2026-12-19T12:30:00+01:00",
+      "image": "img/storia-12-19-cabaret.jpg",
+      "caption": "Stasera allo Spazio Kairos, in via Mottalciata 7, c'è il Cabaret di Natale di Onda Larsen: palco aperto dalle 19:30 alle 23, ingresso gratuito (fonte: Città di Torino). L'8 e il 49 fermano a Novara, il 77 a Bologna.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #natale #torinoeventi",
+      "alt_text": "Storia su fondo blu notte. Scritte: Spazio Kairos, via Mottalciata 7. Sabato 19 dicembre, Cabaret di Natale. Palco aperto dalle 19:30, ingresso gratuito. L'8 e il 49 fermano a Novara. Il 77 ferma a Bologna. Fermata Novara, 2 minuti a piedi, linee 8, 49 e 75. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "18/12: ricontrollare data e orario su https://eventi.comune.torino.it/calendario/cabaret-di-natale/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true,
+      "link_sticker": null
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
