@@ -13,7 +13,12 @@
       "Bash(git diff:*)",
       "Bash(git fetch:*)",
       "Bash(git worktree add:*)",
-      "Bash(tail:*)"
+      "Bash(tail:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(date:*)",
+      "WebFetch"
     ]
   }
 }
