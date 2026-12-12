@@ -1504,9 +1504,16 @@
         "11/12: ricontrollare orari e ritrovo su https://www.atts.to.it/eventi/20261213-18dicembre"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "18113004512258885",
+          "url": "https://www.instagram.com/stories/arrivato.app/4050376126983103725"
+        }
+      },
+      "published_at": "2026-12-12T08:01:30.348Z"
     },
     {
       "id": "2026-12-15-storia-concerto-conservatorio",
