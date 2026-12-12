@@ -1031,7 +1031,18 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18020161583987568",
+          "url": "https://www.instagram.com/p/Dg2CnQoDMvn/"
+        },
+        "fb": {
+          "id": "1441718615691796_122113996869556033",
+          "url": "https://www.facebook.com/1441718615691796_122113996869556033"
+        }
+      },
+      "published_at": "2026-12-12T10:01:21.114Z"
     },
     {
       "id": "2026-12-12-segui-il-tram",
