@@ -167,3 +167,31 @@ class TestPagina(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDatiDalMac(unittest.TestCase):
+    def setUp(self):
+        from motore.scioperi import valida
+        self.valida = valida
+        self.dati = json.loads(json.dumps(componi(RSS, CANALE, ADESSO)))
+
+    def test_i_dati_veri_sono_validi(self):
+        self.assertTrue(self.valida(self.dati))
+        self.assertTrue(self.valida(json.loads(json.dumps(componi(None, CANALE, ADESSO)))))
+
+    def test_forme_sbagliate(self):
+        self.assertFalse(self.valida(None))
+        self.assertFalse(self.valida([]))
+        self.assertFalse(self.valida({**self.dati, "fonti": {"mit": {"ok": "si"}, "gtt": {"ok": True}}}))
+        rotto = json.loads(json.dumps(self.dati))
+        rotto["scioperi"][0]["giorno"] = "domani"
+        self.assertFalse(self.valida(rotto))
+        rotto = json.loads(json.dumps(self.dati))
+        rotto["avvisi"][0]["testo"] = 3
+        self.assertFalse(self.valida(rotto))
+
+    def test_lettura_vecchia_solo_dopo_36_ore(self):
+        d = componi(None, CANALE, datetime(2026, 12, 14, 6, 0, tzinfo=ROMA), self.dati)
+        self.assertNotIn("non ha più risposto", pagina_scioperi(d, datetime(2026, 12, 14, 6, 0, tzinfo=ROMA)))
+        d = componi(None, CANALE, datetime(2026, 12, 15, 6, 0, tzinfo=ROMA), self.dati)
+        self.assertIn("Da allora il Ministero non ha più risposto", pagina_scioperi(d, datetime(2026, 12, 15, 6, 0, tzinfo=ROMA)))
