@@ -114,7 +114,16 @@ def _mappa(f: PaginaFermata) -> str:
     return f'        <p class="fermata-mappa">{link_esterno(url, "Apri sulla mappa")}</p>\n'
 
 
-def pagina_fermata(f: PaginaFermata, vicine: list[tuple[PaginaFermata, int]]) -> str:
+def _chip(linea: str, linee_pagine: dict[str, str]) -> str:
+    href = linee_pagine.get(linea)
+    if href:
+        return f'<a class="line" href="{e(href)}" aria-label="Linea {e(linea)}, percorso e fermate">{e(linea)}</a>'
+    return f'<span class="line">{e(linea)}</span>'
+
+
+def pagina_fermata(f: PaginaFermata, vicine: list[tuple[PaginaFermata, int]], linee_pagine: dict[str, str] | None = None) -> str:
+    """linee_pagine: nome della linea → indirizzo della sua pagina /linee/; le linee senza pagina restano testo."""
+    linee_pagine = linee_pagine or {}
     percorso = f"fermate/{f.codice}/"
     voci = [("Fermate", "/fermate/"), (f"Fermata {f.codice}", f"/{percorso}")]
     fermata_ld = {"@context": "https://schema.org", "@type": "BusStop", "name": f"{f.nome} (fermata {f.codice})",
@@ -128,7 +137,7 @@ def pagina_fermata(f: PaginaFermata, vicine: list[tuple[PaginaFermata, int]]) ->
     testa = head(titolo(f), descrizione(f), percorso, f"{BASE}og.jpg", f"arrivaTO: fermata {f.codice} {f.nome}.", extra, og_type="website")
     sotto = " · ".join(x for x in (f"Numero {f.codice}", f.via, verso(f)) if x)
     linee = "\n".join(
-        f'          <li><span class="line">{e(l)}</span> <span class="meta-linea">{("verso " + e(f.direzioni[l])) if f.direzioni.get(l) else ""}</span></li>'
+        f'          <li>{_chip(l, linee_pagine)} <span class="meta-linea">{("verso " + e(f.direzioni[l])) if f.direzioni.get(l) else ""}</span></li>'
         for l in f.linee)
     sezione_vicine = ""
     if vicine:
@@ -211,7 +220,7 @@ def _pagina_indice(titolo_pagina: str, descr: str, percorso: str, h1: str, sotto
 def pagina_indice(fermate: list[PaginaFermata]) -> str:
     g = gruppi(fermate)
     box = riquadro("fermate", "sito-fermate", corta=False, pagina=False)
-    contenuto = box + "\n" + _alfabeto(list(g), None)
+    contenuto = box + "\n" + _alfabeto(list(g), None) + '      <p class="fermata-tutte"><a href="/linee/">Tutte le linee GTT, con percorso e fermate</a></p>\n'
     return _pagina_indice("Fermate GTT a Torino: arrivi in tempo reale per ogni fermata – arrivaTO",
                           f"Le {len(fermate)} fermate di bus, tram e metro GTT a Torino, ognuna con gli arrivi in tempo reale, "
                           "le linee che passano e le fermate vicine. App non ufficiale.",

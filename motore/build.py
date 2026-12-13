@@ -22,6 +22,7 @@ from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_c
 from .pagine import pagina_luogo
 from . import scioperi
 from . import fermate as pagine_fermate
+from . import linee as pagine_linee
 
 ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", "worker", ".claude", ".htmlvalidate.json", ".gitignore", scioperi.FILE_DATI}
 
@@ -249,17 +250,29 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     lastmod_fermate = next(p["lastmod"] for p in statiche if p["percorso"] == "fermate/")
     pf = pagine_fermate.pubblicabili(grezze)
     vicine = pagine_fermate.vicine_tutte(pf)
+    dati_linee = json.loads((radice / "dati" / "linee.json").read_text(encoding="utf-8"))
+    linee = pagine_linee.carica(dati_linee)
+    linee_pagine = pagine_linee.pagine_per_nome(linee)
     for f in pf:
         d = uscita / "fermate" / f.codice
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(pagine_fermate.pagina_fermata(f, vicine[f.codice]), encoding="utf-8")
+        (d / "index.html").write_text(pagine_fermate.pagina_fermata(f, vicine[f.codice], linee_pagine), encoding="utf-8")
+    nomi_fermate = {**dati_linee.get("nomi", {}), **{f.codice: f.nome for f in pf}}
+    linee_fermata = {f.codice: f.linee for f in pf}
+    con_pagina = {f.codice for f in pf}
+    for l in linee:
+        d = uscita / "linee" / l.slug
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(pagine_linee.pagina_linea(l, nomi_fermate, linee_fermata, con_pagina), encoding="utf-8")
+    (uscita / "linee" / "index.html").write_text(pagine_linee.pagina_indice(linee, nomi_fermate), encoding="utf-8")
+    lastmod_linee = next(p["lastmod"] for p in statiche if p["percorso"] == "linee/")
     (uscita / "fermate" / "index.html").write_text(pagine_fermate.pagina_indice(pf), encoding="utf-8")
     per_lettera = pagine_fermate.gruppi(pf)
     for k, elenco in per_lettera.items():
         d = uscita / "fermate" / "lettera" / k
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(pagine_fermate.pagina_lettera(k, elenco, list(per_lettera)), encoding="utf-8")
-    url_fermate = [(f"fermate/lettera/{k}/", lastmod_fermate) for k in per_lettera] + [(f"fermate/{f.codice}/", lastmod_fermate) for f in pf]
+    url_fermate = [(f"fermate/lettera/{k}/", lastmod_fermate) for k in per_lettera] + [(f"fermate/{f.codice}/", lastmod_fermate) for f in pf] + [(f"linee/{l.slug}/", lastmod_linee) for l in linee]
     (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali, url_fermate), encoding="utf-8")
     (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso, locali), encoding="utf-8")
     (uscita / "consigli").mkdir(exist_ok=True)

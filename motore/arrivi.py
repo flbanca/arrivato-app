@@ -120,7 +120,7 @@ def pagina_arrivi() -> str:
         <p class="sottotitolo">{e(LEDE)}</p>
       </div>
 {riquadro("arrivi", "sito-arrivi", corta=False, pagina=True)}
-      <p class="arrivi-elenco"><a class="arrivi-tutti" href="/fermate/">Tutte le fermate GTT, per nome</a></p>
+      <p class="arrivi-elenco"><a class="arrivi-tutti" href="/fermate/">Tutte le fermate GTT, per nome</a> · <a class="arrivi-tutti" href="/linee/">Tutte le linee</a></p>
       <section class="arrivi-domande" aria-labelledby="domande">
         <h2 id="domande">Domande</h2>
 {domande}
