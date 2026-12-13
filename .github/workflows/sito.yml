@@ -69,7 +69,7 @@ jobs:
 
       - name: Test degli arrivi in fermata
         if: steps.ora.outputs.salta != 'true'
-        run: TZ=America/New_York node --test tests/arrivi.test.mjs
+        run: TZ=America/New_York node --test tests/arrivi.test.mjs tests/affidabili.test.mjs
 
       - name: Elenco delle pagine di eventi e locali
         if: steps.ora.outputs.salta != 'true'

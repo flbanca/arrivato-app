@@ -22,9 +22,11 @@ DOMANDE = [
     ("Dove trovo il numero della fermata?",
      "È scritto sulla palina, sotto il nome della fermata. Se non lo vedi, cerca la fermata per nome: "
      "nei suggerimenti trovi anche la via e le linee che passano, così riconosci quella giusta."),
-    ("Cosa vuol dire «live» e «programmato»?",
-     "«Live» vuol dire che il tempo arriva dal mezzo in viaggio, in tempo reale. «Programmato» è l’orario previsto: "
-     "il mezzo non sta mandando la sua posizione e il passaggio potrebbe cambiare."),
+    ("Cosa vogliono dire «live», «In arrivo» e «Nessun mezzo in vista»?",
+     "«Live» vuol dire che il tempo arriva dal mezzo in viaggio, in tempo reale. «In arrivo» vuol dire che il mezzo "
+     "di quella corsa è in strada; «Previsto» che GTT gli ha già assegnato un mezzo. «Solo orario» è l’orario "
+     "programmato. «Nessun mezzo in vista» è un passaggio solo da orario, entro 12 minuti, per cui GTT non mostra "
+     "nessun mezzo: spesso non passa, quindi guarda il passaggio dopo."),
     ("Ogni quanto si aggiornano gli arrivi?",
      "Ogni 30 secondi, finché la pagina è aperta e la stai guardando. Se cambi scheda o blocchi il telefono, "
      "la pagina smette di chiedere i dati e riprende quando torni."),

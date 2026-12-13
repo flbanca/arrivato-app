@@ -1,9 +1,11 @@
 // Arrivi in fermata sul sito: la casella, i suggerimenti e i passaggi in tempo reale.
 // Vale per ogni <section data-arrivi> della pagina (home e /arrivi/).
 // Regole come nell'app: dati di Muoversi a Torino tenuti 25 secondi, aggiornamento ogni 30 secondi
-// solo con la pagina visibile, mai più di una richiesta per volta. Niente cookie, niente salvato.
+// solo con la pagina visibile. Insieme ai passaggi chiediamo al Worker arrivato-mezzi quali corse hanno un mezzo
+// (regola «Nessun mezzo in vista» dell'app 1.7): al massimo due richieste per volta. Niente cookie, niente salvato.
 import {
-  AGGIORNA, CACHE, ENDPOINT, cerca, codiceDaIndirizzo, corpoRichiesta, daMostrare, fermata, minuti, oraTorino, passaggi,
+  AGGIORNA, CACHE, ENDPOINT, MEZZI, TESTO_VERDETTO, cerca, codiceDaIndirizzo, corpoRichiesta, daMostrare, fermata, minuti,
+  oraTorino, passaggi, primoAffidabile, verdetto,
 } from "./logica.mjs";
 
 const INDICE = "/arrivi/fermate.json";
@@ -36,6 +38,22 @@ async function chiediPassaggi(codice, segnale) {
   const esito = { quando: Date.now() / 1000, righe: stop.stoptimesWithoutPatterns || [] };
   cache.set(codice, esito);
   return esito;
+}
+
+let prove = null; // { quando, dati } dal Worker
+
+// Se il Worker non risponde, null: nessuna riga diventa «Nessun mezzo in vista» e il sito fa come prima.
+async function chiediProve(segnale) {
+  const adesso = Date.now() / 1000;
+  if (prove && adesso - prove.quando < CACHE) return prove.dati;
+  try {
+    const r = await fetch(MEZZI, { signal: segnale });
+    if (!r.ok) return null;
+    prove = { quando: Date.now() / 1000, dati: await r.json() };
+    return prove.dati;
+  } catch {
+    return null;
+  }
 }
 
 function el(tag, classe, testo) {
@@ -150,7 +168,7 @@ function avvia(box) {
     mostra(f, true);
   }
 
-  function disegna(passati, annuncia) {
+  function disegna(passati, evidenze, annuncia) {
     const adesso = Date.now() / 1000;
     const { vicini, primoDopo } = daMostrare(passaggi(passati, adesso), adesso);
     const testa = el("div", "arrivi-fermata");
@@ -160,12 +178,20 @@ function avvia(box) {
     if (attuale.via) testa.append(el("span", "via", attuale.via));
     const parti = [testa];
     if (vicini.length) {
+      const primo = primoAffidabile(vicini, adesso, evidenze);
+      if (primo !== vicini[0]) {
+        parti.push(el("p", "arrivi-prossimo", primo
+          ? "Il prossimo con un mezzo in vista: " + primo.linea + " tra " + minuti(primo.arrivo, adesso) + "."
+          : "Nessun mezzo in vista per i prossimi passaggi."));
+      }
       const ul = el("ul", "arrivi-lista");
       ul.setAttribute("aria-label", "Prossimi passaggi alla fermata " + attuale.nome);
       vicini.forEach((p) => {
-        const li = el("li");
+        const v = verdetto(p, adesso, evidenze);
+        const li = el("li", v === "nessunMezzo" ? "fantasma" : null);
         const tempo = el("span", "min");
-        tempo.append(el("b", null, minuti(p.arrivo, adesso)), el("i", p.live ? "live" : null, p.live ? "live" : "programmato"));
+        const verde = v === "live" || v === "inArrivo";
+        tempo.append(el("b", null, minuti(p.arrivo, adesso)), el("i", verde ? "live" : null, TESTO_VERDETTO[v] || "live"));
         li.append(badge(p.linea), el("span", "dir", p.direzione || " "), tempo);
         ul.append(li);
       });
@@ -183,9 +209,12 @@ function avvia(box) {
     esito.replaceChildren(...parti);
     if (dopo) dopo.hidden = false;
     if (annuncia && annuncio) {
-      annuncio.textContent = vicini.length
-        ? vicini.length + (vicini.length === 1 ? " passaggio" : " passaggi") + " alla fermata " + attuale.nome + ". Il primo: " + vicini[0].linea + " tra " + minuti(vicini[0].arrivo, adesso)
-        : "Nessun passaggio nella prossima ora alla fermata " + attuale.nome;
+      const primo = primoAffidabile(vicini, adesso, evidenze);
+      const quanti = vicini.length + (vicini.length === 1 ? " passaggio" : " passaggi") + " alla fermata " + attuale.nome + ". ";
+      annuncio.textContent = !vicini.length
+        ? "Nessun passaggio nella prossima ora alla fermata " + attuale.nome
+        : primo ? quanti + "Il primo: " + primo.linea + " tra " + minuti(primo.arrivo, adesso)
+          : quanti + "Nessun mezzo in vista per i prossimi passaggi.";
     }
   }
 
@@ -206,10 +235,10 @@ function avvia(box) {
     if (annuncia) esito.replaceChildren(el("p", "arrivi-msg", "Carico i passaggi…"));
     if (paginaIntera && history.replaceState) history.replaceState(null, "", "?fermata=" + encodeURIComponent(f.codice));
     try {
-      const { righe } = await chiediPassaggi(f.codice, controllo.signal);
+      const [{ righe }, evidenze] = await Promise.all([chiediPassaggi(f.codice, controllo.signal), chiediProve(controllo.signal)]);
       if (attuale !== f) return;
       ultimaRichiesta = Date.now();
-      disegna(righe, annuncia);
+      disegna(righe, evidenze, annuncia);
     } catch (e) {
       if (e && e.name === "AbortError") return;
       errore();
