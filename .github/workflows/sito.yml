@@ -13,6 +13,11 @@ on:
     - cron: "0 3 * * *"
     - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      scioperi:
+        description: "Scioperi letti dal Mac (JSON compresso con gzip, in base64): il Ministero risponde solo da reti italiane (#308)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -49,6 +54,19 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         run: TZ=America/New_York python -m unittest discover -s tests -v
 
+      - name: Scioperi dei mezzi (Ministero dei Trasporti e avvisi GTT)
+        if: steps.ora.outputs.salta != 'true'
+        continue-on-error: true
+        env:
+          DAL_MAC: ${{ github.event.inputs.scioperi }}
+        run: |
+          if [ -n "$DAL_MAC" ]; then
+            printf '%s' "$DAL_MAC" | base64 -d | gunzip > "$RUNNER_TEMP/scioperi-mac.json" || true
+            python scripts/scioperi.py --da "$RUNNER_TEMP/scioperi-mac.json" --out _scioperi.json
+          else
+            python scripts/scioperi.py --out _scioperi.json
+          fi
+
       - name: Build del sito
         if: steps.ora.outputs.salta != 'true'
         run: python -m motore build --out _site
@@ -62,6 +80,10 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         run: TZ=America/New_York node --test .github/scripts/social-promemoria.test.mjs
 
+      - name: Test degli arrivi in fermata
+        if: steps.ora.outputs.salta != 'true'
+        run: TZ=America/New_York node --test tests/arrivi.test.mjs tests/affidabili.test.mjs
+
       - name: Elenco delle pagine di eventi e locali
         if: steps.ora.outputs.salta != 'true'
         id: eventi
@@ -73,13 +95,13 @@ jobs:
       - name: HTML valido (regole di accessibilità comprese)
         if: steps.ora.outputs.salta != 'true'
         run: |
-          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
+          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/arrivi/index.html _site/scioperi/index.html _site/fermate/index.html _site/fermate/376/index.html _site/fermate/986/index.html _site/fermate/lettera/p/index.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
 
       - name: Link interni e ancore
         if: steps.ora.outputs.salta != 'true'
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --include-fragments --index-files index.html --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
+          args: --offline --include-fragments --index-files index.html --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/scioperi/index.html _site/fermate/index.html _site/fermate/376/index.html _site/fermate/986/index.html _site/fermate/lettera/p/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
           fail: true
 
       - name: Link esterni (solo rapporto)

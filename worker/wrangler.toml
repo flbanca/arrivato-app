@@ -1,0 +1,10 @@
+# Worker gratuito che passa al sito i feed aperti dei mezzi GTT.
+# Pubblicazione: cd worker && npx wrangler@4 deploy (serve node 22+ e il login Cloudflare della owner).
+name = "arrivato-mezzi"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Nessun registro delle richieste (privacy.html: «noi non teniamo registri»).
+[observability]
+enabled = false

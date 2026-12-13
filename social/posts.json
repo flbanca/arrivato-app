@@ -725,7 +725,14 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18657335002029319",
+          "url": "https://www.instagram.com/stories/arrivato.app/4050481644707588148"
+        }
+      },
+      "published_at": "2026-12-12T11:31:08.262Z"
     },
     {
       "id": "2026-12-01-scendi-qui",
@@ -960,8 +967,19 @@
         "nessun avviso GTT sul 4 per domenica 13/12 (t.me/s/gttavvisi): deviazioni tra Porta Nuova e Borgo Dora o scioperi"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18104451479553875",
+          "url": "https://www.instagram.com/p/Dg4q6X4DvFl/"
+        },
+        "fb": {
+          "id": "1441718615691796_122114543451556033",
+          "url": "https://www.facebook.com/1441718615691796_122114543451556033"
+        }
+      },
+      "published_at": "2026-12-13T10:32:16.667Z"
     },
     {
       "id": "2026-12-07-festivo",
@@ -1031,7 +1049,18 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18020161583987568",
+          "url": "https://www.instagram.com/p/Dg2CnQoDMvn/"
+        },
+        "fb": {
+          "id": "1441718615691796_122113996869556033",
+          "url": "https://www.facebook.com/1441718615691796_122113996869556033"
+        }
+      },
+      "published_at": "2026-12-12T10:01:21.114Z"
     },
     {
       "id": "2026-12-12-segui-il-tram",
@@ -1225,8 +1254,19 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18034738445688553",
+          "url": "https://www.instagram.com/reel/Dg0PkzPTtWi/"
+        },
+        "fb": {
+          "id": "1350961380452393",
+          "url": "https://www.facebook.com/1350961380452393"
+        }
+      },
+      "published_at": "2026-12-11T17:16:33.439Z"
     },
     {
       "id": "2026-12-15-reel-segui-il-mezzo",
@@ -1493,9 +1533,16 @@
         "11/12: ricontrollare orari e ritrovo su https://www.atts.to.it/eventi/20261213-18dicembre"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "18113004512258885",
+          "url": "https://www.instagram.com/stories/arrivato.app/4050376126983103725"
+        }
+      },
+      "published_at": "2026-12-12T08:01:30.348Z"
     },
     {
       "id": "2026-12-15-storia-concerto-conservatorio",

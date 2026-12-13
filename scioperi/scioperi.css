@@ -1,0 +1,35 @@
+/* Pagina /scioperi/: stessi vetri, colori e caratteri dell'app. Sopra a /style.css e come-arrivare.css.
+   Tutto a piena colonna: niente larghezze massime sui riquadri o sul testo. */
+.scioperi-pagina .guide-main p, .scioperi-pagina details > p { max-width: none; }
+.scioperi-pagina section, .scioperi-pagina .sciopero { margin: 0 0 20px; }
+.scioperi-pagina h2 { font-family: "Sora", "Manrope", system-ui, sans-serif; letter-spacing: -0.02em; line-height: 1.25; }
+.risposta-sciopero, .sciopero, .avvisi-gtt, .cosa-fare {
+  padding: 18px 20px; border-radius: 26px;
+  background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 40px rgba(16, 32, 64, 0.1);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.risposta-sciopero h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); margin: 0 0 8px; }
+.risposta-sciopero .stato { margin: 0; font-weight: 600; color: rgba(12, 18, 32, 0.72); line-height: 1.5; }
+.sciopero h3 { font-family: "Sora", "Manrope", system-ui, sans-serif; font-size: 1.15rem; margin: 0 0 12px; line-height: 1.3; }
+.sciopero dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+.sciopero dt { font-weight: 800; color: rgba(12, 18, 32, 0.72); }
+.sciopero dd { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.sciopero.non-coinvolta { opacity: 0.85; }
+.nota-gtt { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: rgba(0, 85, 58, 0.1); color: #00553a; font-weight: 800; }
+.scioperi-pagina .fonte { margin: 12px 0 0; font-size: 0.86rem; font-weight: 700; color: rgba(12, 18, 32, 0.62); }
+.avvisi-gtt h2, .cosa-fare h2 { font-size: 1.15rem; margin: 0 0 12px; }
+.avvisi-gtt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.avvisi-gtt li { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.78); }
+.avvisi-gtt li p { margin: 0 0 4px; line-height: 1.5; }
+.avvisi-gtt .quando { font-size: 0.86rem; font-weight: 800; color: rgba(12, 18, 32, 0.62); }
+.cosa-fare p { margin: 0 0 12px; line-height: 1.5; }
+.cosa-fare p:last-child { margin: 0; }
+.scioperi-domande { margin: 36px 0 8px; }
+.scioperi-domande details { background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 18px; padding: 0 18px; margin-bottom: 10px; }
+.scioperi-domande summary { cursor: pointer; padding: 14px 0; font-weight: 800; }
+.scioperi-domande details p { margin: 0 0 14px; line-height: 1.55; }
+@media (max-width: 640px) {
+  .sciopero dl { grid-template-columns: 1fr; gap: 2px; }
+  .sciopero dd { margin-bottom: 8px; }
+}

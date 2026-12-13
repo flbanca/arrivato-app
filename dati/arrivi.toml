@@ -1,0 +1,4 @@
+# Arrivi in fermata sul sito (home e /arrivi/), spec flbanca/arrivato docs/superpowers/specs/2026-12-13-arrivi-sito-design.md.
+# Interruttore di emergenza: false spegne gli arrivi al prossimo build (la ricerca lascia il posto
+# all'invito all'app). Da usare se Muoversi a Torino cambia il servizio o ci chiede di fermarci.
+attivo = true

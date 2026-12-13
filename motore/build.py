@@ -17,10 +17,13 @@ from .layout import BASE, e, head, piede, testata
 from .motivo import motivo_svg
 from .luogo import Luogo, carica_luogo
 from .posto import Posto, carica_posto
+from .arrivi import attivo as arrivi_attivo, dumps_indice, indice_fermate, pagina_arrivi
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
+from . import scioperi
+from . import fermate as pagine_fermate
 
-ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", ".claude", ".htmlvalidate.json", ".gitignore"}
+ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", "worker", ".claude", ".htmlvalidate.json", ".gitignore", scioperi.FILE_DATI}
 
 
 def _ignora_per(radice: Path):
@@ -151,6 +154,9 @@ def controlla(radice: Path) -> list[str]:
     eventi = carica_eventi(radice, gtfs, luoghi, posti)
     locali = carica_locali(radice, gtfs)
     carica_rimandi(radice)
+    arrivi_attivo(radice)
+    if scioperi.INIZIO_AVVISO not in (radice / "index.html").read_text(encoding="utf-8"):
+        raise SchedaError("index.html: mancano i marcatori dell'avviso sciopero", "index.html")
     avvisi: list[str] = []
     raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
     carica_impostazioni(radice, avvisi)
@@ -227,9 +233,34 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
             raise SchedaError(f"il rimando da {r['da']} coprirebbe una pagina che esiste già", "dati/rimandi.toml")
         ponte.parent.mkdir(parents=True, exist_ok=True)
         ponte.write_text(pagina_ponte(r["a"]), encoding="utf-8")
+    grezze = json.loads((radice / "dati" / "fermate.json").read_text(encoding="utf-8"))
+    (uscita / "arrivi").mkdir(exist_ok=True)
+    (uscita / "arrivi" / "fermate.json").write_text(dumps_indice(indice_fermate(grezze, arrivi_attivo(radice))), encoding="utf-8")
+    (uscita / "arrivi" / "index.html").write_text(pagina_arrivi(), encoding="utf-8")
+    dati_scioperi = scioperi.carica(radice)
+    (uscita / "scioperi").mkdir(exist_ok=True)
+    (uscita / "scioperi" / "index.html").write_text(scioperi.pagina_scioperi(dati_scioperi, adesso), encoding="utf-8")
+    if dati_scioperi is not None:
+        (uscita / "scioperi" / "dati.json").write_text(json.dumps(dati_scioperi, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    home = uscita / "index.html"
+    home.write_text(scioperi.con_avviso(home.read_text(encoding="utf-8"), dati_scioperi, adesso.astimezone(scioperi.ROMA).date()), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")
     statiche = tomllib.loads((radice / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
-    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali), encoding="utf-8")
+    lastmod_fermate = next(p["lastmod"] for p in statiche if p["percorso"] == "fermate/")
+    pf = pagine_fermate.pubblicabili(grezze)
+    vicine = pagine_fermate.vicine_tutte(pf)
+    for f in pf:
+        d = uscita / "fermate" / f.codice
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(pagine_fermate.pagina_fermata(f, vicine[f.codice]), encoding="utf-8")
+    (uscita / "fermate" / "index.html").write_text(pagine_fermate.pagina_indice(pf), encoding="utf-8")
+    per_lettera = pagine_fermate.gruppi(pf)
+    for k, elenco in per_lettera.items():
+        d = uscita / "fermate" / "lettera" / k
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(pagine_fermate.pagina_lettera(k, elenco, list(per_lettera)), encoding="utf-8")
+    url_fermate = [(f"fermate/lettera/{k}/", lastmod_fermate) for k in per_lettera] + [(f"fermate/{f.codice}/", lastmod_fermate) for f in pf]
+    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali, url_fermate), encoding="utf-8")
     (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso, locali), encoding="utf-8")
     (uscita / "consigli").mkdir(exist_ok=True)
     (uscita / "consigli" / "feed.json").write_text(dumps(feed), encoding="utf-8")
