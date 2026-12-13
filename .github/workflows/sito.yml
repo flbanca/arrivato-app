@@ -49,13 +49,6 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         run: TZ=America/New_York python -m unittest discover -s tests -v
 
-      - name: PROVA TEMPORANEA raggiungibilità fonti
-        continue-on-error: true
-        run: |
-          for u in https://scioperi.mit.gov.it/mit2/public/scioperi/rss http://scioperi.mit.gov.it/mit2/public/scioperi/rss https://www.cgsse.it/calendario-scioperi https://www.mit.gov.it/; do
-            curl -s -o /dev/null -m 60 -w "$u %{http_code} %{time_total}s\n" -A "arrivaTO-site/1.0 (unofficial; +https://arriva-to.it/)" "$u" || echo "$u FALLITO $?"
-          done
-
       - name: Scioperi dei mezzi (Ministero dei Trasporti e avvisi GTT)
         if: steps.ora.outputs.salta != 'true'
         continue-on-error: true

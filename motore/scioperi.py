@@ -155,6 +155,23 @@ def gtt_non_coinvolta(messaggi: list[dict], giorno: date) -> bool:
     return False
 
 
+def annunci_gtt(messaggi: list[dict], oggi: date) -> list[dict]:
+    """Gli scioperi che GTT annuncia sul canale («Venerdì 20 Novembre 2026 è previsto uno sciopero…»), da oggi in poi.
+    GTT li annuncia 3-4 giorni prima: è la fonte che arriva anche quando l'elenco del Ministero non risponde."""
+    per_giorno: dict[date, dict] = {}
+    for m in sorted(messaggi, key=lambda m: m["quando"]):
+        if not re.search(r"previst[oa] uno sciopero", m["testo"], re.I):
+            continue
+        scritto = datetime.fromisoformat(m["quando"]).astimezone(ROMA).date()
+        giorni = date_nominate(m["testo"], scritto.year) or ({scritto} if re.search(r"odiern|nella giornata", m["testo"], re.I) else set())
+        righe = m["testo"].split("\n")
+        for g in giorni:
+            if g >= oggi:
+                per_giorno[g] = {"id": f"gtt-{m['id']}", "post": m["id"], "giorno": g.isoformat(), "inizio": g.isoformat(),
+                                 "fine": g.isoformat(), "titolo": righe[0].strip().rstrip(".:"), "testo": "\n".join(righe[1:]).strip()}
+    return [per_giorno[g] for g in sorted(per_giorno)]
+
+
 # ---------- Dati per la pagina ----------
 
 def componi(rss: str | None, canale: str | None, adesso: datetime, precedente: dict | None = None) -> dict:
@@ -181,17 +198,19 @@ def componi(rss: str | None, canale: str | None, adesso: datetime, precedente: d
     if canale is not None:
         messaggi = leggi_canale(canale)
         avvisi = avvisi_sciopero(messaggi, adesso)
+        annunci = annunci_gtt(messaggi, adesso.astimezone(ROMA).date())
         fonti["gtt"] = {"ok": True, "letto": letto}
     else:
         messaggi = []
         avvisi = precedente.get("avvisi") or []
+        annunci = precedente.get("annunci") or []
         fonti["gtt"] = {"ok": False, "letto": (fonti.get("gtt") or {}).get("letto")}
     for s in scioperi or []:
         if canale is not None:
             s["gtt_non_coinvolta"] = gtt_non_coinvolta(messaggi, date.fromisoformat(s["giorno"]))
         else:
             s.setdefault("gtt_non_coinvolta", False)
-    return {"fonti": fonti, "scioperi": scioperi, "avvisi": avvisi}
+    return {"fonti": fonti, "scioperi": scioperi, "annunci": annunci, "avvisi": avvisi}
 
 
 def carica(radice: Path) -> dict | None:
@@ -223,9 +242,14 @@ def _modalita(s: dict) -> str:
 
 
 def prossimi(dati: dict | None, oggi: date) -> list[dict]:
-    if not dati or dati.get("scioperi") is None:
+    """Scioperi del Ministero più quelli annunciati da GTT in giorni che il Ministero non copre, in ordine di giorno."""
+    if not dati:
         return []
-    return [s for s in dati["scioperi"] if max(date.fromisoformat(s["giorno"]), date.fromisoformat(s["fine"])) >= oggi]
+    mit = dati.get("scioperi") or []
+    giorni_mit = {s["giorno"] for s in mit}
+    tutti = mit + [a for a in dati.get("annunci") or [] if a["giorno"] not in giorni_mit]
+    tutti = [s for s in tutti if max(date.fromisoformat(s["giorno"]), date.fromisoformat(s["fine"])) >= oggi]
+    return sorted(tutti, key=lambda s: (s["giorno"], s["id"]))
 
 
 def titolo_sciopero(s: dict, oggi: date) -> str:
@@ -238,11 +262,13 @@ def titolo_sciopero(s: dict, oggi: date) -> str:
 
 
 def risposta(dati: dict | None, oggi: date) -> str:
-    if not dati or dati.get("scioperi") is None:
-        return "In questo momento non riusciamo a leggere l’elenco ufficiale degli scioperi."
     lista = [s for s in prossimi(dati, oggi) if not s.get("gtt_non_coinvolta")]
     if not lista:
-        return "Nessuno sciopero dei mezzi in programma a Torino."
+        if dati and dati.get("scioperi") is not None:
+            return "Nessuno sciopero dei mezzi in programma a Torino."
+        if dati and (dati.get("fonti") or {}).get("gtt", {}).get("letto"):
+            return "GTT non ha annunciato scioperi per i prossimi giorni."
+        return "In questo momento non riusciamo a leggere le notizie sugli scioperi."
     s = lista[0]
     g = date.fromisoformat(s["giorno"])
     if g == oggi:
@@ -303,7 +329,21 @@ DOMANDE = [
 ]
 
 
+def _quando(g: date, oggi: date) -> str:
+    return "Oggi" if g == oggi else "Domani" if g == oggi + timedelta(days=1) else giorno_lungo(g).capitalize()
+
+
+def _scheda_gtt(a: dict, oggi: date) -> str:
+    titolo = f"{_quando(date.fromisoformat(a['giorno']), oggi)}: {a['titolo'][:1].lower() + a['titolo'][1:]}"
+    paragrafi = "".join(f"        <p>{e(r)}</p>\n" for r in a["testo"].split("\n") if r)
+    return (f'      <article class="sciopero">\n        <h3>{e(titolo)}</h3>\n{paragrafi}'
+            f'        <p class="fonte">Fonte: {link_esterno("https://t.me/gttavvisi/" + a["post"], "avviso GTT")}</p>\n'
+            f'      </article>')
+
+
 def _scheda(s: dict, oggi: date) -> str:
+    if "post" in s:
+        return _scheda_gtt(s, oggi)
     righe = []
     if s.get("gtt_non_coinvolta"):
         righe.append('<p class="nota-gtt">Secondo gli avvisi GTT, GTT non è coinvolta in questo sciopero.</p>')
@@ -342,9 +382,13 @@ def pagina_scioperi(dati: dict | None, adesso: datetime) -> str:
     schede = "\n".join(_scheda(s, oggi) for s in lista)
     fonti = (dati or {}).get("fonti") or {}
     mit_letto = _quando_letto((fonti.get("mit") or {}).get("letto"))
-    stato = f"Elenco del Ministero letto {mit_letto}."
-    if dati and not (fonti.get("mit") or {}).get("ok", False) and dati.get("scioperi") is not None:
-        stato += " Stamattina il Ministero non ha risposto: è l’ultima lettura riuscita."
+    if dati and dati.get("scioperi") is not None:
+        stato = e(f"Elenco del Ministero letto {mit_letto}.")
+        if not (fonti.get("mit") or {}).get("ok", False):
+            stato += e(" Stamattina il Ministero non ha risposto: è l’ultima lettura riuscita.")
+    else:
+        stato = (e(f"Avvisi GTT letti {_quando_letto((fonti.get('gtt') or {}).get('letto'))}. GTT annuncia gli scioperi "
+                   "pochi giorni prima; quelli più lontani sono nell’") + link_esterno(MIT_PAGINA, "elenco del Ministero dei Trasporti") + ".")
     avvisi = (dati or {}).get("avvisi") or []
     sezione_avvisi = ""
     if avvisi:
@@ -366,7 +410,7 @@ def pagina_scioperi(dati: dict | None, adesso: datetime) -> str:
       </div>
       <section class="risposta-sciopero" aria-labelledby="risposta">
         <h2 id="risposta">{e(risposta(dati, oggi))}</h2>
-        <p class="stato">{e(stato)} Fasce di garanzia e dettagli di GTT: {link_esterno(GTT_AVVISI, "avvisi e informazioni di servizio GTT")}.</p>
+        <p class="stato">{stato} Fasce di garanzia e dettagli di GTT: {link_esterno(GTT_AVVISI, "avvisi e informazioni di servizio GTT")}.</p>
       </section>
 {schede}
 {sezione_avvisi}      <section class="cosa-fare" aria-labelledby="cosa-fare">

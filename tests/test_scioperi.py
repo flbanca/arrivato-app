@@ -4,7 +4,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from motore.scioperi import (
-    ROMA, FINE_AVVISO, INIZIO_AVVISO, TITOLO, avviso_home, avvisi_sciopero, componi, con_avviso,
+    ROMA, FINE_AVVISO, INIZIO_AVVISO, TITOLO, annunci_gtt, avviso_home, avvisi_sciopero, componi, con_avviso,
     giorno_mezzi, gtt_non_coinvolta, leggi_canale, leggi_rss, pagina_scioperi, riguarda_torino, risposta,
 )
 
@@ -85,7 +85,35 @@ class TestComponi(unittest.TestCase):
     def test_nessuna_lettura_mai(self):
         d = componi(None, None, ADESSO, None)
         self.assertIsNone(d["scioperi"])
-        self.assertEqual(risposta(d, ADESSO.date()), "In questo momento non riusciamo a leggere l’elenco ufficiale degli scioperi.")
+        self.assertEqual(risposta(d, ADESSO.date()), "In questo momento non riusciamo a leggere le notizie sugli scioperi.")
+
+    def test_solo_gtt_senza_annunci(self):
+        d = componi(None, CANALE, ADESSO, None)
+        self.assertEqual(risposta(d, ADESSO.date()), "GTT non ha annunciato scioperi per i prossimi giorni.")
+        self.assertIn("elenco del Ministero dei Trasporti</a>", pagina_scioperi(d, ADESSO))
+
+
+class TestAnnunciGtt(unittest.TestCase):
+    ADESSO = datetime(2026, 11, 17, 6, 0, tzinfo=ROMA)
+
+    def test_lo_sciopero_annunciato_da_gtt(self):
+        a = annunci_gtt(leggi_canale(CANALE), self.ADESSO.date())
+        self.assertEqual([(x["giorno"], x["titolo"], x["post"]) for x in a], [("2026-11-20", "Sciopero nazionale di 24 ore", "22093")])
+        self.assertEqual(annunci_gtt(leggi_canale(CANALE), date(2026, 11, 21)), [])
+
+    def test_quando_il_ministero_non_risponde(self):
+        d = componi(None, CANALE, self.ADESSO, None)
+        self.assertEqual(risposta(d, self.ADESSO.date()), "Il prossimo sciopero che può fermare i mezzi a Torino è venerdì 20 novembre.")
+        self.assertIn("Domani sciopero dei mezzi", avviso_home(d, date(2026, 11, 19)))
+        p = pagina_scioperi(d, self.ADESSO)
+        self.assertIn("Venerdì 20 novembre: sciopero nazionale di 24 ore", p)
+        self.assertIn('href="https://t.me/gttavvisi/22093"', p)
+
+    def test_niente_doppioni_con_il_ministero(self):
+        d = componi(None, CANALE, self.ADESSO, None)
+        d["scioperi"] = [{"id": "1", "giorno": "2026-11-20", "inizio": "2026-11-20", "fine": "2026-11-20", "settore": "Trasporto pubblico locale",
+                          "regione": "Italia", "provincia": "Tutte", "modalita": "24 ORE", "sindacati": "X", "categoria": "Y"}]
+        self.assertEqual(pagina_scioperi(d, self.ADESSO).count('<article class="sciopero'), 1)
 
 
 class TestAvvisoHome(unittest.TestCase):
