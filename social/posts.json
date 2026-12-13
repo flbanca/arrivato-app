@@ -967,8 +967,19 @@
         "nessun avviso GTT sul 4 per domenica 13/12 (t.me/s/gttavvisi): deviazioni tra Porta Nuova e Borgo Dora o scioperi"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18104451479553875",
+          "url": "https://www.instagram.com/p/Dg4q6X4DvFl/"
+        },
+        "fb": {
+          "id": "1441718615691796_122114543451556033",
+          "url": "https://www.facebook.com/1441718615691796_122114543451556033"
+        }
+      },
+      "published_at": "2026-12-13T10:32:16.667Z"
     },
     {
       "id": "2026-12-07-festivo",
