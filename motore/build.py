@@ -20,8 +20,9 @@ from .posto import Posto, carica_posto
 from .arrivi import attivo as arrivi_attivo, dumps_indice, indice_fermate, pagina_arrivi
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
+from . import scioperi
 
-ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", ".claude", ".htmlvalidate.json", ".gitignore"}
+ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", ".claude", ".htmlvalidate.json", ".gitignore", scioperi.FILE_DATI}
 
 
 def _ignora_per(radice: Path):
@@ -153,6 +154,8 @@ def controlla(radice: Path) -> list[str]:
     locali = carica_locali(radice, gtfs)
     carica_rimandi(radice)
     arrivi_attivo(radice)
+    if scioperi.INIZIO_AVVISO not in (radice / "index.html").read_text(encoding="utf-8"):
+        raise SchedaError("index.html: mancano i marcatori dell'avviso sciopero", "index.html")
     avvisi: list[str] = []
     raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
     carica_impostazioni(radice, avvisi)
@@ -233,6 +236,13 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     (uscita / "arrivi").mkdir(exist_ok=True)
     (uscita / "arrivi" / "fermate.json").write_text(dumps_indice(indice_fermate(grezze, arrivi_attivo(radice))), encoding="utf-8")
     (uscita / "arrivi" / "index.html").write_text(pagina_arrivi(), encoding="utf-8")
+    dati_scioperi = scioperi.carica(radice)
+    (uscita / "scioperi").mkdir(exist_ok=True)
+    (uscita / "scioperi" / "index.html").write_text(scioperi.pagina_scioperi(dati_scioperi, adesso), encoding="utf-8")
+    if dati_scioperi is not None:
+        (uscita / "scioperi" / "dati.json").write_text(json.dumps(dati_scioperi, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    home = uscita / "index.html"
+    home.write_text(scioperi.con_avviso(home.read_text(encoding="utf-8"), dati_scioperi, adesso.astimezone(scioperi.ROMA).date()), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")
     statiche = tomllib.loads((radice / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
     (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali), encoding="utf-8")

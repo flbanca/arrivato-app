@@ -15,7 +15,6 @@
   box-shadow: 0 18px 40px rgba(16, 32, 64, 0.1);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  max-width: 560px;
   color: var(--a-ink);
   /* Il vetro (backdrop-filter) chiude la tendina dentro il riquadro: il riquadro intero sta sopra
      a quello che viene dopo nella pagina, così i suggerimenti coprono le domande e la testata. */
@@ -73,3 +72,9 @@
 .arrivi-domande details { background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 18px; padding: 0 18px; margin-bottom: 10px; }
 .arrivi-domande summary { cursor: pointer; padding: 14px 0; font-weight: 800; }
 .arrivi-domande details p { margin: 0 0 14px; line-height: 1.55; }
+
+/* Home: la riga che avvisa di uno sciopero nei prossimi 3 giorni (la scrive il build, motore/scioperi.py). */
+.avviso-sciopero { margin: 0 0 14px; }
+.avviso-sciopero a { display: block; padding: 14px 18px; border-radius: 18px; background: #fff4d6; border: 1px solid #f1d38a; color: #4a3200; font-weight: 700; text-decoration: none; line-height: 1.4; }
+.avviso-sciopero a:hover, .avviso-sciopero a:focus-visible { background: #ffecb8; }
+.avviso-sciopero b { font-weight: 800; }
