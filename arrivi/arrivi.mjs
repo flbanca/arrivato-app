@@ -1,5 +1,5 @@
 // Arrivi in fermata sul sito: la casella, i suggerimenti e i passaggi in tempo reale.
-// Vale per ogni <section data-arrivi> della pagina (home e /arrivi/).
+// Vale per ogni <section data-arrivi> della pagina (home, /arrivi/ e /fermate/<numero>/).
 // Regole come nell'app: dati di Muoversi a Torino tenuti 25 secondi, aggiornamento ogni 30 secondi
 // solo con la pagina visibile. Insieme ai passaggi chiediamo al Worker arrivato-mezzi quali corse hanno un mezzo
 // (regola «Nessun mezzo in vista» dell'app 1.7): al massimo due richieste per volta. Niente cookie, niente salvato.
@@ -74,6 +74,7 @@ function avvia(box) {
   const annuncio = box.querySelector(".arrivi-annuncio");
   const dopo = box.querySelector(".arrivi-dopo");
   const paginaIntera = box.hasAttribute("data-pagina");
+  const propria = box.dataset.fermata || null; // nella pagina di una fermata: il suo numero
   if (!input || !lista || !esito) return;
 
   let suggeriti = [];
@@ -196,9 +197,10 @@ function avvia(box) {
         ul.append(li);
       });
       parti.push(ul);
-      if (!paginaIntera) {
-        const tutti = el("a", "arrivi-tutti", "Vedi tutti i passaggi");
-        tutti.href = "/arrivi/?fermata=" + encodeURIComponent(attuale.codice);
+      if (attuale.codice !== propria && (attuale.linee || []).length) {
+        // Ogni fermata con linee ha la sua pagina: lì ci sono tutti i passaggi, le linee e le fermate vicine.
+        const tutti = el("a", "arrivi-tutti", paginaIntera ? "Pagina della fermata" : "Vedi tutti i passaggi");
+        tutti.href = "/fermate/" + encodeURIComponent(attuale.codice) + "/";
         parti.push(tutti);
       }
     } else if (primoDopo) {
@@ -281,7 +283,7 @@ function avvia(box) {
   input.addEventListener("blur", () => setTimeout(chiudi, 150));
 
   // /arrivi/?fermata=376: si apre già sulla fermata.
-  const codice = paginaIntera ? codiceDaIndirizzo(location.search) : null;
+  const codice = propria || (paginaIntera ? codiceDaIndirizzo(location.search) : null);
   if (codice) {
     caricaIndice().then((dati) => {
       if (!dati.attivo) return sospeso();

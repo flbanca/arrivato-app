@@ -69,10 +69,12 @@ def dumps_indice(indice: dict) -> str:
     return json.dumps(indice, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-def riquadro(ident: str, campagna: str, corta: bool, pagina: bool, rientro: str = "      ") -> str:
-    """Il riquadro della ricerca: identico nella home (corta) e nella pagina /arrivi/ (pagina)."""
+def riquadro(ident: str, campagna: str, corta: bool, pagina: bool, rientro: str = "      ", fermata: str | None = None) -> str:
+    """Il riquadro della ricerca: identico nella home (corta), nella pagina /arrivi/ (pagina) e nelle pagine delle
+    fermate (fermata: si apre già su quella fermata)."""
     attributi = " data-corta" if corta else ""
     attributi += " data-pagina" if pagina else ""
+    attributi += f' data-fermata="{e(fermata)}"' if fermata else ""
     righe = f'''<section class="arrivi" data-arrivi{attributi} aria-labelledby="{ident}-titolo">
   <h2 id="{ident}-titolo">Quando passa alla tua fermata?</h2>
   <div class="arrivi-cerca">
@@ -118,6 +120,7 @@ def pagina_arrivi() -> str:
         <p class="sottotitolo">{e(LEDE)}</p>
       </div>
 {riquadro("arrivi", "sito-arrivi", corta=False, pagina=True)}
+      <p class="arrivi-elenco"><a class="arrivi-tutti" href="/fermate/">Tutte le fermate GTT, per nome</a></p>
       <section class="arrivi-domande" aria-labelledby="domande">
         <h2 id="domande">Domande</h2>
 {domande}

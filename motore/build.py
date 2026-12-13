@@ -21,6 +21,7 @@ from .arrivi import attivo as arrivi_attivo, dumps_indice, indice_fermate, pagin
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
 from . import scioperi
+from . import fermate as pagine_fermate
 
 ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", "worker", ".claude", ".htmlvalidate.json", ".gitignore", scioperi.FILE_DATI}
 
@@ -245,7 +246,21 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
     home.write_text(scioperi.con_avviso(home.read_text(encoding="utf-8"), dati_scioperi, adesso.astimezone(scioperi.ROMA).date()), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")
     statiche = tomllib.loads((radice / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
-    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali), encoding="utf-8")
+    lastmod_fermate = next(p["lastmod"] for p in statiche if p["percorso"] == "fermate/")
+    pf = pagine_fermate.pubblicabili(grezze)
+    vicine = pagine_fermate.vicine_tutte(pf)
+    for f in pf:
+        d = uscita / "fermate" / f.codice
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(pagine_fermate.pagina_fermata(f, vicine[f.codice]), encoding="utf-8")
+    (uscita / "fermate" / "index.html").write_text(pagine_fermate.pagina_indice(pf), encoding="utf-8")
+    per_lettera = pagine_fermate.gruppi(pf)
+    for k, elenco in per_lettera.items():
+        d = uscita / "fermate" / "lettera" / k
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(pagine_fermate.pagina_lettera(k, elenco, list(per_lettera)), encoding="utf-8")
+    url_fermate = [(f"fermate/lettera/{k}/", lastmod_fermate) for k in per_lettera] + [(f"fermate/{f.codice}/", lastmod_fermate) for f in pf]
+    (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali, url_fermate), encoding="utf-8")
     (uscita / "llms.txt").write_text(aggiorna_llms((radice / "llms.txt").read_text(encoding="utf-8"), luoghi, gtfs, eventi, adesso, locali), encoding="utf-8")
     (uscita / "consigli").mkdir(exist_ok=True)
     (uscita / "consigli" / "feed.json").write_text(dumps(feed), encoding="utf-8")

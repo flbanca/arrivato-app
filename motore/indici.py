@@ -13,7 +13,8 @@ from .luogo import Luogo
 from .pagine import BASE
 from .testo import testo_semplice
 
-def sitemap(luoghi: list[Luogo], statiche: list[dict], oggi: date, eventi: list[Evento] = (), locali=None) -> str:
+def sitemap(luoghi: list[Luogo], statiche: list[dict], oggi: date, eventi: list[Evento] = (), locali=None, altre=()) -> str:
+    """altre: [(percorso, lastmod)] già pronte, per esempio le pagine delle fermate."""
     voci = [(f"{BASE}{p['percorso']}", p["lastmod"]) for p in statiche]
     ultimo = max((l.ultimo_controllo for l in luoghi), default=oggi)
     voci.append((f"{BASE}come-arrivare/", ultimo))
@@ -28,6 +29,7 @@ def sitemap(luoghi: list[Luogo], statiche: list[dict], oggi: date, eventi: list[
     if locali is not None:
         voci.append((f"{BASE}locali/", max((a.ultimo_controllo for a in locali), default=oggi)))
         voci += [(f"{BASE}locali/{a.slug}.html", a.ultimo_controllo) for a in sorted(locali, key=lambda a: a.slug)]
+    voci += [(f"{BASE}{p}", d) for p, d in altre]
     righe = "\n".join(f"  <url><loc>{u}</loc><lastmod>{d.isoformat()}</lastmod></url>" for u, d in voci)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{righe}\n</urlset>\n'
 
