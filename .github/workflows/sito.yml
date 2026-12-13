@@ -49,6 +49,11 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         run: TZ=America/New_York python -m unittest discover -s tests -v
 
+      - name: Scioperi dei mezzi (Ministero dei Trasporti e avvisi GTT)
+        if: steps.ora.outputs.salta != 'true'
+        continue-on-error: true
+        run: python scripts/scioperi.py --out _scioperi.json
+
       - name: Build del sito
         if: steps.ora.outputs.salta != 'true'
         run: python -m motore build --out _site
@@ -77,13 +82,13 @@ jobs:
       - name: HTML valido (regole di accessibilità comprese)
         if: steps.ora.outputs.salta != 'true'
         run: |
-          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/arrivi/index.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
+          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/arrivi/index.html _site/scioperi/index.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
 
       - name: Link interni e ancore
         if: steps.ora.outputs.salta != 'true'
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --include-fragments --index-files index.html --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
+          args: --offline --include-fragments --index-files index.html --root-dir "$GITHUB_WORKSPACE/_site" --no-progress _site/index.html _site/scioperi/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
           fail: true
 
       - name: Link esterni (solo rapporto)

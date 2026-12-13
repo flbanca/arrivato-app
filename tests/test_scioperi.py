@@ -1,0 +1,169 @@
+import json
+import unittest
+from datetime import date, datetime
+from pathlib import Path
+
+from motore.scioperi import (
+    ROMA, FINE_AVVISO, INIZIO_AVVISO, TITOLO, annunci_gtt, avviso_home, avvisi_sciopero, componi, con_avviso,
+    giorno_mezzi, gtt_non_coinvolta, leggi_canale, leggi_rss, pagina_scioperi, riguarda_torino, risposta,
+)
+
+DATI = Path(__file__).parent / "scioperi_dati"
+RSS = (DATI / "mit.rss").read_text(encoding="utf-8")
+CANALE = (DATI / "tg.html").read_text(encoding="utf-8")
+ADESSO = datetime(2026, 12, 13, 6, 0, tzinfo=ROMA)
+
+
+def per_id(voci):
+    return {s["id"]: s for s in voci}
+
+
+class TestMinistero(unittest.TestCase):
+    def test_legge_le_voci(self):
+        s = per_id(leggi_rss(RSS))["8682"]
+        self.assertEqual(s["inizio"], date(2027, 1, 21))
+        self.assertEqual(s["settore"], "Plurisettoriale")
+        self.assertEqual(s["regione"], "Italia")
+        self.assertIn("TPL: INTERA PRESTAZIONE DEL 22/1", s["modalita"])
+        self.assertEqual(s["sindacati"], "CUB TRASPORTI/SGB FERROVIE")
+
+    def test_solo_quello_che_ferma_i_mezzi_a_torino(self):
+        voci = per_id(leggi_rss(RSS))
+        self.assertTrue(riguarda_torino(voci["8682"]))   # più settori, nomina il TPL
+        self.assertTrue(riguarda_torino(voci["8653"]))
+        self.assertFalse(riguarda_torino(voci["8669"]))  # Piemonte, ma AMC di Casale (Alessandria)
+        self.assertFalse(riguarda_torino(voci["8665"]))  # AMT di Genova
+        self.assertFalse(riguarda_torino(voci["8594"]))  # aereo
+
+    def test_tpl_in_provincia_di_torino_e_nazionale(self):
+        base = {"settore": "Trasporto pubblico locale", "modalita": "4 ORE", "categoria": "PERSONALE AUTOFERROTRANVIERI"}
+        self.assertTrue(riguarda_torino({**base, "regione": "Piemonte", "provincia": "Torino"}))
+        self.assertTrue(riguarda_torino({**base, "regione": "Italia", "provincia": "Tutte"}))
+        self.assertTrue(riguarda_torino({**base, "regione": "Piemonte", "provincia": "Torino", "categoria": "PERSONALE SOC. GTT"}))
+        self.assertFalse(riguarda_torino({**base, "regione": "Piemonte", "provincia": "Torino", "categoria": "PERSONALE SOC. EXTRA.TO"}))
+
+    def test_il_giorno_dei_mezzi_negli_scioperi_di_piu_settori(self):
+        voci = per_id(leggi_rss(RSS))
+        self.assertEqual(giorno_mezzi(voci["8682"]), date(2027, 1, 22))  # «*TPL: INTERA PRESTAZIONE DEL 22/1»
+        self.assertEqual(giorno_mezzi(voci["8653"]), date(2027, 2, 2))   # «2/2 TPL E MARITTIMO», non il 3/2 aereo
+
+    def test_il_giorno_passa_all_anno_dopo(self):
+        s = {"settore": "Generale", "inizio": date(2026, 12, 31), "modalita": "TPL: INTERA PRESTAZIONE DEL 1/1"}
+        self.assertEqual(giorno_mezzi(s), date(2027, 1, 1))
+
+
+class TestCanaleGtt(unittest.TestCase):
+    def test_legge_i_messaggi(self):
+        m = leggi_canale(CANALE)
+        self.assertEqual([x["id"] for x in m], ["20099", "22093", "22356", "22425"])
+        self.assertTrue(m[2]["testo"].startswith("Servizi regolari GTT\nGTT non è coinvolta"))
+
+    def test_avvisi_recenti_dal_piu_nuovo(self):
+        adesso = datetime(2026, 12, 5, 9, 0, tzinfo=ROMA)
+        self.assertEqual([a["id"] for a in avvisi_sciopero(leggi_canale(CANALE), adesso)], ["22425", "22356"])
+
+    def test_gtt_non_coinvolta(self):
+        m = leggi_canale(CANALE)
+        self.assertTrue(gtt_non_coinvolta(m, date(2026, 12, 4)))
+        self.assertFalse(gtt_non_coinvolta(m, date(2026, 11, 20)))
+
+
+class TestComponi(unittest.TestCase):
+    def test_tiene_solo_torino_con_il_giorno(self):
+        d = componi(RSS, CANALE, ADESSO)
+        self.assertEqual([(s["id"], s["giorno"]) for s in d["scioperi"]], [("8682", "2027-01-22"), ("8653", "2027-02-02")])
+        self.assertTrue(d["fonti"]["mit"]["ok"] and d["fonti"]["gtt"]["ok"])
+        json.dumps(d)  # il file deve essere JSON
+
+    def test_una_fonte_giu_riusa_la_lettura_precedente(self):
+        prima = componi(RSS, CANALE, ADESSO)
+        dopo = componi(None, CANALE, datetime(2026, 12, 14, 6, 0, tzinfo=ROMA), prima)
+        self.assertFalse(dopo["fonti"]["mit"]["ok"])
+        self.assertEqual(dopo["fonti"]["mit"]["letto"], prima["fonti"]["mit"]["letto"])
+        self.assertEqual(dopo["scioperi"], prima["scioperi"])
+
+    def test_nessuna_lettura_mai(self):
+        d = componi(None, None, ADESSO, None)
+        self.assertIsNone(d["scioperi"])
+        self.assertEqual(risposta(d, ADESSO.date()), "In questo momento non riusciamo a leggere le notizie sugli scioperi.")
+
+    def test_solo_gtt_senza_annunci(self):
+        d = componi(None, CANALE, ADESSO, None)
+        self.assertEqual(risposta(d, ADESSO.date()), "GTT non ha annunciato scioperi per i prossimi giorni.")
+        self.assertIn("elenco del Ministero dei Trasporti</a>", pagina_scioperi(d, ADESSO))
+
+
+class TestAnnunciGtt(unittest.TestCase):
+    ADESSO = datetime(2026, 11, 17, 6, 0, tzinfo=ROMA)
+
+    def test_lo_sciopero_annunciato_da_gtt(self):
+        a = annunci_gtt(leggi_canale(CANALE), self.ADESSO.date())
+        self.assertEqual([(x["giorno"], x["titolo"], x["post"]) for x in a], [("2026-11-20", "Sciopero nazionale di 24 ore", "22093")])
+        self.assertEqual(annunci_gtt(leggi_canale(CANALE), date(2026, 11, 21)), [])
+
+    def test_quando_il_ministero_non_risponde(self):
+        d = componi(None, CANALE, self.ADESSO, None)
+        self.assertEqual(risposta(d, self.ADESSO.date()), "Il prossimo sciopero che può fermare i mezzi a Torino è venerdì 20 novembre.")
+        self.assertIn("Domani sciopero dei mezzi", avviso_home(d, date(2026, 11, 19)))
+        p = pagina_scioperi(d, self.ADESSO)
+        self.assertIn("Venerdì 20 novembre: sciopero nazionale di 24 ore", p)
+        self.assertIn('href="https://t.me/gttavvisi/22093"', p)
+
+    def test_niente_doppioni_con_il_ministero(self):
+        d = componi(None, CANALE, self.ADESSO, None)
+        d["scioperi"] = [{"id": "1", "giorno": "2026-11-20", "inizio": "2026-11-20", "fine": "2026-11-20", "settore": "Trasporto pubblico locale",
+                          "regione": "Italia", "provincia": "Tutte", "modalita": "24 ORE", "sindacati": "X", "categoria": "Y"}]
+        self.assertEqual(pagina_scioperi(d, self.ADESSO).count('<article class="sciopero'), 1)
+
+
+class TestAvvisoHome(unittest.TestCase):
+    HOME = f"<p>prima</p>\n{INIZIO_AVVISO}{FINE_AVVISO}\n<p>dopo</p>"
+
+    def test_compare_nei_tre_giorni_prima(self):
+        d = componi(RSS, CANALE, ADESSO)
+        self.assertEqual(avviso_home(d, date(2027, 1, 18)), "")
+        self.assertIn("venerdì 22 gennaio", avviso_home(d, date(2027, 1, 19)).lower())
+        self.assertIn("Domani sciopero dei mezzi", avviso_home(d, date(2027, 1, 21)))
+        self.assertIn("Oggi sciopero dei mezzi", avviso_home(d, date(2027, 1, 22)))
+        self.assertIn('href="scioperi/"', avviso_home(d, date(2027, 1, 22)))
+
+    def test_non_compare_se_gtt_non_e_coinvolta(self):
+        d = componi(RSS, CANALE, ADESSO)
+        d["scioperi"][0]["gtt_non_coinvolta"] = True
+        self.assertEqual(avviso_home(d, date(2027, 1, 22)), "")
+
+    def test_sostituisce_tra_i_marcatori(self):
+        d = componi(RSS, CANALE, ADESSO)
+        uno = con_avviso(self.HOME, d, date(2027, 1, 22))
+        self.assertIn("avviso-sciopero", uno)
+        self.assertEqual(con_avviso(uno, d, date(2027, 3, 1)), self.HOME)  # il giorno dopo sparisce
+
+    def test_senza_marcatori_si_ferma(self):
+        with self.assertRaises(ValueError):
+            con_avviso("<p>home</p>", None, ADESSO.date())
+
+
+class TestPagina(unittest.TestCase):
+    def test_pagina_con_gli_scioperi(self):
+        p = pagina_scioperi(componi(RSS, CANALE, ADESSO), ADESSO)
+        self.assertIn(f"<title>{TITOLO}</title>", p)
+        self.assertIn('<link rel="canonical" href="https://arriva-to.it/scioperi/">', p)
+        self.assertIn("Il prossimo sciopero che può fermare i mezzi a Torino è venerdì 22 gennaio.", p)
+        self.assertIn("Martedì 2 febbraio: sciopero di più settori, mezzi compresi", p)
+        self.assertIn('"@type": "FAQPage"', p)
+        self.assertIn('href="/arrivi/"', p)
+        self.assertIn("TPL: intera prestazione del 22/1", p)
+        self.assertNotIn("al lunedì 1 febbraio", p)
+
+    def test_pagina_senza_dati(self):
+        p = pagina_scioperi(None, ADESSO)
+        self.assertIn("non riusciamo a leggere", p)
+        self.assertNotIn('class="sciopero', p)
+
+    def test_scioperi_passati_spariscono(self):
+        p = pagina_scioperi(componi(RSS, CANALE, ADESSO), datetime(2027, 3, 1, 6, 0, tzinfo=ROMA))
+        self.assertIn("Nessuno sciopero dei mezzi in programma a Torino.", p)
+
+
+if __name__ == "__main__":
+    unittest.main()
