@@ -1,0 +1,71 @@
+/* Arrivi in fermata sul sito: il riquadro della home e della pagina /arrivi/.
+   Colori e caratteri dell'app: vetro chiaro, blu arrivaTO, Sora per i titoli, Manrope per il testo. */
+.arrivi {
+  --a-ink: #0c1220;
+  --a-faint: rgba(12, 18, 32, 0.62);
+  --a-muted: rgba(12, 18, 32, 0.72);
+  --a-blu: #1a6cff;
+  --a-blu-scuro: #0f4fd0;
+  --a-live: #00553a;
+  margin: 0 0 22px;
+  padding: 18px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 40px rgba(16, 32, 64, 0.1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  max-width: 560px;
+  color: var(--a-ink);
+}
+.arrivi h2 { font-family: "Sora", "Manrope", system-ui, sans-serif; font-size: 1.1rem; letter-spacing: -0.02em; margin: 0 0 12px; line-height: 1.25; }
+.arrivi-cerca { position: relative; }
+.arrivi-campo { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 52px; border-radius: 16px; background: #fff; border: 2px solid var(--a-blu); cursor: text; }
+.arrivi-campo:focus-within { box-shadow: 0 0 0 4px rgba(26, 108, 255, 0.22); }
+.arrivi-campo svg { width: 22px; height: 22px; fill: none; stroke: var(--a-blu-scuro); stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.arrivi-campo input { border: 0; outline: 0; font: inherit; font-size: 1.05rem; font-weight: 700; width: 100%; min-width: 0; background: transparent; color: var(--a-ink); padding: 12px 0; }
+.arrivi-campo input::placeholder { color: var(--a-faint); font-weight: 600; }
+.arrivi-sugg { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: 340px; overflow-y: auto; border-radius: 18px; background: #fff; box-shadow: 0 18px 40px rgba(16, 32, 64, 0.18); }
+.arrivi-sug { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+.arrivi-sug[aria-selected="true"], .arrivi-sug:hover { background: rgba(26, 108, 255, 0.1); }
+.arrivi-sug-nome b { font-weight: 800; }
+.arrivi-sug-info { font-size: 0.86rem; font-weight: 600; color: var(--a-muted); }
+.arrivi-nessuna { padding: 10px 12px; font-weight: 700; color: var(--a-muted); }
+.arrivi .num, .arrivi .via { font-size: 0.86rem; font-weight: 700; color: var(--a-faint); }
+.arrivi-fermata { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; margin: 16px 2px 8px; }
+.arrivi-fermata b { font-family: "Sora", "Manrope", system-ui, sans-serif; font-size: 1.05rem; }
+.arrivi-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.arrivi-lista li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.78); }
+.arrivi .badge { display: inline-grid; place-items: center; min-width: 40px; height: 34px; padding: 0 8px; border-radius: 10px; font-family: "Sora", "Manrope", system-ui, sans-serif; font-weight: 700; font-size: 0.95rem; color: #fff; background: linear-gradient(180deg, #2b78ff, var(--a-blu-scuro)); }
+.arrivi .dir { font-weight: 700; }
+.arrivi .min { text-align: right; line-height: 1.1; }
+.arrivi .min b { display: block; font-family: "Sora", "Manrope", system-ui, sans-serif; font-size: 1.15rem; }
+.arrivi .min i { font-style: normal; font-size: 0.72rem; font-weight: 800; color: var(--a-faint); }
+.arrivi .min i.live { color: var(--a-live); }
+.arrivi-msg { margin: 16px 2px 0; font-weight: 700; color: var(--a-muted); line-height: 1.45; }
+.arrivi-riprova { margin-top: 10px; font: inherit; font-weight: 800; color: var(--a-blu-scuro); background: #fff; border: 2px solid var(--a-blu); border-radius: 12px; padding: 8px 16px; cursor: pointer; }
+.arrivi-tutti { display: inline-block; margin: 10px 2px 0; font-weight: 800; color: var(--a-blu-scuro); }
+.arrivi-dopo p { margin: 14px 2px 0; font-weight: 700; color: var(--a-muted); font-size: 0.95rem; line-height: 1.45; }
+.arrivi-dopo .arrivi-cta { display: inline-block; margin-top: 12px; padding: 13px 22px; border-radius: 999px; font-weight: 800; text-decoration: none; color: #fff; background: linear-gradient(180deg, #2b78ff, var(--a-blu-scuro)); box-shadow: 0 10px 24px rgba(15, 79, 208, 0.3); }
+.arrivi-fonte { margin: 12px 2px 0; font-size: 0.78rem; font-weight: 700; color: var(--a-faint); }
+.arrivi-annuncio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.arrivi.spento .arrivi-cerca { display: none; }
+
+/* Home: al massimo 5 passaggi, 3 sul telefono; gli altri nella pagina della fermata. */
+.arrivi[data-corta] .arrivi-lista li:nth-child(n+6) { display: none; }
+/* In home il pulsante per scaricare è subito sotto, nella testata: non lo ripetiamo. */
+.arrivi[data-corta] .arrivi-cta { display: none; }
+@media (max-width: 640px) {
+  .arrivi { padding: 16px; }
+  .arrivi[data-corta] .arrivi-lista li:nth-child(n+4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrivi-sug, .arrivi-campo { transition: none; }
+}
+
+/* Pagina /arrivi/: le domande sotto il riquadro. */
+.arrivi-pagina .arrivi { margin-top: 8px; }
+.arrivi-domande { margin: 36px 0 8px; }
+.arrivi-domande details { background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 18px; padding: 0 18px; margin-bottom: 10px; }
+.arrivi-domande summary { cursor: pointer; padding: 14px 0; font-weight: 800; }
+.arrivi-domande details p { margin: 0 0 14px; line-height: 1.55; }

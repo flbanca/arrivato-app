@@ -17,6 +17,7 @@ from .layout import BASE, e, head, piede, testata
 from .motivo import motivo_svg
 from .luogo import Luogo, carica_luogo
 from .posto import Posto, carica_posto
+from .arrivi import attivo as arrivi_attivo, dumps_indice, indice_fermate, pagina_arrivi
 from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_categoria, pagina_zona, zone_usate
 from .pagine import pagina_luogo
 
@@ -151,6 +152,7 @@ def controlla(radice: Path) -> list[str]:
     eventi = carica_eventi(radice, gtfs, luoghi, posti)
     locali = carica_locali(radice, gtfs)
     carica_rimandi(radice)
+    arrivi_attivo(radice)
     avvisi: list[str] = []
     raccogli_tips(luoghi, avvisi, eventi, None, gtfs)
     carica_impostazioni(radice, avvisi)
@@ -227,6 +229,10 @@ def build(radice: Path, uscita: Path, adesso: datetime) -> list[str]:
             raise SchedaError(f"il rimando da {r['da']} coprirebbe una pagina che esiste già", "dati/rimandi.toml")
         ponte.parent.mkdir(parents=True, exist_ok=True)
         ponte.write_text(pagina_ponte(r["a"]), encoding="utf-8")
+    grezze = json.loads((radice / "dati" / "fermate.json").read_text(encoding="utf-8"))
+    (uscita / "arrivi").mkdir(exist_ok=True)
+    (uscita / "arrivi" / "fermate.json").write_text(dumps_indice(indice_fermate(grezze, arrivi_attivo(radice))), encoding="utf-8")
+    (uscita / "arrivi" / "index.html").write_text(pagina_arrivi(), encoding="utf-8")
     (uscita / "come-arrivare" / "indice.json").write_text(json.dumps(indice_ricerca(luoghi, gtfs), ensure_ascii=False, indent=2), encoding="utf-8")
     statiche = tomllib.loads((radice / "dati" / "pagine-statiche.toml").read_text(encoding="utf-8"))["pagina"]
     (uscita / "sitemap.xml").write_text(sitemap(luoghi, statiche, adesso.date(), eventi, locali), encoding="utf-8")
