@@ -45,6 +45,11 @@
 .arrivi .min b { display: block; font-family: "Sora", "Manrope", system-ui, sans-serif; font-size: 1.15rem; }
 .arrivi .min i { font-style: normal; font-size: 0.72rem; font-weight: 800; color: var(--a-faint); }
 .arrivi .min i.live { color: var(--a-live); }
+/* «Nessun mezzo in vista» (regola dell'app 1.7): la riga resta al suo posto, più tenue, con la scritta. */
+.arrivi-lista li.fantasma { background: rgba(255, 255, 255, 0.45); }
+.arrivi-lista li.fantasma .badge { background: #5f6b7f; }
+.arrivi-lista li.fantasma .dir, .arrivi-lista li.fantasma .min b { color: var(--a-muted); }
+.arrivi-prossimo { margin: 0 2px 8px; font-weight: 700; color: var(--a-muted); line-height: 1.45; }
 .arrivi-msg { margin: 16px 2px 0; font-weight: 700; color: var(--a-muted); line-height: 1.45; }
 .arrivi-riprova { margin-top: 10px; font: inherit; font-weight: 800; color: var(--a-blu-scuro); background: #fff; border: 2px solid var(--a-blu); border-radius: 12px; padding: 8px 16px; cursor: pointer; }
 .arrivi-tutti { display: inline-block; margin: 10px 2px 0; font-weight: 800; color: var(--a-blu-scuro); }

@@ -11,7 +11,7 @@ export const QUERY = `query Arrivi($id: String!) {
     code
     stoptimesWithoutPatterns(numberOfDepartures: 24, timeRange: 10800) {
       realtime realtimeState scheduledArrival realtimeArrival serviceDay headsign
-      trip { route { shortName } }
+      trip { gtfsId route { shortName } }
     }
   }
 }`;
@@ -81,7 +81,8 @@ export function passaggi(righe, adesso) {
       if (!linea || !r.serviceDay || r.scheduledArrival == null) return null;
       const arrivo = r.serviceDay + (r.realtimeArrival != null ? r.realtimeArrival : r.scheduledArrival);
       const live = r.realtime === true || String(r.realtimeState || "").toUpperCase() === "UPDATED";
-      return { linea, direzione: direzione(r.headsign), arrivo, live };
+      const corsa = r.trip.gtfsId ? String(r.trip.gtfsId).replace(/^gtt:/, "") : null;
+      return { linea, direzione: direzione(r.headsign), arrivo, live, corsa };
     })
     .filter((p) => p && p.arrivo - adesso > -60)
     .sort((a, b) => a.arrivo - b.arrivo || a.linea.localeCompare(b.linea));
@@ -111,4 +112,51 @@ export function oraTorino(arrivo) {
 export function codiceDaIndirizzo(search) {
   const v = new URLSearchParams(search || "").get("fermata");
   return v && /^\d{1,6}$/.test(v.trim()) ? v.trim() : null;
+}
+
+// ---------- Arrivi affidabili: la regola dell'app iOS 1.7, identica ----------
+// Spec: docs/superpowers/specs/2026-12-12-arrivi-affidabili-design.md (repo flbanca/arrivato);
+// codice: arrivaTO/Reliability/ArrivalVerdict.swift. prove = la risposta del Worker arrivato-mezzi
+// ({ mezziAlle, corseInViaggio, corseSenzaPosizione, lineeSenzaCorsa, previsioniAlle, corsePreviste }) o null.
+
+export const MEZZI = "https://arrivato-mezzi.old-math-109c.workers.dev/mezzi.json";
+export const ORIZZONTE_FANTASMA = 12 * 60; // secondi: più in là, l'assenza dai feed non vuol dire niente
+export const ETA_MASSIMA_PROVE = 90; // secondi: una lettura più vecchia (o più nuova) non è una prova
+
+export const TESTO_VERDETTO = {
+  inArrivo: "In arrivo",
+  previsto: "Previsto",
+  nessunMezzo: "Nessun mezzo in vista",
+  soloOrario: "Solo orario",
+  live: null, // le righe in tempo reale tengono la scritta «live»
+};
+
+export function fresca(alle, adesso) {
+  return alle != null && Math.abs(adesso - alle) <= ETA_MASSIMA_PROVE;
+}
+
+const lineaPulita = (l) => String(l || "").replace(/\s+/g, "").toUpperCase();
+
+// inArrivo | live | previsto | nessunMezzo | soloOrario. Prove mancanti o vecchie non danno mai nessunMezzo.
+export function verdetto(p, adesso, prove) {
+  const mezzi = prove && fresca(prove.mezziAlle, adesso) ? prove : null;
+  const previste = prove && fresca(prove.previsioniAlle, adesso) ? new Set(prove.corsePreviste || []) : null;
+  const c = p.corsa;
+  if (c && mezzi && (mezzi.corseInViaggio || []).includes(c)) return "inArrivo";
+  if (p.live) return "live";
+  const senzaPosizione = c && mezzi && (mezzi.corseSenzaPosizione || []).includes(c);
+  if (senzaPosizione || (c && previste && previste.has(c))) return "previsto";
+  if (!c || p.arrivo - adesso > ORIZZONTE_FANTASMA || !mezzi || !previste) return "soloOrario";
+  // Alcune linee non mandano mai la corsa: un mezzo anonimo della linea in strada può essere questo.
+  return (mezzi.lineeSenzaCorsa || []).includes(lineaPulita(p.linea)) ? "soloOrario" : "nessunMezzo";
+}
+
+// Il primo passaggio non ancora partito (arrivo > adesso - 60 s) che non è nessunMezzo.
+export function primoAffidabile(lista, adesso, prove) {
+  return lista.find((p) => p.arrivo - adesso > -60 && verdetto(p, adesso, prove) !== "nessunMezzo") || null;
+}
+
+// Per la riga «Nessun mezzo in vista»: «Orario 09:20 · 16 CD».
+export function dettaglioNessunMezzo(p) {
+  return "Orario " + oraTorino(p.arrivo) + " · " + p.linea;
 }

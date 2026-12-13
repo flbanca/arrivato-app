@@ -22,7 +22,7 @@ from .archivio import categorie_usate, indice_ricerca, pagina_archivio, pagina_c
 from .pagine import pagina_luogo
 from . import scioperi
 
-ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", ".claude", ".htmlvalidate.json", ".gitignore", scioperi.FILE_DATI}
+ESCLUSI = {".git", ".github", ".superpowers", "_site", "motore", "tests", "schede", "dati", "scripts", "__pycache__", "studio", "redazione", "worker", ".claude", ".htmlvalidate.json", ".gitignore", scioperi.FILE_DATI}
 
 
 def _ignora_per(radice: Path):
