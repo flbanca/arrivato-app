@@ -213,6 +213,44 @@ def componi(rss: str | None, canale: str | None, adesso: datetime, precedente: d
     return {"fonti": fonti, "scioperi": scioperi, "annunci": annunci, "avvisi": avvisi}
 
 
+LETTURA_VECCHIA_ORE = 36  # il Mac legge il Ministero ogni mattina alle 7 (#308): oltre, lo diciamo
+
+
+def _data_iso(v) -> bool:
+    try:
+        date.fromisoformat(v)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def valida(dati) -> bool:
+    """True se il file degli scioperi ha la forma che scrive componi(). Serve per i dati che arrivano dal Mac (#308)."""
+    if not isinstance(dati, dict) or not isinstance(dati.get("fonti"), dict):
+        return False
+    for nome in ("mit", "gtt"):
+        f = dati["fonti"].get(nome)
+        if not isinstance(f, dict) or not isinstance(f.get("ok"), bool):
+            return False
+        if f.get("letto") is not None:
+            try:
+                datetime.fromisoformat(f["letto"])
+            except (TypeError, ValueError):
+                return False
+    scioperi = dati.get("scioperi")
+    if scioperi is not None:
+        campi = ("id", "settore", "rilevanza", "regione", "provincia", "modalita", "sindacati", "categoria")
+        if not isinstance(scioperi, list) or not all(
+                isinstance(s, dict) and all(isinstance(s.get(c), str) for c in campi)
+                and all(_data_iso(s.get(c)) for c in ("inizio", "fine", "giorno")) for s in scioperi):
+            return False
+    for chiave, campi in (("annunci", ("id", "post", "titolo", "testo")), ("avvisi", ("id", "quando", "testo"))):
+        voci = dati.get(chiave, [])
+        if not isinstance(voci, list) or not all(isinstance(v, dict) and all(isinstance(v.get(c), str) for c in campi) for v in voci):
+            return False
+    return all(_data_iso(a.get("giorno")) for a in dati.get("annunci", []))
+
+
 def carica(radice: Path) -> dict | None:
     p = radice / FILE_DATI
     if not p.is_file():
@@ -384,8 +422,9 @@ def pagina_scioperi(dati: dict | None, adesso: datetime) -> str:
     mit_letto = _quando_letto((fonti.get("mit") or {}).get("letto"))
     if dati and dati.get("scioperi") is not None:
         stato = e(f"Elenco del Ministero letto {mit_letto}.")
-        if not (fonti.get("mit") or {}).get("ok", False):
-            stato += e(" Stamattina il Ministero non ha risposto: è l’ultima lettura riuscita.")
+        letto = (fonti.get("mit") or {}).get("letto")
+        if letto and adesso - datetime.fromisoformat(letto) > timedelta(hours=LETTURA_VECCHIA_ORE):
+            stato += e(" Da allora il Ministero non ha più risposto: è l’ultima lettura riuscita.")
     else:
         stato = (e(f"Avvisi GTT letti {_quando_letto((fonti.get('gtt') or {}).get('letto'))}. GTT annuncia gli scioperi "
                    "pochi giorni prima; quelli più lontani sono nell’") + link_esterno(MIT_PAGINA, "elenco del Ministero dei Trasporti") + ".")

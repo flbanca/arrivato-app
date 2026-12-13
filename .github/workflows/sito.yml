@@ -13,6 +13,11 @@ on:
     - cron: "0 3 * * *"
     - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      scioperi:
+        description: "Scioperi letti dal Mac (JSON compresso con gzip, in base64): il Ministero risponde solo da reti italiane (#308)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -52,7 +57,15 @@ jobs:
       - name: Scioperi dei mezzi (Ministero dei Trasporti e avvisi GTT)
         if: steps.ora.outputs.salta != 'true'
         continue-on-error: true
-        run: python scripts/scioperi.py --out _scioperi.json
+        env:
+          DAL_MAC: ${{ github.event.inputs.scioperi }}
+        run: |
+          if [ -n "$DAL_MAC" ]; then
+            printf '%s' "$DAL_MAC" | base64 -d | gunzip > "$RUNNER_TEMP/scioperi-mac.json" || true
+            python scripts/scioperi.py --da "$RUNNER_TEMP/scioperi-mac.json" --out _scioperi.json
+          else
+            python scripts/scioperi.py --out _scioperi.json
+          fi
 
       - name: Build del sito
         if: steps.ora.outputs.salta != 'true'
