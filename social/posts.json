@@ -382,8 +382,19 @@
         "ok al formato Domanda"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18116685347247584",
+          "url": "https://www.instagram.com/p/Dg5ZJZxlHkp/"
+        },
+        "fb": {
+          "id": "1441718615691796_122114873763556033",
+          "url": "https://www.facebook.com/1441718615691796_122114873763556033"
+        }
+      },
+      "published_at": "2026-12-13T17:15:58.118Z"
     },
     {
       "id": "2026-11-23-vicino",
