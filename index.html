@@ -568,6 +568,10 @@
     .js .rise { opacity: 0; transform: translateY(26px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); transition-delay: var(--d, 0s); }
     .js .rise.in { opacity: 1; transform: none; }
 
+    /* Arrivi in fermata in cima (stile in arrivi/arrivi.css) */
+    .hero .lead { margin-bottom: 20px; }
+    .hero .arrivi { margin-bottom: 22px; }
+
     /* ---------- Responsive ---------- */
     @media (max-width: 900px) {
       .hero, .split, .promise { grid-template-columns: 1fr; }
@@ -588,6 +592,7 @@
       .follow-sticky .split { gap: 18px; }
       .follow-sticky .lead { display: none; }
       .ldemo { --step: 52px; padding: 14px; }
+      .lead-lungo { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -602,6 +607,8 @@
       .tile:hover, .cta:hover { transform: none; }
     }
   </style>
+  <link rel="stylesheet" href="arrivi/arrivi.css" />
+  <script type="module" src="arrivi/arrivi.mjs"></script>
   <!-- Statistiche anonime senza cookie: Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "47b66fd4a26644aebde4c6707370baa8"}'></script>
 </head>
@@ -627,8 +634,26 @@
     <div class="wrap hero">
       <div>
         <h1 class="big rise">Il prossimo<br />passa <span class="grad" style="white-space: nowrap">tra poco.</span></h1>
-        <p class="lead rise" style="--d: 0.08s">Gli arrivi in fermata di bus, tram e metro a Torino, in tempo reale. Calcola il percorso, segui il viaggio fermata dopo fermata e scopri le fermate intorno a te. Gratis, senza pubblicità, senza account.</p>
-        <p class="rise" style="--d: 0.12s; margin: -6px 0 18px; font-weight: 700; color: var(--faint); font-size: 0.95rem">In arrivo nella 1.6: widget, iPad e iPhone Duo. <a href="novita.html" style="color: var(--accent-deep); font-weight: 800">Tutte le novità</a></p>
+        <p class="lead rise" style="--d: 0.08s">Gli arrivi in fermata di bus, tram e metro a Torino, in tempo reale.<span class="lead-lungo"> Calcola il percorso, segui il viaggio fermata dopo fermata e scopri le fermate intorno a te.</span> Gratis, senza pubblicità, senza account.</p>
+        <section class="arrivi rise" style="--d: 0.12s" data-arrivi data-corta aria-labelledby="home-arrivi-titolo">
+          <h2 id="home-arrivi-titolo">Quando passa alla tua fermata?</h2>
+          <div class="arrivi-cerca">
+            <label class="arrivi-campo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="home-arrivi-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-arrivi-sugg" autocomplete="off" spellcheck="false" placeholder="Nome o numero della fermata" aria-label="Nome o numero della fermata">
+            </label>
+            <!-- [html-validate-disable-next prefer-native-element -- casella con suggerimenti: lo schema ARIA combobox vuole un listbox, non un select] -->
+            <ul id="home-arrivi-sugg" class="arrivi-sugg" role="listbox" aria-label="Fermate trovate" hidden></ul>
+          </div>
+          <div class="arrivi-esito"></div>
+          <p class="arrivi-annuncio" aria-live="polite"></p>
+          <div class="arrivi-dopo" hidden>
+            <p>Con l’app ritrovi questa fermata con un tocco, vedi dove si trova il mezzo e ti avvisa quando scendere.</p>
+            <a class="arrivi-cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-arrivi&amp;mt=8">Scarica sull’App Store</a>
+          </div>
+          <p class="arrivi-fonte">App non ufficiale · Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
+          <noscript><p class="arrivi-msg">Per vedere gli arrivi serve JavaScript. Li trovi anche nell’app.</p></noscript>
+        </section>
         <div class="rise" style="--d: 0.16s">
           <div class="cta-row">
             <a class="cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>

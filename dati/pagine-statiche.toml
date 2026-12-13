@@ -1,10 +1,10 @@
 # Pagine scritte a mano da mettere nella sitemap. lastmod: ultima modifica vera.
 [[pagina]]
 percorso = ""
-lastmod = 2026-12-06
+lastmod = 2026-12-13
 [[pagina]]
 percorso = "privacy.html"
-lastmod = 2026-12-03
+lastmod = 2026-12-13
 [[pagina]]
 percorso = "novita.html"
 lastmod = 2026-12-06
@@ -17,3 +17,6 @@ lastmod = 2026-11-27
 [[pagina]]
 percorso = "android.html"
 lastmod = 2026-11-27
+[[pagina]]
+percorso = "arrivi/"
+lastmod = 2026-12-13

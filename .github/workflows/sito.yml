@@ -62,6 +62,10 @@ jobs:
         if: steps.ora.outputs.salta != 'true'
         run: TZ=America/New_York node --test .github/scripts/social-promemoria.test.mjs
 
+      - name: Test degli arrivi in fermata
+        if: steps.ora.outputs.salta != 'true'
+        run: TZ=America/New_York node --test tests/arrivi.test.mjs
+
       - name: Elenco delle pagine di eventi e locali
         if: steps.ora.outputs.salta != 'true'
         id: eventi
@@ -73,7 +77,7 @@ jobs:
       - name: HTML valido (regole di accessibilità comprese)
         if: steps.ora.outputs.salta != 'true'
         run: |
-          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
+          npx -y html-validate@9.4.0 --config .htmlvalidate.json _site/index.html _site/privacy.html _site/supporto.html _site/accessibilita.html _site/android.html _site/arrivi/index.html _site/come-arrivare/*.html _site/come-arrivare/*/index.html _site/come-arrivare/zona/*/index.html ${{ steps.eventi.outputs.pagine }}
 
       - name: Link interni e ancore
         if: steps.ora.outputs.salta != 'true'
