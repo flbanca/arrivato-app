@@ -57,3 +57,5 @@ Che consiglio scrivere per un evento (blocco `[consiglio]` della scheda):
 - **Evento aperto a tutti** (mercatini, feste, luci, villaggi): è un invito. Può valere anche per le linee e durare tutto il periodo dell'evento, come il Villaggio di Natale.
 
 Se nel blocco manca la riga `linee`, il motore usa le linee del luogo: per non averne serve `linee = []`.
+
+**Pagine delle linee** (`/linee/<linea>/`, issue flbanca/arrivato#310): il motore le scrive da `dati/linee.json`, che contiene il percorso principale di ogni linea GTT nelle due direzioni. Il file viene dal GTFS di GTT e si rifà a mano quando GTT lo cambia, come `dati/fermate.json`: scarica e scompatta https://www.gtt.to.it/open_data/gtt_gtfs.zip, poi lancia `python3 scripts/linee_da_gtfs.py cartella_gtfs`.
