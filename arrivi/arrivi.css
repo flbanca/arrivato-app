@@ -17,6 +17,10 @@
   backdrop-filter: blur(14px);
   max-width: 560px;
   color: var(--a-ink);
+  /* Il vetro (backdrop-filter) chiude la tendina dentro il riquadro: il riquadro intero sta sopra
+     a quello che viene dopo nella pagina, così i suggerimenti coprono le domande e la testata. */
+  position: relative;
+  z-index: 30;
 }
 .arrivi h2 { font-family: "Sora", "Manrope", system-ui, sans-serif; font-size: 1.1rem; letter-spacing: -0.02em; margin: 0 0 12px; line-height: 1.25; }
 .arrivi-cerca { position: relative; }

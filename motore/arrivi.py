@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 from .errori import SchedaError
-from .layout import BASE, app_store, briciole, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
+from .layout import BASE, app_store, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 
 FILE_IMPOSTAZIONI = "dati/arrivi.toml"
 
@@ -111,7 +111,6 @@ def pagina_arrivi() -> str:
 {testata(None)}
   <div class="wrap wide guide arrivi-pagina">
     <main class="guide-main">
-      {briciole(voci)}
       <div class="cover cover-indice">
         <h1>{e(H1)}</h1>
         <p class="sottotitolo">{e(LEDE)}</p>

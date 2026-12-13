@@ -82,6 +82,9 @@ class Pagina(unittest.TestCase):
         self.assertNotIn("data-corta", p)
         self.assertIn('"@type": "FAQPage"', p)
         self.assertIn('src="/arrivi/arrivi.mjs"', p)
+        # Pagina di primo livello: niente percorso visibile con una voce sola, resta solo nei dati per Google.
+        self.assertNotIn('class="crumbs"', p)
+        self.assertIn('"@type": "BreadcrumbList"', p)
 
 
 class Build(unittest.TestCase):
