@@ -1599,6 +1599,37 @@
       "status": "scheduled",
       "approved": true,
       "link_sticker": null
+    },
+    {
+      "id": "2026-12-20-gita-9-valentino",
+      "type": "carousel",
+      "publish_at": "2026-12-20T11:30:00+01:00",
+      "images": [
+        "img/gita-9-valentino-01.jpg",
+        "img/gita-9-valentino-02.jpg",
+        "img/gita-9-valentino-03.jpg",
+        "img/gita-9-valentino-04.jpg",
+        "img/gita-9-valentino-05.jpg",
+        "img/gita-9-valentino-06.jpg"
+      ],
+      "caption": "Gita in tram della domenica: il 9 dalla GAM al parco del Valentino, e quando fa buio il Boschetto di Natale in via Roma.\n\n1. Comincia dalla GAM, la Galleria d’Arte Moderna in via Magenta: la domenica è aperta dalle 10 alle 18. Poi prendi il 9 alla fermata Galileo Ferraris, verso San Salvario.\n2. Sette fermate, una decina di minuti, e scendi a Valentino: a due passi c’è il parco lungo il Po, con il Castello del Valentino.\n3. Quando fa buio riprendi il 9 alla fermata Valentino numero 629, verso Barriera Lanzo: 5 fermate e sei a Porta Nuova.\n4. Da Porta Nuova sali a piedi per via Roma: fino a piazza Castello c’è il Boschetto di Natale, con l’abete grande in piazza San Carlo. Ogni giorno dalle 17 alle 22 c’è musica.\n\nLa domenica il 9 passa più o meno ogni 20 minuti, ma non sempre in modo regolare: a volte arrivano due tram insieme e poi c’è un buco. Prima di uscire guarda in arrivaTO quando passa davvero.\n\nSalva il post: ogni domenica una gita con una linea diversa.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #gitaintram #tramtorino #domenicaatorino #nataleatorino",
+      "alt_texts": [
+        "Copertina con lo sfondo azzurro e lilla dell’app: Gita in tram della domenica. Il 9 dalla GAM al Valentino, e la sera il Boschetto di via Roma. Quattro tappe: Galileo Ferraris, la GAM dalle 10 alle 18; Valentino, 7 fermate, il parco sul Po; il ritorno con il 9 fino a Porta Nuova; via Roma, il Boschetto di Natale.",
+        "Tappa 1, la GAM: la Galleria d’Arte Moderna in via Magenta, aperta la domenica dalle 10 alle 18. Poi si prende il 9 alla fermata Galileo Ferraris, numero 33, verso San Salvario.",
+        "Tappa 2, il Valentino: fermata Valentino, numero 610, 7 fermate dopo la GAM, una decina di minuti. A due passi il parco lungo il Po e il Castello del Valentino.",
+        "Tappa 3, il ritorno: fermata Valentino, numero 629. Il 9 verso Barriera Lanzo arriva a Porta Nuova in 5 fermate.",
+        "Tappa 4, il Boschetto: dalla fermata Porta Nuova, numero 40, si sale a piedi per via Roma fino a piazza Castello. Il Boschetto di Natale, con l’abete grande in piazza San Carlo, resta fino al 6 gennaio; ogni giorno dalle 17 alle 22 c’è musica.",
+        "Prima di partire: guarda quando passa il 9. Esempio di arrivi alla fermata Galileo Ferraris. Salva il post, ogni domenica una gita con una linea diversa."
+      ],
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "19/12: ricontrollare su https://www.gtt.to.it/cms/variazioni che il 9 non abbia deviazioni o bus sostitutivi domenica 20/12",
+        "19/12: ricontrollare gli orari della GAM (https://www.gamtorino.it/it/visita-il-museo/orari/) e del Boschetto (https://eventi.comune.torino.it/calendario/boschetto-di-natale/)"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
