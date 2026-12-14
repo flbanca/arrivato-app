@@ -25,7 +25,8 @@ RISPOSTE = {"teniamo", "scarta", "piu-tardi", "pubblicato", "ricontrollato"}
 CHIUSE = {"teniamo", "scarta", "pubblicato"}
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
-NOMI_FONTI = {"comune": "La Città", "atts": "ATTS"}
+NOMI_FONTI = {"comune": "La Città", "atts": "ATTS", "circolo": "Circolo dei lettori", "ogr": "OGR",
+              "museireali": "Musei Reali"}
 RANGO_FORMATO = {"post": 0, "storia": 0, "consiglio": 1}
 LUNGHEZZA_TITOLO = 60
 

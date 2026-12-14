@@ -12,8 +12,16 @@ SPETTACOLI = {"Musica", "Music", "Teatro", "Theater", "Danza", "Cinema", "Sport"
 PER_TUTTI = {"Festival", "Fiera", "Raduno", "Varie"}
 
 
+# Al Circolo dei lettori «Incontro con …» è proprio l'evento (un autore): lì si scartano solo corsi e laboratori.
+SCARTO_CIRCOLO = re.compile(r"laboratorio|\bcorso\b|riservat[ao] ai soci|gruppo di lettura|wikicampus", re.I)
+
+
 def _regola(c: Candidato, oggi: date) -> tuple[str, str]:
     cat = set(c.categorie)
+    if c.fonte_nome == "Circolo dei lettori":
+        if SCARTO_CIRCOLO.search(c.titolo):
+            return "scarta", "corso o gruppo di lettura"
+        return "dubbio", "incontro al Circolo dei lettori"
     if PAROLE_SCARTO.search(c.titolo):
         return "scarta", "incontro o laboratorio"
     if cat and cat <= SOLO_INCONTRI:
