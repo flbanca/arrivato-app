@@ -42,18 +42,31 @@ def _valore(v: str) -> str:
 
 def leggi_ical(testo: str) -> dict:
     """Legge il primo VEVENT; ignora VTIMEZONE e il resto."""
-    dentro, campi = False, {}
+    tutti = leggi_ical_tutti(testo)
+    return tutti[0] if tutti else _evento({})
+
+
+def leggi_ical_tutti(testo: str) -> list[dict]:
+    """Tutti i VEVENT del calendario, nell'ordine del file."""
+    eventi, campi = [], None
     for r in _linee_ical(testo):
         if r == "BEGIN:VEVENT":
-            dentro = True
+            campi = {}
             continue
         if r == "END:VEVENT":
-            break
-        if not dentro or ":" not in r:
+            if campi is not None:
+                eventi.append(_evento(campi))
+            campi = None
+            continue
+        if campi is None or ":" not in r:
             continue
         chiave, valore = r.split(":", 1)
-        nome = chiave.split(";")[0]
-        campi.setdefault(nome, valore)
+        campi.setdefault(chiave.split(";")[0], valore)
+    return eventi
+
+
+def _evento(campi: dict) -> dict:
+    """Un VEVENT già diviso in campi. Le ore si leggono come scritte (anche con la Z): sono ore di Torino."""
 
     def giorno_e_ora(v):
         if not v:
@@ -70,7 +83,8 @@ def leggi_ical(testo: str) -> dict:
     luogo = _valore(campi["LOCATION"]).strip() if campi.get("LOCATION") else None
     return {"titolo": _valore(campi.get("SUMMARY", "")).strip(), "inizio": inizio, "fine": fine or inizio,
             "ora": None if ora == "00:00" else ora, "luogo": luogo or None, "coordinate": coordinate,
-            "testo": _valore(campi.get("DESCRIPTION", ""))}
+            "testo": _valore(campi.get("DESCRIPTION", "")), "uid": campi.get("UID", ""), "url": campi.get("URL", ""),
+            "categorie": tuple(c.strip() for c in _valore(campi.get("CATEGORIES", "")).split(",") if c.strip())}
 
 
 def _categorie(scarica) -> dict[int, str]:

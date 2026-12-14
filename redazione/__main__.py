@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from motore.gtfs import Gtfs
-from redazione import atts, comune
+from redazione import atts, circolo, comune, museireali, ogr
 from redazione.fermate import migliori
 from redazione.filtro import classifica
 from redazione.modello import Proposta, proposta_in_json
@@ -19,7 +19,10 @@ from redazione.slot import assegna
 
 ROMA = ZoneInfo("Europe/Rome")
 STATO = Path.home() / "Library/Application Support/arrivaTO/redazione"
-FONTI = {"comune": comune.leggi, "atts": atts.leggi}
+FONTI = {"comune": comune.leggi, "atts": atts.leggi, "circolo": circolo.leggi, "ogr": ogr.leggi,
+         "museireali": museireali.leggi}
+# Fonti con tanti eventi: al massimo questi per mattina, i più vicini; gli altri arrivano nei giorni dopo.
+LIMITE = {"circolo": 3}
 ORDINE = {"entra": 0, "dubbio": 1, "avviso": 2}
 
 
@@ -36,14 +39,20 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")
     proposte = []
     titoli = set()
+    usati: dict[str, int] = {}
     for c in sorted(candidati, key=lambda c: (c.inizio, c.id)):
         chiave = " ".join(c.titolo.lower().split())
         if c.id in visti or chiave in titoli:
             continue                     # stesso spettacolo in più date: basta la prima
-        titoli.add(chiave)
         s, motivo = classifica(c, oggi)
         if s == "scarta":
+            titoli.add(chiave)
             continue
+        fonte = c.id.split("-", 1)[0]
+        if fonte in LIMITE and usati.get(fonte, 0) >= LIMITE[fonte]:
+            continue                     # resta fuori dai visti: torna domani
+        usati[fonte] = usati.get(fonte, 0) + 1
+        titoli.add(chiave)
         fermate = migliori(gtfs, c.coordinate) if c.coordinate else []
         proposte.append(Proposta(candidato=c, stato=s, motivo=motivo, fermate=fermate))
     coda = json.loads((radice / "social" / "posts.json").read_text(encoding="utf-8"))

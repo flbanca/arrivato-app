@@ -25,6 +25,12 @@ def scarica(url):
         return (DATI / "trex.ics").read_bytes()
     if "atts.to.it" in url:
         raise ErroreFonte("ATTS giù")
+    if "circololettori.it" in url:
+        return (DATI / "circolo.html").read_bytes()
+    if "ogrtorino.it" in url:
+        return (DATI / "ogr.html").read_bytes()
+    if "museireali" in url:
+        return (DATI / "museireali.ics").read_bytes()
     raise AssertionError(url)
 
 
@@ -35,6 +41,7 @@ class Giro(unittest.TestCase):
             out = giro(date(2026, 12, 11), RADICE, stato, scarica)
             self.assertEqual(out["fonti"]["comune"], "ok")
             self.assertTrue(out["fonti"]["atts"].startswith("errore"))
+            self.assertEqual([out["fonti"][k] for k in ("circolo", "ogr", "museireali")], ["ok", "ok", "ok"])
             trex = [p for p in out["proposte"] if p["id"] == "comune-9"][0]
             self.assertEqual(trex["stato"], "entra")
             self.assertTrue(trex["fermate"])
