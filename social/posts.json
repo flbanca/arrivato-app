@@ -1300,8 +1300,19 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18105794537638933",
+          "url": "https://www.instagram.com/reel/Dg-iwQDz8rk/"
+        },
+        "fb": {
+          "id": "1193213186540337",
+          "url": "https://www.facebook.com/1193213186540337"
+        }
+      },
+      "published_at": "2026-12-15T17:16:34.332Z"
     },
     {
       "id": "2026-12-21-reel-preferiti",
