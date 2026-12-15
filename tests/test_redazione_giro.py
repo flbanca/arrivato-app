@@ -64,3 +64,16 @@ class Repliche(unittest.TestCase):
             out = giro(date(2026, 12, 11), RADICE, Path(t), scarica2)
             ids = [p["id"] for p in out["proposte"] if p["titolo"] == "La città che ha tante voci"]
             self.assertEqual(ids, ["comune-7"])
+
+
+class FonteRotta(unittest.TestCase):
+    def test_un_errore_imprevisto_ferma_solo_quella_fonte(self):
+        def scarica3(url):
+            if "ogrtorino.it" in url:
+                raise RuntimeError("imprevisto")
+            return scarica(url)
+        with tempfile.TemporaryDirectory() as t:
+            out = giro(date(2026, 12, 11), RADICE, Path(t), scarica3)
+            self.assertTrue(out["fonti"]["ogr"].startswith("errore"))
+            self.assertEqual(out["fonti"]["comune"], "ok")
+            self.assertTrue((Path(t) / "proposte" / "2026-12-11.json").exists())
