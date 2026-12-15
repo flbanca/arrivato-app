@@ -66,3 +66,29 @@ class Distanze(unittest.TestCase):
         codici = [f.codice for f, _ in g.vicine((45.0711, 7.6857))]
         self.assertEqual(codici[:3], ["472", "471", "245"])
         self.assertLessEqual(len(codici), 6)
+
+
+class PassaggiRari(unittest.TestCase):
+    """Le linee che passano poche volte al giorno (il 94 alle OGR: 3 corse) non vanno nel riquadro delle fermate."""
+    RIGHE = [
+        {"c": "1", "n": "Solo rara", "a": 45.001, "o": 7.6, "l": ["94"], "d": {"94": "Centro"}},
+        {"c": "2", "n": "Mista", "a": 45.002, "o": 7.6, "l": ["12", "94"], "d": {"12": "Porta Nuova", "94": "Centro"}},
+        {"c": "3", "n": "Senza conteggi", "a": 45.003, "o": 7.6, "l": ["56"], "d": {"56": "Tabacchi"}},
+    ]
+    PASSAGGI = {"1": {"94": 3}, "2": {"12": 57, "94": 3}}
+
+    def test_senza_minimo_non_cambia_niente(self):
+        g = Gtfs.da_righe(self.RIGHE, self.PASSAGGI)
+        self.assertEqual([(f.codice, f.linee) for f, _ in g.vicine((45.0, 7.6))],
+                         [("1", ("94",)), ("2", ("12", "94")), ("3", ("56",))])
+
+    def test_minimo_toglie_le_linee_rare_e_le_fermate_vuote(self):
+        g = Gtfs.da_righe(self.RIGHE, self.PASSAGGI)
+        self.assertEqual([(f.codice, f.linee) for f, _ in g.vicine((45.0, 7.6), minimo_passaggi=10)],
+                         [("2", ("12",)), ("3", ("56",))])
+
+    def test_file_vero_carica_i_passaggi(self):
+        g = Gtfs.da_file(Path(__file__).resolve().parent.parent / "dati" / "fermate.json")
+        codici = {f.codice: f.linee for f, _ in g.vicine((45.064943, 7.65835), minimo_passaggi=10, massimo=20)}
+        self.assertNotIn("554", codici)          # Ferrucci, solo il 94
+        self.assertEqual(codici["3284"], ("12",))
