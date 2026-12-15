@@ -1,0 +1,15 @@
+{
+  "modello": "cinema",
+  "formato": "post",
+  "tema": "scuro",
+  "luce": "ambra",
+  "luogo": "OGR Torino · 19 e 20 dicembre",
+  "sopra": "Sabato e domenica",
+  "titolo": "Pop-up Market\ndi Natale",
+  "titolo_px": 104,
+  "sotto": "Artigiani e laboratori\nalle OGR, ingresso gratuito.",
+  "nota": "Dalle 10 alle 20, al Binario 3 e in Galleria.\nIl 12 ferma proprio davanti.",
+  "fermata": "Politecnico - Ogr · 2′",
+  "linee": ["12"],
+  "piede": "App non ufficiale"
+}
