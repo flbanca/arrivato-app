@@ -1579,9 +1579,16 @@
         "14/12: ricontrollare che le prenotazioni aprano il 15 e che il link Vivaticket ci sia su https://eventi.comune.torino.it/calendario/collective-christmas-2026/"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "17919937953506539",
+          "url": "https://www.instagram.com/stories/arrivato.app/4052656042381682085"
+        }
+      },
+      "published_at": "2026-12-15T11:31:17.132Z"
     },
     {
       "id": "2026-12-19-storia-cabaret-di-natale",
