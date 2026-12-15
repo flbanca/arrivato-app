@@ -30,18 +30,29 @@ def metri_mostrati(m: float) -> int:
 
 
 class Gtfs:
-    def __init__(self, fermate: dict[str, Fermata]):
+    def __init__(self, fermate: dict[str, Fermata], passaggi: dict[str, dict[str, int]] | None = None):
         self._fermate = fermate
         self._linee = {l for f in fermate.values() for l in f.linee}
+        # Passaggi al giorno per fermata e linea (dati/passaggi.json); una fermata assente non si filtra.
+        self._passaggi = passaggi or {}
 
     @classmethod
-    def da_righe(cls, righe: list[dict]) -> "Gtfs":
+    def da_righe(cls, righe: list[dict], passaggi: dict[str, dict[str, int]] | None = None) -> "Gtfs":
         return cls({str(r["c"]): Fermata(str(r["c"]), r["n"], tuple(r.get("l", [])), dict(r.get("d", {})),
-                                         r.get("a"), r.get("o")) for r in righe})
+                                         r.get("a"), r.get("o")) for r in righe}, passaggi)
 
     @classmethod
     def da_file(cls, path: Path) -> "Gtfs":
-        return cls.da_righe(json.loads(path.read_text(encoding="utf-8")))
+        """Legge le fermate e, se c'è accanto, dati/passaggi.json (scripts/passaggi_da_gtfs.py)."""
+        file_passaggi = path.with_name("passaggi.json")
+        passaggi = json.loads(file_passaggi.read_text(encoding="utf-8"))["passaggi"] if file_passaggi.exists() else None
+        return cls.da_righe(json.loads(path.read_text(encoding="utf-8")), passaggi)
+
+    def _linee_frequenti(self, f: Fermata, minimo: int) -> tuple[str, ...]:
+        conti = self._passaggi.get(f.codice)
+        if not minimo or conti is None:
+            return f.linee
+        return tuple(l for l in f.linee if conti.get(l, 0) >= minimo)
 
     def fermata(self, codice: str) -> Fermata | None:
         return self._fermate.get(codice)
@@ -49,14 +60,21 @@ class Gtfs:
     def linea_esiste(self, linea: str) -> bool:
         return linea in self._linee
 
-    def vicine(self, punto: tuple[float, float], raggio_m: float = 400, massimo: int = 6) -> list[tuple[Fermata, float]]:
-        """Fermate con linee entro raggio_m, per distanza e poi per codice; al massimo `massimo`."""
+    def vicine(self, punto: tuple[float, float], raggio_m: float = 400, massimo: int = 6,
+               minimo_passaggi: int = 0) -> list[tuple[Fermata, float]]:
+        """Fermate con linee entro raggio_m, per distanza e poi per codice; al massimo `massimo`.
+
+        Con minimo_passaggi, ogni fermata tiene solo le linee che ci passano almeno tante volte al giorno
+        e sparisce se non gliene resta nessuna."""
         trovate = []
         for f in self._fermate.values():
-            if f.lat is None or f.lon is None or not f.linee:
+            if f.lat is None or f.lon is None:
+                continue
+            linee = self._linee_frequenti(f, minimo_passaggi)
+            if not linee:
                 continue
             d = distanza_m(punto, (f.lat, f.lon))
             if d <= raggio_m:
-                trovate.append((f, d))
+                trovate.append((f._replace(linee=linee), d))
         trovate.sort(key=lambda x: (x[1], x[0].codice))
         return trovate[:massimo]

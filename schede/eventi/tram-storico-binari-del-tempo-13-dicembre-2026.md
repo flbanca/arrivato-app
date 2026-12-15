@@ -31,4 +31,4 @@ Domenica 13 dicembre 2026 l'ATTS, l'associazione dei tram storici di Torino, org
 
 > Le corse sono due, con ritrovo alle 9:30 e alle 11 in piazza Statuto, alla fermata sul lato di via Passalacqua. La partecipazione è gratuita, con un contributo libero, ma la prenotazione è obbligatoria e i posti sono limitati: i contatti sono sulla [pagina dell'ATTS](https://www.atts.to.it/eventi/20261213-18dicembre).
 
-In piazza Statuto fermano i tram {9} e {13} a {fermata:25|Statuto} e il bus {10} al capolinea {fermata:951|Statuto Cap}.
+In piazza Statuto ferma il tram {13} a {fermata:25|Statuto}, dove passa anche il bus {56}, e il bus {10} al capolinea {fermata:951|Statuto Cap}.

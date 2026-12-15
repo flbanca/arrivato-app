@@ -78,3 +78,32 @@ class CaricaPosto(unittest.TestCase):
         p = carica_posto(SCHEDA_POSTO(coordinate="[45.0711, 7.6857]"), "schede/posti/piazza-castello.md", g)
         self.assertEqual([f.codice for f in p.fermate][:3], ["472", "471", "245"])
         self.assertEqual(p.distanze["472"], 100)
+
+
+class FermateUtili(unittest.TestCase):
+    def test_salta_le_fermate_che_non_portano_linee_nuove(self):
+        g = Gtfs.da_righe([
+            {"c": "1", "n": "A", "a": 45.001, "o": 7.6, "l": ["12"], "d": {"12": "Porta Nuova"}},
+            {"c": "2", "n": "A", "a": 45.0011, "o": 7.6, "l": ["12"], "d": {"12": "Mirafiori"}},
+            {"c": "3", "n": "B", "a": 45.002, "o": 7.6, "l": ["12"], "d": {"12": "Porta Nuova"}},
+            {"c": "4", "n": "C", "a": 45.0025, "o": 7.6, "l": ["12", "15"], "d": {"12": "Porta Nuova", "15": "Lesna"}},
+        ])
+        p = carica_posto(SCHEDA_POSTO(), "schede/posti/piazza-di-prova.md", g)
+        self.assertEqual([f.codice for f in p.fermate], ["1", "2", "4"])
+        self.assertEqual(p.linee, ["12", "15"])
+
+    def test_linee_rare_fuori_dal_riquadro(self):
+        g = Gtfs.da_righe([
+            {"c": "1", "n": "A", "a": 45.001, "o": 7.6, "l": ["94"], "d": {"94": "Centro"}},
+            {"c": "2", "n": "B", "a": 45.002, "o": 7.6, "l": ["12", "94"], "d": {"12": "Porta Nuova", "94": "Mirafiori"}},
+        ], {"1": {"94": 3}, "2": {"12": 57, "94": 2}})
+        p = carica_posto(SCHEDA_POSTO(), "schede/posti/piazza-di-prova.md", g)
+        self.assertEqual([(f.codice, f.linee) for f in p.fermate], [("2", ("12",))])
+        self.assertEqual(p.linee, ["12"])
+
+    def test_file_vero_ogr(self):
+        g = Gtfs.da_file(RADICE / "dati" / "fermate.json")
+        p = carica_posto(SCHEDA_POSTO(coordinate="[45.064943, 7.65835]"), "schede/posti/ogr-torino.md", g)
+        self.assertNotIn("94", p.linee)
+        self.assertEqual([f.codice for f in p.fermate][:2], ["3284", "3283"])
+        self.assertIn("618", [f.codice for f in p.fermate])     # Ferrucci: 15, 16 CD, 33, 42

@@ -30,4 +30,4 @@ Lunedì 21 dicembre 2026 alle 21 il Centro Civico di Formazione Musicale fa il s
 
 > L'ingresso è gratuito ma si entra solo con la prenotazione online su Vivaticket, aperta da martedì 15 dicembre. Il link è sulla [pagina del Comune](https://eventi.comune.torino.it/calendario/collective-christmas-2026/).
 
-La {STAR 1} ferma a {fermata:4095|Bodoni}, a due passi dal Conservatorio. In via Carlo Alberto, a circa 200 metri, a {fermata:1946|Carlo Alberto} passano anche il {6}, il {9}, il {24}, il {33} e il {52}.
+La {STAR 1} ferma a {fermata:4095|Bodoni}, a due passi dal Conservatorio. In via Carlo Alberto, a circa 200 metri, a {fermata:1946|Carlo Alberto} passano anche il {6}, il {9}, il {33} e il {52}.

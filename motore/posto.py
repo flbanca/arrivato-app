@@ -10,6 +10,7 @@ from .scheda import leggi_scheda
 
 RAGGIO_M = 400
 MASSIMO_FERMATE = 6
+PASSAGGI_MINIMI = 10        # passaggi al giorno: sotto, la linea non va nel riquadro (il 94 alle OGR ne fa 3)
 LINEE_RIQUADRO = 4
 LINEE_CARD = 3
 NOTI = {"tipo", "nome", "indirizzo", "coordinate", "fonte", "ultimo_controllo"}
@@ -56,6 +57,22 @@ def carica_posto(testo: str, file: str, gtfs: Gtfs) -> Posto:
     return crea_posto(slug, nome, indirizzo, c.get("coordinate"), fonte, ultimo, gtfs, file)
 
 
+def _utili(gtfs: Gtfs, punto: tuple[float, float]) -> list:
+    """Le fermate del riquadro: dalla più vicina, senza le linee che passano meno di PASSAGGI_MINIMI volte
+    al giorno, e solo se portano almeno una linea in una direzione che le fermate più vicine non hanno già
+    (alle OGR, senza questa regola, il 12 e il 56 ripetuti lasciavano fuori Ferrucci)."""
+    scelte, viste = [], set()
+    for f, d in gtfs.vicine(punto, RAGGIO_M, 100, PASSAGGI_MINIMI):
+        nuove = {(l, f.direzioni.get(l)) for l in f.linee} - viste
+        if not nuove:
+            continue
+        viste |= nuove
+        scelte.append((f, d))
+        if len(scelte) == MASSIMO_FERMATE:
+            break
+    return scelte
+
+
 def crea_posto(slug: str, nome: str, indirizzo: str, coordinate, fonte: str, ultimo_controllo: date,
                gtfs: Gtfs, file: str) -> Posto:
     """Valida le coordinate e calcola le fermate vicine: la usano le schede posto e le schede locale."""
@@ -63,7 +80,7 @@ def crea_posto(slug: str, nome: str, indirizzo: str, coordinate, fonte: str, ult
             and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in coordinate)):
         raise SchedaError("servono [latitudine, longitudine], per esempio [45.0711, 7.6857]", file, "coordinate")
     punto = (float(coordinate[0]), float(coordinate[1]))
-    vicine = gtfs.vicine(punto, RAGGIO_M, MASSIMO_FERMATE)
+    vicine = _utili(gtfs, punto)
     if not vicine:
         raise SchedaError(f"nessuna fermata GTT entro {RAGGIO_M} m: controlla le coordinate o scrivi una guida luogo", file, "coordinate")
     linee: list[str] = []
@@ -72,5 +89,6 @@ def crea_posto(slug: str, nome: str, indirizzo: str, coordinate, fonte: str, ult
             if x not in linee:
                 linee.append(x)
     return Posto(slug=slug, nome=nome, indirizzo=indirizzo, coordinate=punto, fonte=fonte, ultimo_controllo=ultimo_controllo,
-                 fermate=[FermataVicina(f.codice, None, None) for f, _ in vicine],
+                 fermate=[FermataVicina(f.codice, None, None if f.linee == gtfs.fermata(f.codice).linee else f.linee)
+                          for f, _ in vicine],
                  distanze={f.codice: metri_mostrati(d) for f, d in vicine}, linee=linee)
