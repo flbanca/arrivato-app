@@ -1,3 +1,4 @@
+import http.client as client_http
 import io
 import unittest
 import urllib.error
@@ -47,3 +48,13 @@ class Rete(unittest.TestCase):
         with self.assertRaises(ErroreFonte):
             scarica("https://x", apri=f, dormi=lambda s: None)
         self.assertEqual(len(f.richieste), 3)
+
+    def test_riprova_se_il_server_chiude_la_connessione(self):
+        # 15/12/2026: il sito del Comune ha chiuso la connessione senza risposta e il giro si è fermato.
+        f = Finto([client_http.RemoteDisconnected("chiusa"), b"ok"])
+        self.assertEqual(scarica("https://x", apri=f, dormi=lambda s: None), b"ok")
+
+    def test_connessione_chiusa_tre_volte_diventa_errore_della_fonte(self):
+        f = Finto([ConnectionResetError("reset")] * 3)
+        with self.assertRaises(ErroreFonte):
+            scarica("https://x", apri=f, dormi=lambda s: None)

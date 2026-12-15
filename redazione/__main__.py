@@ -34,6 +34,8 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
             esito[nome] = "ok"
         except (ErroreFonte, ValueError) as e:
             esito[nome] = f"errore: {e}"
+        except Exception as e:           # un guasto imprevisto ferma solo questa fonte, non il giro
+            esito[nome] = f"errore: {type(e).__name__}: {e}"
     visti_file = stato / "visti.json"
     visti = set(json.loads(visti_file.read_text())) if visti_file.exists() else set()
     gtfs = Gtfs.da_file(radice / "dati" / "fermate.json")

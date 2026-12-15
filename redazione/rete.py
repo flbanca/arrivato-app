@@ -1,4 +1,5 @@
 """Scarica una pagina con un User-Agent onesto e pochi tentativi educati."""
+import http.client
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +26,7 @@ def scarica(url: str, *, tentativi: int = 3, pausa: float = 2.0, apri=None, dorm
             if e.code not in RIPROVABILI:
                 raise ErroreFonte(f"{url}: HTTP {e.code}") from e
             ultimo = e
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
+            # Rete giù, timeout, server che chiude la connessione senza risposta: si riprova.
             ultimo = e
     raise ErroreFonte(f"{url}: {ultimo}")
