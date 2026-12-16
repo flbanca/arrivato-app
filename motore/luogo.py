@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from .elenchi import CATEGORIE, ZONE
 from .errori import SchedaError
-from .gtfs import Gtfs
+from .gtfs import PASSAGGI_MINIMI, Gtfs
 from .scheda import leggi_scheda
 from .testo import blocchi, in_linea
 
@@ -27,7 +27,7 @@ MODI = ("piedi", "bus", "tram", "metro", "treno")
 NOMI_MODO = {"bus": "Bus", "tram": "Tram", "metro": "Metro", "treno": "Treno"}
 # Tempo totale della partenza: «40» oppure «45–50» con il trattino lungo.
 MINUTI = re.compile(r"^\d{1,3}(?:–\d{1,3})?$")
-CHIAVI_FERMATA = {"codice", "nome", "linee"}
+CHIAVI_FERMATA = {"codice", "nome", "linee", "poche_corse"}
 CHIAVI_RIQUADRI = {"linee", "fermata", "da_porta_susa", "da_porta_nuova"}
 CHIAVI_DOMANDA = {"d", "r"}
 
@@ -340,6 +340,11 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
             raise SchedaError(f"la fermata {codice!r} non esiste nel GTFS", file, campo)
         nome = _testo(f["nome"], gtfs, file, f"{campo}.nome") if "nome" in f else None
         linee = None
+        # poche_corse = true: la scheda sa che da qui passano poche corse e la fermata serve lo stesso
+        # (all'aeroporto la fermata GTT ha solo linee extraurbane rare): niente controllo sui passaggi.
+        poche_corse = f.get("poche_corse", False)
+        if "poche_corse" in f and poche_corse is not True:
+            raise SchedaError("si scrive solo poche_corse = true; se non serve, togli la riga", file, f"{campo}.poche_corse")
         if "linee" in f:
             valore = f["linee"]
             if not isinstance(valore, list) or not valore or not all(isinstance(x, str) for x in valore):
@@ -348,6 +353,20 @@ def carica_luogo(testo: str, file: str, gtfs: Gtfs) -> Luogo:
             if estranee:
                 raise SchedaError(f"queste linee non passano dalla fermata {codice}: {', '.join(estranee)}", file, f"{campo}.linee")
             linee = tuple(valore)
+            for x in linee if not poche_corse else ():
+                n = gtfs.passaggi(codice, x)
+                if n is not None and n < PASSAGGI_MINIMI:
+                    volte = "volta" if n == 1 else "volte"
+                    raise SchedaError(f"la linea {x} passa da qui solo {n} {volte} al giorno: toglila dalla lista "
+                                      f"(sotto {PASSAGGI_MINIMI} non aiuta chi aspetta)", file, f"{campo}.linee")
+        elif not poche_corse:
+            tutte = gtfs.fermata(codice).linee
+            frequenti = tuple(x for x in tutte if (n := gtfs.passaggi(codice, x)) is None or n >= PASSAGGI_MINIMI)
+            if not frequenti:
+                raise SchedaError(f"da questa fermata le linee passano meno di {PASSAGGI_MINIMI} volte al giorno: "
+                                  "togli la fermata (o scrivi poche_corse = true se serve lo stesso)", file, campo)
+            if frequenti != tutte:
+                linee = frequenti
         fermate.append(FermataVicina(codice, nome, linee))
     if not fermate:
         raise SchedaError("serve almeno una [[fermata]]", file, "fermata")

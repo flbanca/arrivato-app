@@ -74,11 +74,6 @@ codice = "388"
 [[fermata]]
 codice = "389"
 [[fermata]]
-codice = "2533"
-linee = ["4", "92"]
-[[fermata]]
-codice = "2534"
-[[fermata]]
 codice = "3135"
 [[fermata]]
 codice = "3136"

@@ -62,7 +62,7 @@ codice = "2058"
 codice = "2057"
 [[fermata]]
 codice = "68"
-linee = ["17", "17/", "18", "24", "35"]
+linee = ["17", "17/", "18"]
 [[fermata]]
 codice = "1238"
 [[fermata]]
@@ -74,7 +74,7 @@ r = "Il modo più semplice è la metro M1 fino a Carducci, poi circa 5 minuti a 
 
 [[domanda]]
 d = "Quali bus passano all'ospedale Molinette?"
-r = "A Molinette Est passano 42 e 67; a Molinette Ovest 17, 17/, 18, 24 e 35; alle fermate Molinette / Ospedale Molinette anche 45, 45/, 47 e 66."
+r = "A Molinette Est passano 42 e 67; a Molinette Ovest 17, 17/ e 18; alle fermate Molinette / Ospedale Molinette anche 45, 45/, 47 e 66."
 
 [[domanda]]
 d = "La metro arriva davanti all'ingresso?"

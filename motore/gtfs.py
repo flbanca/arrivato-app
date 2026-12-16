@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 RAGGIO_TERRA_M = 6_371_000
+# Passaggi al giorno: sotto, una linea non si mostra tra le fermate vicine (il 94 alle OGR ne fa 3).
+PASSAGGI_MINIMI = 10
 
 
 class Fermata(NamedTuple):
@@ -53,6 +55,11 @@ class Gtfs:
         if not minimo or conti is None:
             return f.linee
         return tuple(l for l in f.linee if conti.get(l, 0) >= minimo)
+
+    def passaggi(self, codice: str, linea: str) -> int | None:
+        """Passaggi al giorno della linea alla fermata; None se per la fermata non ci sono dati."""
+        conti = self._passaggi.get(codice)
+        return None if conti is None else conti.get(linea, 0)
 
     def fermata(self, codice: str) -> Fermata | None:
         return self._fermate.get(codice)

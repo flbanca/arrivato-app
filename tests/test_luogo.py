@@ -332,3 +332,48 @@ class RitornoPerTest(unittest.TestCase):
         with self.assertRaises(SchedaError) as e:
             carica_luogo(testo, "a.md", G)
         self.assertEqual(e.exception.campo, "ritorno_per[1].come")
+
+
+# Passaggi al giorno (dati/passaggi.json): il 52 passa da Treviso solo 4 volte, il 72 tante.
+G_PASSAGGI = Gtfs.da_righe([
+    {"c": "1197", "n": "Porta Susa Cap", "l": ["72"], "d": {"72": "Venaria Reale"}},
+    {"c": "2441", "n": "Stadio", "l": ["72"], "d": {"72": "Venaria Reale"}},
+    {"c": "1765", "n": "Treviso", "l": ["52", "72"], "d": {"52": "Venaria", "72": "Venaria Reale"}},
+    {"c": "40", "n": "Porta Nuova", "l": ["52"], "d": {"52": "Venaria"}},
+], passaggi={"2441": {"72": 80}, "1765": {"52": 4, "72": 80}, "40": {"52": 3}})
+
+
+def con_fermata(blocco: str) -> str:
+    return scheda().replace('[[domanda]]', blocco + '\n[[domanda]]', 1)
+
+
+class FermateConLineeRare(unittest.TestCase):
+    def test_linea_rara_scritta_nella_scheda_e_un_errore(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(con_fermata('[[fermata]]\ncodice = "1765"\nlinee = ["52", "72"]'), "a.md", G_PASSAGGI)
+        self.assertEqual(e.exception.campo, "fermata[2].linee")
+        self.assertIn("la linea 52 passa da qui solo 4 volte al giorno", str(e.exception))
+
+    def test_senza_linee_la_pagina_mostra_solo_quelle_frequenti(self):
+        l = carica_luogo(con_fermata('[[fermata]]\ncodice = "1765"'), "a.md", G_PASSAGGI)
+        self.assertEqual(l.fermate[1].linee, ("72",))
+        self.assertIsNone(l.fermate[0].linee)
+
+    def test_fermata_con_sole_linee_rare_e_un_errore(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(con_fermata('[[fermata]]\ncodice = "40"'), "a.md", G_PASSAGGI)
+        self.assertEqual(e.exception.campo, "fermata[2]")
+        self.assertIn("togli la fermata", str(e.exception))
+
+    def test_fermata_senza_dati_sui_passaggi_resta_com_e(self):
+        l = carica_luogo(con_fermata('[[fermata]]\ncodice = "1197"'), "a.md", G_PASSAGGI)
+        self.assertIsNone(l.fermate[1].linee)
+
+    def test_poche_corse_dichiarate_restano(self):
+        l = carica_luogo(con_fermata('[[fermata]]\ncodice = "40"\npoche_corse = true'), "a.md", G_PASSAGGI)
+        self.assertIsNone(l.fermate[1].linee)
+
+    def test_poche_corse_deve_essere_vero(self):
+        with self.assertRaises(SchedaError) as e:
+            carica_luogo(con_fermata('[[fermata]]\ncodice = "40"\npoche_corse = false'), "a.md", G_PASSAGGI)
+        self.assertEqual(e.exception.campo, "fermata[2].poche_corse")

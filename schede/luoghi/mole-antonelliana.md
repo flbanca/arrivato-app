@@ -70,11 +70,7 @@ codice = "601"
 [[fermata]]
 codice = "638"
 [[fermata]]
-codice = "5067"
-linee = ["24", "93/"]
-[[fermata]]
-codice = "5068"
-linee = ["24", "93/"]
+codice = "4025"
 [[fermata]]
 codice = "474"
 linee = ["13", "13+", "15", "55", "56"]
@@ -92,7 +88,7 @@ r = "Circa 15 minuti in bus fino a Verdi e poi a piedi, oppure circa 20 minuti i
 
 [[domanda]]
 d = "Quali linee fermano vicino alla Mole?"
-r = "Il tram 16 CD e 16 CS alle fermate Mole Antonelliana, i bus 24 e 93/ nelle fermate omonime su corso San Maurizio, e tram e bus ad Accademia Albertina (13, 15, 55, 56)."
+r = "Il tram 16 CD e 16 CS alle fermate Mole Antonelliana, la STAR 1 a Montebello, il 6, il 18 e il 68 a Verdi, e tram e bus ad Accademia Albertina (13, 15, 55, 56)."
 
 [[domanda]]
 d = "Dove compro il biglietto del bus?"

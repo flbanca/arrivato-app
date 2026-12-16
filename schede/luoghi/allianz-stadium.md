@@ -100,9 +100,6 @@ linee = ["72", "72/"]
 [[fermata]]
 codice = "2444"
 linee = ["72", "72/", "VE1"]
-[[fermata]]
-codice = "3376"
-nome = "Scirea (corso Grosseto)"
 
 [[domanda]]
 d = "Quanto ci vuole da Porta Susa all'Allianz Stadium con i mezzi?"
@@ -110,7 +107,7 @@ r = "Circa 40 minuti in tutto, a piedi compresi: bus 72 o 72/ dal capolinea Port
 
 [[domanda]]
 d = "Quali linee GTT passano vicino all'Allianz Stadium?"
-r = "Alle fermate Stadio (2441 e 2442) passano il 72, il 72/ e il VE1. A Stadio Nord passano il 159 e il VE1. In corso Grosseto, alla fermata Scirea, passa il 90."
+r = "Alle fermate Stadio (2441 e 2442) passano il 72, il 72/ e il VE1. A Stadio Nord passano il 159 e il VE1."
 
 [[domanda]]
 d = "Come torno in centro dopo una partita o un concerto?"

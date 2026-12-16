@@ -54,7 +54,7 @@ come = "Bus {51} o {8} da {fermata:200} direzione Porta Susa / XVIII Dicembre."
 codice = "84"
 [[fermata]]
 codice = "200"
-linee = ["4", "8", "11", "19", "27", "51", "92"]
+linee = ["4", "8", "11", "19", "27", "51"]
 [[fermata]]
 codice = "199"
 [[fermata]]
@@ -63,7 +63,7 @@ codice = "201"
 codice = "202"
 [[fermata]]
 codice = "240"
-linee = ["4", "11", "19", "50", "51", "92"]
+linee = ["4", "11", "19", "50", "51"]
 
 [[domanda]]
 d = "Come si arriva a Porta Palazzo con i mezzi?"
@@ -71,7 +71,7 @@ r = "Da Porta Nuova il tram 4 fino a Porta Palazzo Nord (84), circa 15 minuti. D
 
 [[domanda]]
 d = "Quali linee fermano a Porta Palazzo?"
-r = "Alle fermate Porta Palazzo Nord e Sud passano tram 4 e bus 8, 11, 19, 27, 51 e 92; a Porta Palazzo Est e Ovest passano anche il tram 3 e il 16 CD / 16 CS."
+r = "Alle fermate Porta Palazzo Nord e Sud passano tram 4 e bus 8, 11, 19, 27 e 51; a Porta Palazzo Est e Ovest passano anche il tram 3 e il 16 CD / 16 CS."
 
 [[domanda]]
 d = "Come torno in stazione dal mercato?"
