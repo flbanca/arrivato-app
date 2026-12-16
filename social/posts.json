@@ -1678,7 +1678,8 @@
         "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-22-novita-affidabili-storia",
@@ -1689,7 +1690,8 @@
       "alt_text": "Storia chiara con il titolo «Il bus c'è davvero?» e una schermata di arrivaTO alla fermata Porta Nuova: la riga del 67 verso Moncalieri, in grigio, dice «Nessun mezzo in vista»; le altre corse dicono «In arrivo».",
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-27-novita-mappa",
@@ -1703,7 +1705,8 @@
         "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-27-novita-mappa-storia",
@@ -1714,7 +1717,8 @@
       "alt_text": "Storia chiara con il titolo «La tua linea, in 3D.» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto.",
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-29-novita-citta",
@@ -1729,7 +1733,8 @@
         "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-29-novita-citta-storia",
@@ -1740,7 +1745,8 @@
       "alt_text": "Storia chiara con il titolo «Cosa c'è in città.» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2027-01-04-novita-proposta",
@@ -1754,7 +1760,8 @@
         "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2027-01-04-novita-proposta-storia",
@@ -1765,7 +1772,8 @@
       "alt_text": "Storia chiara con il titolo «Il solito tragitto.» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56.",
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
