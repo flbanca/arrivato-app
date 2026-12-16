@@ -16,6 +16,7 @@ organizzatore = "GAM – Galleria d'Arte Moderna"
 organizzatore_url = "https://www.gamtorino.it/"
 
 [consiglio]
+citta = true
 id = "alessandro-pessoli-gam-dicembre-2026"
 attivo = true
 priorita = 40
@@ -23,7 +24,7 @@ titolo = "Pessoli alla GAM"
 testo = "Dodici opere di Alessandro Pessoli, al piano -1 della GAM fino al 31 dicembre. Fermano il 9, il 5 e la STAR 1."
 inizio = 2026-12-11
 fine = 2026-12-31
-posizioni = ["stop", "nearby"]
+posizioni = ["home", "stop", "nearby"]
 fermate = ["33", "34", "340", "339"]
 linee = ["9", "68", "5", "STAR 1"]
 quando = "Fino al 31 dicembre"
