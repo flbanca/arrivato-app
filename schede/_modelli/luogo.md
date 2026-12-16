@@ -167,7 +167,10 @@ passi = [
 # codice: il codice della fermata sul cartello, tra virgolette (per esempio "2441"). Deve esistere nel GTFS.
 # nome:   (facoltativo) il nome da mostrare al posto di quello del GTFS, se è più chiaro.
 # linee:  (facoltativo) mostra in tabella solo queste linee, tra virgolette e separate da virgole. Ognuna deve passare da quel codice.
-#         Serve quando una fermata ha tante linee che la guida non nomina: tieni quelle citate nel testo. Senza «linee» le mostra tutte.
+#         Serve quando una fermata ha tante linee che la guida non nomina: tieni quelle citate nel testo. Senza «linee» le mostra tutte,
+#         tranne quelle che passano meno di 10 volte al giorno (dati/passaggi.json). Una linea così scritta in «linee» è un errore.
+# poche_corse: (facoltativo) scrivi poche_corse = true solo se la fermata serve anche se da lì passano poche corse
+#         (per esempio all'aeroporto): la tabella la mostra com'è, senza controllo sui passaggi.
 [[fermata]]
 codice = "2441"
 [[fermata]]
@@ -180,9 +183,6 @@ linee = ["72", "72/"]
 [[fermata]]
 codice = "2444"
 linee = ["72", "72/", "VE1"]
-[[fermata]]
-codice = "3376"
-nome = "Scirea (corso Grosseto)"
 
 # RIQUADRI: i numeri in evidenza in cima alla guida. Tutti obbligatori; i valori vengono dal testo della scheda, mai inventati.
 # linee:          le linee principali, tra virgolette (per esempio ["72", "72/"]). Devono esistere nel GTFS.
@@ -204,7 +204,7 @@ r = "Circa 40 minuti in tutto, a piedi compresi: bus 72 o 72/ dal capolinea Port
 
 [[domanda]]
 d = "Quali linee GTT passano vicino all'Allianz Stadium?"
-r = "Alle fermate Stadio (2441 e 2442) passano il 72, il 72/ e il VE1. A Stadio Nord passano il 159 e il VE1. In corso Grosseto, alla fermata Scirea, passa il 90."
+r = "Alle fermate Stadio (2441 e 2442) passano il 72, il 72/ e il VE1. A Stadio Nord passano il 159 e il VE1."
 
 [[domanda]]
 d = "Come torno in centro dopo una partita o un concerto?"

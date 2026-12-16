@@ -4,13 +4,12 @@
 from dataclasses import dataclass
 from datetime import date, datetime
 from .errori import SchedaError
-from .gtfs import Gtfs, metri_mostrati
+from .gtfs import PASSAGGI_MINIMI, Gtfs, metri_mostrati
 from .luogo import SLUG, FermataVicina, _etichetta, _stringa
 from .scheda import leggi_scheda
 
 RAGGIO_M = 400
 MASSIMO_FERMATE = 6
-PASSAGGI_MINIMI = 10        # passaggi al giorno: sotto, la linea non va nel riquadro (il 94 alle OGR ne fa 3)
 LINEE_RIQUADRO = 4
 LINEE_CARD = 3
 NOTI = {"tipo", "nome", "indirizzo", "coordinate", "fonte", "ultimo_controllo"}

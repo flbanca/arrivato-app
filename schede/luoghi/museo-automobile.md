@@ -66,7 +66,7 @@ codice = "3764"
 codice = "8230"
 [[fermata]]
 codice = "912"
-linee = ["18", "24", "34", "35"]
+linee = ["18", "34"]
 [[fermata]]
 codice = "3070"
 linee = ["45", "45/", "63/"]

@@ -46,6 +46,8 @@ dopo = "Treno e bus dell'aeroporto hanno biglietti propri, diversi dal biglietto
 
 [[fermata]]
 codice = "14416"
+# Solo linee extraurbane GTT con poche corse: il collegamento vero è il treno o il bus per Torino (vedi le domande).
+poche_corse = true
 
 [[domanda]]
 d = "Come si va dall'aeroporto di Torino Caselle al centro?"

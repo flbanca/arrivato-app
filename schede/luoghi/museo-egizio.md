@@ -60,10 +60,10 @@ nome = "Roma (a 60 m)"
 codice = "247"
 [[fermata]]
 codice = "1642"
-linee = ["11", "15", "55", "58", "92"]
+linee = ["11", "55", "58"]
 [[fermata]]
 codice = "246"
-linee = ["4", "11", "15", "55", "92"]
+linee = ["4", "11", "15", "55"]
 [[fermata]]
 codice = "471"
 linee = ["15", "55"]
@@ -77,7 +77,7 @@ r = "A piedi in circa 10 minuti lungo via Roma (900 metri). Con i mezzi: tram 4 
 
 [[domanda]]
 d = "Qual è la fermata più vicina al Museo Egizio?"
-r = "La fermata Roma (4058), a circa 60 metri, dove passano i bus STAR 1 e STAR 2. A circa 200 metri ci sono le fermate Bertola, con tram 4, 15 e i bus 11, 55, 58, 92."
+r = "La fermata Roma (4058), a circa 60 metri, dove passano i bus STAR 1 e STAR 2. A circa 200 metri ci sono le fermate Bertola, con i tram 4 e 15 e i bus 11, 55 e 58."
 
 [[domanda]]
 d = "Come si arriva al Museo Egizio da Porta Susa?"
