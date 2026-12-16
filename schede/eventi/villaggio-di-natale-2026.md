@@ -31,6 +31,7 @@ giorni = "Pista, ogni giorno"
 ore = "10–24"
 
 [consiglio]
+citta = true
 id = "villaggio-natale-2026"
 attivo = true
 priorita = 50
