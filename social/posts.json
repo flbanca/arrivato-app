@@ -1665,6 +1665,115 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2026-12-22-novita-affidabili",
+      "type": "feed",
+      "publish_at": "2026-12-22T18:15:00+01:00",
+      "image": "img/2026-12-22-novita-affidabili.jpg",
+      "caption": "Novità di arrivaTO 1.7 per iPhone: arrivi più affidabili.\n\nOgni corsa annunciata viene confrontata con la posizione dei mezzi GTT. Se una corsa ha solo l'orario e nessun mezzo la sta facendo, la riga dice «Nessun mezzo in vista», e come prossimo passaggio vedi il primo mezzo che c'è davvero. Tocca un passaggio: il bus è dove lo vede il GPS di GTT.\n\nAggiorna l'app dall'App Store. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #bustorino #tramtorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Il bus c'è davvero?» e una schermata di arrivaTO alla fermata Porta Nuova: la riga del 67 verso Moncalieri, in grigio, dice «Nessun mezzo in vista»; le altre corse dicono «In arrivo».",
+      "location": null,
+      "check_before": [
+        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-22-novita-affidabili-storia",
+      "type": "story",
+      "publish_at": "2026-12-22T12:30:00+01:00",
+      "image": "img/2026-12-22-novita-affidabili-storia.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia chiara con il titolo «Il bus c'è davvero?» e una schermata di arrivaTO alla fermata Porta Nuova: la riga del 67 verso Moncalieri, in grigio, dice «Nessun mezzo in vista»; le altre corse dicono «In arrivo».",
+      "check_before": [],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-27-novita-mappa",
+      "type": "feed",
+      "publish_at": "2026-12-27T11:00:00+01:00",
+      "image": "img/2026-12-27-novita-mappa.jpg",
+      "caption": "Novità di arrivaTO 1.7 per iPhone: la mappa di una linea.\n\nDalla pagina di una fermata tocca «Mappa della linea»: vedi il tracciato, le fermate e i mezzi con il loro verso di marcia, e accanto l'elenco che dice tra quali fermate si trova ognuno. Con «3D» la mappa si inclina lungo la via. La posizione arriva da GTT e si aggiorna ogni 30 secondi.\n\nAggiorna l'app dall'App Store. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #tramtorino #bustorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «La tua linea, in 3D.» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto.",
+      "location": null,
+      "check_before": [
+        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-27-novita-mappa-storia",
+      "type": "story",
+      "publish_at": "2026-12-27T10:30:00+01:00",
+      "image": "img/2026-12-27-novita-mappa-storia.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia chiara con il titolo «La tua linea, in 3D.» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto.",
+      "check_before": [],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-29-novita-citta",
+      "type": "feed",
+      "publish_at": "2026-12-29T18:15:00+01:00",
+      "image": "img/2026-12-29-novita-citta.jpg",
+      "caption": "Novità di arrivaTO 1.7 per iPhone: In città.\n\nIn Home trovi gli eventi aperti a tutti, come le Luci d'Artista, la mostra sui T. rex alla Mole e il Villaggio di Natale, con la linea e la fermata per arrivarci. Scorri di lato per vederne altri; «Vedi tutti» apre quelli di questa settimana. In Info scegli se vederli per tutta la città, solo per i tuoi posti o mai.\n\nAggiorna l'app dall'App Store. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #eventitorino #bustorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Cosa c'è in città.» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
+      "location": null,
+      "check_before": [
+        "28/12: Pessoli alla GAM e Villaggio di Natale ancora in corso",
+        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-29-novita-citta-storia",
+      "type": "story",
+      "publish_at": "2026-12-29T12:30:00+01:00",
+      "image": "img/2026-12-29-novita-citta-storia.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia chiara con il titolo «Cosa c'è in città.» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
+      "check_before": [],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2027-01-04-novita-proposta",
+      "type": "feed",
+      "publish_at": "2027-01-04T18:15:00+01:00",
+      "image": "img/2027-01-04-novita-proposta.jpg",
+      "caption": "Novità di arrivaTO 1.7 per iPhone: i percorsi che fai sempre.\n\nNel dettaglio di un tragitto tocca «Salva questo percorso» e lo ritrovi in Home accanto a Casa e Lavoro. Se guardi lo stesso tragitto in tre giorni diversi, più o meno alla stessa ora, arrivaTO te lo propone quando è il momento, con l'ora a cui partire. Impara solo dai tragitti che apri e tutto resta sul telefono: in Info puoi spegnerlo o cancellare quello che ha imparato. Nell'immagine c'è un esempio.\n\nAggiorna l'app dall'App Store. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #pendolari #bustorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Il solito tragitto.» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56.",
+      "location": null,
+      "check_before": [
+        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2027-01-04-novita-proposta-storia",
+      "type": "story",
+      "publish_at": "2027-01-04T12:30:00+01:00",
+      "image": "img/2027-01-04-novita-proposta-storia.jpg",
+      "link_sticker": null,
+      "alt_text": "Storia chiara con il titolo «Il solito tragitto.» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56.",
+      "check_before": [],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."

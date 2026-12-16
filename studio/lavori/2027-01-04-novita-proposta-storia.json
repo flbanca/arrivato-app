@@ -1,0 +1,21 @@
+{
+  "modello": "novita",
+  "sopra": "Novità della 1.7 · iPhone",
+  "titolo": "Il solito",
+  "titolo_blu": "tragitto.",
+  "schermata": "schermate/17-proposta.jpg",
+  "chip": [
+    {
+      "badge": "56",
+      "titolo": "Palestra",
+      "sotto": "parti alle *9:42*"
+    },
+    {
+      "badge": "3",
+      "titolo": "giorni diversi",
+      "sotto": "e te lo *propone*"
+    }
+  ],
+  "testo": "Impara dai tragitti che apri. Resta tutto sul telefono.",
+  "formato": "storia"
+}
