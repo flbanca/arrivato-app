@@ -1340,7 +1340,14 @@
       ],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18158572879541611",
+          "url": "https://www.instagram.com/stories/arrivato.app/4053380852306384758"
+        }
+      },
+      "published_at": "2026-12-16T11:31:23.500Z"
     },
     {
       "id": "2026-12-16-scendi-qui-fiorio",
