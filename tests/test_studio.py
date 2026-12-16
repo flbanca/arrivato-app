@@ -109,3 +109,31 @@ class ModelloConsigli(unittest.TestCase):
         dati = json.loads((RADICE / "studio/esempi/consigli-weekend.json").read_text(encoding="utf-8"))
         self.assertEqual(controlla(dati), [])
         componi(self.html, dati)
+
+
+class ModelloNovita(unittest.TestCase):
+    """Novità dell'app: fondo chiaro e una schermata vera dell'iPhone."""
+    DATI = {"modello": "novita", "formato": "post", "sopra": "Novità della 1.7", "titolo": "La linea,", "titolo_blu": "in 3D.",
+            "schermata": "schermate/mappa.png", "testo": "Dalla fermata tocchi «Mappa della linea».",
+            "chip": [{"badge": "15", "titolo": "Verso Sassi", "sotto": "*12* mezzi sulla mappa"}]}
+
+    def setUp(self):
+        self.html = (RADICE / "studio/modelli/novita.html").read_text(encoding="utf-8")
+
+    def test_post_e_storia(self):
+        self.assertEqual(controlla(self.DATI), [])
+        self.assertEqual(controlla({**self.DATI, "formato": "storia"}), [])
+
+    def test_serve_la_schermata(self):
+        senza = {k: v for k, v in self.DATI.items() if k != "schermata"}
+        self.assertTrue(controlla(senza))
+
+    def test_segnaposto_e_non_ufficiale(self):
+        self.assertIn("/*DATI*/null", self.html)
+        self.assertIn("app non ufficiale", self.html)
+        # Storia: la firma (64 px) finisce a 190 px dal fondo, come nelle altre storie.
+        self.assertIn("firma: 1666", self.html)
+
+    def test_niente_html_dai_dati(self):
+        pagina = componi(self.html, {**self.DATI, "titolo": "<b>x</b>"})
+        self.assertIn("const esc", pagina)

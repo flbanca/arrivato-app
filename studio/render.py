@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-MODELLI = {"cinema": {"post", "storia"}, "consigli": {"storia"}}
+MODELLI = {"cinema": {"post", "storia"}, "consigli": {"storia"}, "novita": {"post", "storia"}}
 TEMI = {"scuro", "chiaro"}
 DIMENSIONI = {"post": (1080, 1350), "storia": (1080, 1920)}
 SEGNAPOSTO = "/*DATI*/null"
@@ -48,6 +48,8 @@ def controlla(dati: dict) -> list[str]:
     gruppi = [dati.get("linee", [])] + [v.get("linee", []) for v in dati.get("voci", [])]
     if any(len(g) > MAX_LINEE for g in gruppi):
         errori.append(f"Al massimo {MAX_LINEE} linee per fermata o per voce.")
+    if modello == "novita" and not dati.get("schermata"):
+        errori.append("Il modello novita mostra una schermata vera dell'app: serve «schermata».")
     if dati.get("foto") and not dati.get("credito"):
         errori.append("Una foto ha sempre il suo credito (autore e licenza).")
     if not dati.get("ora_da_fonte") and any("stasera" in t.lower() for t in testi):
@@ -81,10 +83,11 @@ def rendi_immagine(dati: dict, uscita: Path, base: Path = STUDIO) -> Path:
     with tempfile.TemporaryDirectory() as t:
         cartella = Path(t)
         shutil.copy(base / "modelli" / "icon.png", cartella / "icon.png")
-        if dati.get("foto"):
-            foto = base / dati["foto"]
-            shutil.copy(foto, cartella / foto.name)
-            dati = {**dati, "foto": foto.name}
+        for chiave in ("foto", "schermata"):
+            if dati.get(chiave):
+                file = base / dati[chiave]
+                shutil.copy(file, cartella / file.name)
+                dati = {**dati, chiave: file.name}
         pagina = cartella / "index.html"
         pagina.write_text(componi(html, dati), encoding="utf-8")
         png = cartella / "scatto.png"

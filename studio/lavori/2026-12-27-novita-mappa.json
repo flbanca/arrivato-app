@@ -1,0 +1,21 @@
+{
+  "modello": "novita",
+  "sopra": "Novità della 1.7 · iPhone",
+  "titolo": "La tua linea,",
+  "titolo_blu": "in 3D.",
+  "schermata": "schermate/17-mappa3d.jpg",
+  "chip": [
+    {
+      "badge": "68",
+      "titolo": "Linea 68",
+      "sotto": "*9 mezzi* sulla mappa"
+    },
+    {
+      "badge": "3D",
+      "titolo": "Vista inclinata",
+      "sotto": "lungo la *via*"
+    }
+  ],
+  "testo": "Dalla fermata tocchi «Mappa» e vedi dove sono i mezzi.",
+  "formato": "post"
+}

@@ -1,0 +1,54 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* Novità dell'app: fondo chiaro, schermata vera dell'iPhone a destra (come «Segui la linea dal vivo»). */
+body{margin:0;background:#000}
+.st{position:relative;overflow:hidden;color:#0b1020;font-family:Manrope,sans-serif;
+  background:radial-gradient(900px 700px at 0% 0%,rgba(118,150,255,.55),transparent 70%),
+             radial-gradient(900px 800px at 100% 100%,rgba(150,120,255,.35),transparent 70%),
+             linear-gradient(180deg,#e9effd 0%,#dbe5fb 55%,#cfdcf8 100%)}
+.post{width:1080px;height:1350px}.storia{width:1080px;height:1920px}
+.k{position:absolute;left:86px;font-family:Sora,sans-serif;font-weight:700;font-size:34px;letter-spacing:.14em;text-transform:uppercase;color:#1f4fc9}
+.t{position:absolute;left:80px;right:60px;font-family:Sora,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:.98}
+.t .b{color:#1f4fc9}
+.phone{position:absolute;border-radius:96px;background:#11141c;padding:16px;box-shadow:0 40px 90px rgba(20,40,110,.28)}
+.phone .scr{border-radius:82px;overflow:hidden;background:#eef2fb;position:relative}
+.phone img{display:block;width:100%;position:absolute;left:0}
+.chips{position:absolute;left:64px;display:flex;flex-direction:column;align-items:flex-start;gap:26px;z-index:2}
+.chip{position:relative;display:flex;align-items:center;gap:26px;padding:28px 34px 28px 30px;border-radius:44px;
+  background:rgba(255,255,255,.94);box-shadow:0 24px 60px rgba(20,40,110,.18);z-index:2}
+.badge{min-width:120px;height:86px;padding:0 18px;box-sizing:border-box;border-radius:22px;background:#1f4fc9;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:Sora,sans-serif;font-weight:800;font-size:42px;letter-spacing:-.03em}
+.chip b,.chip span{white-space:nowrap}
+.chip b{display:block;font-family:Sora,sans-serif;font-weight:700;font-size:42px;letter-spacing:-.03em;line-height:1.05}
+.chip span{display:block;font-size:34px;font-weight:600;color:#3a4256;margin-top:6px}
+.chip span i{font-style:normal;color:#1f4fc9;font-weight:700}
+.testo{position:absolute;left:86px;font-size:38px;font-weight:600;line-height:1.3;color:#1d2333}
+.firma{position:absolute;left:86px;display:flex;align-items:center;gap:18px;font-size:27px;font-weight:600;line-height:1.2;color:#2b3346}
+.firma b{display:block;font-family:Sora,sans-serif;font-weight:700;font-size:30px;color:#0b1020}
+.firma img{width:64px;height:64px;border-radius:16px}
+</style></head><body><div id="root"></div>
+<script>
+const D = /*DATI*/null;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const accento = s => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>');
+const storia = D.formato === 'storia';
+const L = storia
+  ? {k: 250, t: 320, tpx: 124, phoneL: 470, phoneT: 690, phoneW: 660, phoneH: 1330, chip0: 880, chipGap: 190, testo: 1330, firma: 1666}
+  : {k: 96, t: 160, tpx: 112, phoneL: 480, phoneT: 400, phoneW: 640, phoneH: 1120, chip0: 560, chipGap: 180, testo: 930, firma: 1220};
+const chips = `<div class="chips" style="top:${L.chip0}px">` + (D.chip || []).map(c => `<div class="chip">
+  <div class="badge">${esc(c.badge)}</div><div><b>${esc(c.titolo)}</b><span>${accento(c.sotto)}</span></div></div>`).join('') + '</div>';
+const sy = D.schermata_y || 0;
+// schermata_fino: pixel della schermata originale (1206 di larghezza) oltre i quali non si mostra niente.
+const scala = (L.phoneW - 32) / 1206;
+const altezzaScr = D.schermata_fino ? Math.min(L.phoneH, D.schermata_fino * scala - sy) : L.phoneH;
+document.getElementById('root').innerHTML = `<div class="st ${storia ? 'storia' : 'post'}">
+  <div class="k" style="top:${L.k}px">${esc(D.sopra)}</div>
+  <div class="t" style="top:${L.t}px;font-size:${D.titolo_px || L.tpx}px">${esc(D.titolo)}<br><span class="b">${esc(D.titolo_blu)}</span></div>
+  <div class="phone" style="left:${L.phoneL}px;top:${L.phoneT}px;width:${L.phoneW}px;height:${L.phoneH}px">
+    <div class="scr" style="height:${L.phoneH}px"><div style="position:absolute;inset:0;bottom:auto;height:${altezzaScr}px;overflow:hidden"><img src="${esc(D.schermata)}" style="top:${-sy}px" alt=""></div></div></div>
+  ${chips}
+  <div class="testo" style="top:${L.testo}px;width:${storia ? 360 : 360}px">${esc(D.testo)}</div>
+  <div class="firma" style="top:${L.firma}px"><img src="icon.png" alt=""><div><b>arrivaTO</b>app non ufficiale</div></div>
+</div>`;
+</script></body></html>
