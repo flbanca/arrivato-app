@@ -1190,6 +1190,7 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
+      "approved": true,
       "status": "scheduled"
     },
     {
