@@ -8,13 +8,13 @@ categoria = "stadi-e-arene"
 zona = "nizza-lingotto"
 indirizzo = "Corso Sebastopoli 123, Torino"
 coordinate = [45.0415, 7.6477]
-risposta = "Prendi il tram {10} direzione Mirafiori Sud e scendi a Filadelfia: da lì sono 5–8 minuti a piedi. Da Porta Susa ci vogliono circa 25 minuti in tutto, da Porta Nuova circa 22 con il {4}."
-ultimo_controllo = 2026-12-04
+risposta = "Prendi il tram {10} direzione Mirafiori Sud e scendi a Filadelfia: da lì sono 5–8 minuti a piedi. Da Porta Susa ci vogliono circa 25 minuti in tutto, da Porta Nuova circa 20 con il bus {4N}."
+ultimo_controllo = 2026-12-16
 titolo_fermate = "Le fermate vicino all'arena"
 og_image = "og-inalpi-arena.jpg"
 og_alt = "Come arrivare all'Inalpi Arena con tram e bus GTT: guida di arrivaTO con linee e tempi."
 ritorno = """
-> Dopo un concerto le corse si diradano: martedì 15 dicembre 2026, dopo le 23:30, il tram 10 parte da Filadelfia alle 23:38, alle 00:03 e alle 00:28. Controlla il prossimo passaggio prima di uscire.
+> Dopo un concerto le corse si diradano. Nelle sere del 19, 21 e 23 dicembre 2026, dopo le 23:30, il tram 10 parte da Filadelfia alle 23:38, alle 00:03 e alle 00:28; il bus 4N per Porta Nuova parte da Montevideo alle 23:37, alle 00:02 e alle 00:26. Controlla il prossimo passaggio prima di uscire.
 """
 in_questi_giorni = """
 Nelle sere di concerto GTT può cambiare le linee della zona: guarda gli avvisi su [gtt.to.it](https://www.gtt.to.it) o in arrivaTO.
@@ -36,18 +36,18 @@ fermate = 9
 
 [[partenza]]
 da = "Da Porta Nuova"
-minuti = "22"
-dopo = "Il tram impiega circa 15 minuti. A dicembre 2026 Muoversi a Torino indica su questa tratta il bus 4N, con le stesse fermate: in arrivaTO vedi quale passa. In alternativa: bus {58/} dalla fermata {fermata:252} fino a {fermata:376}, poi tram {10} fino a {fermata:390}."
+minuti = "20"
+dopo = "Il bus {4N} sostituisce il tram 4 su questo tratto e da Porta Nuova a Filadelfia impiega circa 13 minuti. In alternativa: bus {58/} dalla fermata {fermata:252} fino a {fermata:376}, poi tram {10} fino a {fermata:390}."
 
 [[partenza.tratta]]
-modo = "tram"
-linee = ["4"]
+modo = "bus"
+linee = ["4N"]
 sali = "3492"
 scendi = "2533"
 
 [[partenza.tratta]]
 modo = "piedi"
-minuti = 5
+minuti = 7
 fino = "all'arena"
 
 [[partenza]]
@@ -63,7 +63,7 @@ come = "Tram {10} dalla fermata {fermata:391}, direzione piazza Statuto: in 9 fe
 
 [[ritorno_per]]
 per = "Porta Nuova"
-come = "Tram {4} dalla fermata {fermata:2534|Filadelfia} (2534), direzione Falchera."
+come = "Bus {4N} dalla fermata {fermata:277|Montevideo}, in corso Unione Sovietica a circa 8 minuti a piedi, direzione Porta Nuova: arriva davanti alla stazione in circa 17 minuti."
 
 [[fermata]]
 codice = "390"
@@ -84,11 +84,11 @@ r = "Il modo più semplice è il tram 10 direzione Mirafiori Sud fino alla ferma
 
 [[domanda]]
 d = "Come arrivo all'Inalpi Arena da Porta Nuova?"
-r = "Con il 4 direzione Mirafiori Sud dalla fermata Porta Nuova (3492) fino a Filadelfia (2533), poi 5 minuti a piedi: circa 22 minuti in tutto."
+r = "Con il bus 4N direzione Castello di Mirafiori dalla fermata Porta Nuova (3492) fino a Filadelfia (2533), poi circa 7 minuti a piedi: circa 20 minuti in tutto."
 
 [[domanda]]
 d = "Come torno dopo un concerto all'Inalpi Arena?"
-r = "Tram 10 dalla fermata Filadelfia (391), direzione piazza Statuto, fino a Questura, vicino a Porta Susa. Martedì 15 dicembre 2026, dopo le 23:30, parte alle 23:38, alle 00:03 e alle 00:28. Per Porta Nuova c'è il 4 dalla fermata Filadelfia (2534), direzione Falchera."
+r = "Tram 10 dalla fermata Filadelfia (391), direzione piazza Statuto, fino a Questura, vicino a Porta Susa. Nelle sere del 19, 21 e 23 dicembre 2026, dopo le 23:30, parte alle 23:38, alle 00:03 e alle 00:28. Per Porta Nuova c'è il bus 4N dalla fermata Montevideo (277), direzione Porta Nuova: le stesse sere parte alle 23:37, alle 00:02 e alle 00:26."
 
 [[domanda]]
 d = "Quali linee passano vicino all'Inalpi Arena?"
@@ -100,8 +100,8 @@ r = "Il biglietto GTT si compra sui canali ufficiali GTT. arrivaTO non vende big
 
 # Riquadri in cima alla guida: sintesi di quello che dice la scheda, niente di nuovo.
 [riquadri]
-linee = ["10", "4"]
+linee = ["10", "4N"]
 fermata = "390"
 da_porta_susa = "circa 25 minuti"
-da_porta_nuova = "circa 22 minuti"
+da_porta_nuova = "circa 20 minuti"
 +++
