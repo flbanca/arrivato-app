@@ -1146,9 +1146,11 @@
       "caption": "Il test di arrivaTO su Android è partito. Grazie a chi lo sta usando ogni giorno sul bus e sul tram: ogni segnalazione ci aiuta a sistemare qualcosa prima dell'uscita su Google Play.\n\nHai Android e vuoi provarla anche tu? C'è ancora posto. Scrivi a hello@flbanca.it con l'indirizzo Gmail che usi sul telefono, oppure trovi tutto nel link in bio.\n\n#torino #android #betatester #bustorino",
       "alt_text": "Grafica con il titolo «Il test su Android è in corso.», una linea con cinque fermate e il testo: grazie a chi ci sta aiutando, vuoi provarla anche tu? Come partecipare nel link in bio.",
       "location": null,
-      "check_before": [],
+      "check_before": [
+        "Fermato il 17/12: l'app è già su Google Play. Da sostituire con l'annuncio dell'uscita quando esce l'ultima versione Android."
+      ],
       "publish": "automatica",
-      "approved": true,
+      "approved": false,
       "status": "scheduled"
     },
     {
@@ -1160,7 +1162,11 @@
       "link_sticker": null,
       "publish": "automatica",
       "note": "Versione automatica: invito «link in bio» al posto dell'adesivo Link (non supportato dall'API).",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": false,
+      "check_before": [
+        "Fermato il 17/12: l'app è già su Google Play. Da sostituire con l'annuncio dell'uscita quando esce l'ultima versione Android."
+      ]
     },
     {
       "id": "2026-12-21-preferiti",
