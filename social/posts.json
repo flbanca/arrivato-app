@@ -1389,8 +1389,19 @@
         "16/12: ricontrollare sul sito del Museo del Cinema che la mostra apra il 17 dicembre"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "17970858636232548",
+          "url": "https://www.instagram.com/p/DhDE4gzDpiN/"
+        },
+        "fb": {
+          "id": "1441718615691796_122117215401556033",
+          "url": "https://www.facebook.com/1441718615691796_122117215401556033"
+        }
+      },
+      "published_at": "2026-12-17T11:31:22.390Z"
     },
     {
       "id": "2026-12-20-scendi-qui-stratta",
