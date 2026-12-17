@@ -329,3 +329,4 @@ footer.sitefoot .footlinks a { font-weight: 800; color: var(--accent-deep); text
   .pagina-android .fascia-android { grid-template-columns:minmax(0,1fr); }
   .pagina-android .phone { width:150px; justify-self:center; }
 }
+.pagina-android .scarica-play { display:inline-flex; align-items:center; min-height:44px; margin:18px 0 0; padding:0 24px; background:#fff; color:var(--accent-deep); font-weight:800; box-shadow:0 10px 24px rgba(4,20,70,.25); }

@@ -57,6 +57,22 @@ class Layout(unittest.TestCase):
         self.assertIn("ct=eventi&amp;", con_arrivato("72", "eventi"))
         self.assertIn("ct=locali&amp;", con_arrivato(None, "locali"))
 
+    def test_google_play_con_campagna(self):
+        from motore.layout import play
+        self.assertEqual(play("guida-musei"), "https://play.google.com/store/apps/details?id=it.flbanca.arrivato"
+                         "&referrer=utm_source%3Darriva-to.it%26utm_campaign%3Dguida-musei")
+
+    def test_invito_con_tutti_e_due_gli_store(self):
+        h = con_arrivato("67", campagna="guida-musei")
+        self.assertIn('data-store="apple"', h)
+        self.assertIn('data-store="play"', h)
+        self.assertIn("utm_campaign%3Dguida-musei", h)
+        self.assertNotIn('href="/android.html"', h)
+
+    def test_head_carica_i_pulsanti_per_telefono(self):
+        h = head("T", "D", "x/", "https://arriva-to.it/og.jpg", "Alt", [])
+        self.assertIn('<script defer src="/scarica.js"></script>', h)
+
     def test_briciole(self):
         voci = [("Come arrivare", "/come-arrivare/"), ("Musei", None)]
         self.assertIn('<nav class="crumbs" aria-label="Percorso">', briciole(voci))

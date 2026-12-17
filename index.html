@@ -18,7 +18,7 @@
       "url": "https://arriva-to.it/",
       "description": "arrivaTO è un'app gratuita e non ufficiale per i trasporti pubblici GTT di Torino: arrivi di bus, tram e metro in tempo reale, calcolo del percorso, guida fermata per fermata con avviso quando scendere, fermate vicine e avvisi GTT. Senza pubblicità, senza account, senza tracciamento.",
       "applicationCategory": "TravelApplication",
-      "operatingSystem": "iOS 17 o successivo",
+      "operatingSystem": "iOS 17 o successivo, Android 8 o successivo",
       "inLanguage": "it",
       "isAccessibleForFree": true,
       "offers": {
@@ -139,7 +139,7 @@
           "name": "C’è anche per Android?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Non ancora: è in test su Google Play e cerchiamo persone che la provino. Come partecipare lo trovi nella pagina Android."
+            "text": "Sì: arrivaTO è su Google Play, gratis, per Android 8 o successivo. La trovi cercando «arrivaTO» o dalla pagina Android del sito."
           }
         },
         {
@@ -610,6 +610,7 @@
   <link rel="stylesheet" href="arrivi/arrivi.css" />
   <script type="module" src="arrivi/arrivi.mjs"></script>
   <!-- Statistiche anonime senza cookie: Cloudflare Web Analytics -->
+  <script defer src="/scarica.js"></script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "47b66fd4a26644aebde4c6707370baa8"}'></script>
 </head>
 <body>
@@ -650,15 +651,16 @@
           <p class="arrivi-annuncio" aria-live="polite"></p>
           <div class="arrivi-dopo" hidden>
             <p>Con l’app ritrovi questa fermata con un tocco, vedi dove si trova il mezzo e ti avvisa quando scendere.</p>
-            <a class="arrivi-cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-arrivi&amp;mt=8">Scarica sull’App Store</a>
+            <a class="arrivi-cta" data-store="apple" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-arrivi&amp;mt=8">Scarica sull’App Store</a>
+            <a class="arrivi-cta" data-store="play" href="https://play.google.com/store/apps/details?id=it.flbanca.arrivato&amp;referrer=utm_source%3Darriva-to.it%26utm_campaign%3Dsito-arrivi">Scarica su Google Play</a>
           </div>
           <p class="arrivi-fonte">App non ufficiale · Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
           <noscript><p class="arrivi-msg">Per vedere gli arrivi serve JavaScript. Li trovi anche nell’app.</p></noscript>
         </section>
         <div class="rise" style="--d: 0.16s">
           <div class="cta-row">
-            <a class="cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
-            <a class="cta alt" href="android.html">Android: diventa tester</a>
+            <a class="cta" data-store="apple" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
+            <a class="cta" data-store="play" href="https://play.google.com/store/apps/details?id=it.flbanca.arrivato&amp;referrer=utm_source%3Darriva-to.it%26utm_campaign%3Dsito-home" target="_blank" rel="noopener noreferrer">Scarica su Google Play</a>
           </div>
           <ul class="trust">
             <li>Gratis</li>
@@ -1037,7 +1039,7 @@
           </details>
           <details>
             <summary>C’è anche per Android?</summary>
-            <p>Non ancora: è in test su Google Play e cerchiamo persone che la provino. Come partecipare lo trovi nella <a href="android.html">pagina Android</a>.</p>
+            <p>Sì: arrivaTO è su <a href="https://play.google.com/store/apps/details?id=it.flbanca.arrivato&amp;referrer=utm_source%3Darriva-to.it%26utm_campaign%3Dsito-faq">Google Play</a>, gratis, per Android 8 o successivo. La trovi cercando «arrivaTO» o dalla <a href="android.html">pagina Android</a>.</p>
           </details>
           <details>
             <summary>Posso comprare i biglietti?</summary>
@@ -1055,12 +1057,12 @@
     <section class="final" id="scarica" aria-labelledby="final-title">
       <div class="wrap rise">
         <h2 class="big" id="final-title">Alla fermata, <span class="grad" style="white-space: nowrap">lo sai già.</span></h2>
-        <p class="lead">Gratis sull’App Store; su Android in test.</p>
+        <p class="lead">Gratis sull’App Store e su Google Play.</p>
         <div class="cta-row">
-          <a class="cta" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
-          <a class="cta alt" href="android.html">Android: diventa tester</a>
+          <a class="cta" data-store="apple" href="https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&amp;ct=sito-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Scarica sull’App Store</a>
+          <a class="cta" data-store="play" href="https://play.google.com/store/apps/details?id=it.flbanca.arrivato&amp;referrer=utm_source%3Darriva-to.it%26utm_campaign%3Dsito-home" target="_blank" rel="noopener noreferrer">Scarica su Google Play</a>
         </div>
-        <span class="cta-note">iPhone (iOS 17+): scarica dall’App Store (Italia). Android (8+): l’app è in test su Google Play e cerchiamo tester.</span>
+        <span class="cta-note">iPhone (iOS 17+) dall’App Store, Android (8+) da Google Play. In Italia.</span>
       </div>
     </section>
   </main>
@@ -1214,6 +1216,9 @@
       if (!nome || !/^[a-z0-9-]{1,40}$/.test(nome)) return;
       document.querySelectorAll('a[href*="apps.apple.com"][href*="ct=sito-home"]').forEach(function (a) {
         a.href = a.href.replace("ct=sito-home", "ct=" + nome);
+      });
+      document.querySelectorAll('a[href*="play.google.com"][href*="utm_campaign%3Dsito-home"]').forEach(function (a) {
+        a.href = a.href.replace("utm_campaign%3Dsito-home", "utm_campaign%3D" + nome);
       });
     })();
   </script>

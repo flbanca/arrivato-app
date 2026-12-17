@@ -44,4 +44,4 @@ Avvisi GTT più visibili. In evidenza sopra i preferiti; scioperi e chiusure ann
 Nuova grafica in vetro su tutta l'app.
 Accessibilità. VoiceOver più preciso, testo grande senza tagli, supporto ad «Aumenta contrasto».
 E per Android?
-arrivaTO per Android è in test su Google Play. Come partecipare lo trovi nella pagina Android.
+arrivaTO per Android è su Google Play. Le novità di questa pagina sono per iPhone: su Android arrivano con i prossimi aggiornamenti.

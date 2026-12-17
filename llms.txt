@@ -9,7 +9,7 @@ arrivaTO is a free, unofficial app for public transport in Turin, Italy (GTT bus
 - Che cos'è: un'app per sapere quando passa il bus, il tram o la metro a Torino e per farsi guidare durante il viaggio.
 - Per chi: chi usa i mezzi pubblici GTT a Torino e nei comuni serviti da GTT.
 - Prezzo: gratuita, senza pubblicità.
-- Piattaforme: iPhone (iOS 17 o successivo), sull'App Store. Android: in test su Google Play.
+- Piattaforme: iPhone (iOS 17 o successivo) sull'App Store, Android (8 o successivo) su Google Play.
 - Chi la pubblica: Francesca La Banca, come progetto personale e indipendente.
 - Non è l'app ufficiale di GTT: non è affiliata né approvata da GTT S.p.A. o 5T S.r.l.
 
@@ -43,7 +43,7 @@ arrivaTO is a free, unofficial app for public transport in Turin, Italy (GTT bus
 - [Assistenza](https://arriva-to.it/supporto.html): domande frequenti, contatti, fonti dei dati.
 - [Privacy](https://arriva-to.it/privacy.html): quali dati usa l'app e quali no.
 - [Accessibilità](https://arriva-to.it/accessibilita.html): VoiceOver, testo grande, contrasto.
-- [Android](https://arriva-to.it/android.html): come partecipare al test su Google Play.
+- [Android](https://arriva-to.it/android.html): come scaricare l'app da Google Play.
 - [Come arrivare con i mezzi](https://arriva-to.it/come-arrivare/): guide con linee, fermate e tempi verso i luoghi più cercati di Torino.
 <!-- guide:inizio -->
 - [Allianz Stadium](https://arriva-to.it/come-arrivare/allianz-stadium.html): bus 72 da Porta Susa, percorsi da Porta Nuova e dal centro, ritorno la sera.
@@ -58,3 +58,4 @@ arrivaTO is a free, unofficial app for public transport in Turin, Italy (GTT bus
 <!-- locali:inizio -->
 <!-- locali:fine -->
 - [App Store](https://apps.apple.com/it/app/arrivato/id6833643923): scarica l'app per iPhone.
+- [Google Play](https://play.google.com/store/apps/details?id=it.flbanca.arrivato): scarica l'app per Android.
