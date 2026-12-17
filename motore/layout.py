@@ -15,6 +15,13 @@ def app_store(campagna: str) -> str:
     return f"https://apps.apple.com/it/app/arrivato-orari-bus-torino/id6833643923?pt=121698922&ct={campagna}&mt=8"
 
 
+PLAY = "https://play.google.com/store/apps/details?id=it.flbanca.arrivato"
+# Su Google Play la campagna viaggia in referrer= (utm_source e utm_campaign): la Play Console conta così le
+# installazioni per sezione del sito. L'app non legge il referrer.
+def play(campagna: str) -> str:
+    return f"{PLAY}&referrer=utm_source%3Darriva-to.it%26utm_campaign%3D{campagna}"
+
+
 def e(s: str) -> str:
     return html.escape(s, quote=True)
 
@@ -54,6 +61,7 @@ def head(titolo, descrizione, percorso, og_image_url, og_alt, extra, og_type="ar
              '  <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">', '  <link rel="icon" href="/icon.png" type="image/png">', '  <link rel="apple-touch-icon" href="/apple-touch-icon.png">',
              '  <meta name="apple-itunes-app" content="app-id=6833643923, affiliate-data=pt=121698922&amp;ct=sito-banner">',
              '  <link rel="stylesheet" href="/style.css">', '  <link rel="stylesheet" href="/come-arrivare/come-arrivare.css">',
+             '  <script defer src="/scarica.js"></script>',
              *extra, ANALYTICS, "</head>"]
     return "\n".join(righe)
 
@@ -90,8 +98,8 @@ def con_arrivato(linea: str | None = None, campagna: str = "come-arrivare") -> s
           <p>arrivaTO è un'app gratuita, senza pubblicità e senza account: mostra quando passano bus, tram e metro GTT alla fermata, calcola il percorso e ti avvisa quando scendere.</p>
         </div>
         <div class="cta">
-          <a class="button" href="{e(app_store(campagna))}">Scarica per iPhone</a>
-          <a class="button secondary" href="/android.html">Android</a>
+          <a class="button" data-store="apple" href="{e(app_store(campagna))}">Scarica per iPhone</a>
+          <a class="button" data-store="play" href="{e(play(campagna))}">Scarica per Android</a>
         </div>
       </section>'''
 

@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 from .errori import SchedaError
-from .layout import BASE, app_store, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
+from .layout import BASE, app_store, play, briciole_jsonld, con_arrivato, e, head, jsonld, piede, testata
 
 FILE_IMPOSTAZIONI = "dati/arrivi.toml"
 
@@ -89,7 +89,8 @@ def riquadro(ident: str, campagna: str, corta: bool, pagina: bool, rientro: str 
   <p class="arrivi-annuncio" aria-live="polite"></p>
   <div class="arrivi-dopo" hidden>
     <p>Con l’app ritrovi questa fermata con un tocco, vedi dove si trova il mezzo e ti avvisa quando scendere.</p>
-    <a class="arrivi-cta" href="{e(app_store(campagna))}">Scarica sull’App Store</a>
+    <a class="arrivi-cta" data-store="apple" href="{e(app_store(campagna))}">Scarica sull’App Store</a>
+    <a class="arrivi-cta" data-store="play" href="{e(play(campagna))}">Scarica su Google Play</a>
   </div>
   <p class="arrivi-fonte">App non ufficiale · Dati GTT S.p.A. · Muoversi a Torino – 5T</p>
   <noscript><p class="arrivi-msg">Per vedere gli arrivi serve JavaScript. Li trovi anche nell’app.</p></noscript>

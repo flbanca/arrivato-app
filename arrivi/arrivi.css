@@ -54,7 +54,7 @@
 .arrivi-riprova { margin-top: 10px; font: inherit; font-weight: 800; color: var(--a-blu-scuro); background: #fff; border: 2px solid var(--a-blu); border-radius: 12px; padding: 8px 16px; cursor: pointer; }
 .arrivi-tutti { display: inline-block; margin: 10px 2px 0; font-weight: 800; color: var(--a-blu-scuro); }
 .arrivi-dopo p { margin: 14px 2px 0; font-weight: 700; color: var(--a-muted); font-size: 0.95rem; line-height: 1.45; }
-.arrivi-dopo .arrivi-cta { display: inline-block; margin-top: 12px; padding: 13px 22px; border-radius: 999px; font-weight: 800; text-decoration: none; color: #fff; background: linear-gradient(180deg, #2b78ff, var(--a-blu-scuro)); box-shadow: 0 10px 24px rgba(15, 79, 208, 0.3); }
+.arrivi-dopo .arrivi-cta { display: inline-block; margin: 12px 8px 0 0; padding: 13px 22px; border-radius: 999px; font-weight: 800; text-decoration: none; color: #fff; background: linear-gradient(180deg, #2b78ff, var(--a-blu-scuro)); box-shadow: 0 10px 24px rgba(15, 79, 208, 0.3); }
 .arrivi-fonte { margin: 12px 2px 0; font-size: 0.78rem; font-weight: 700; color: var(--a-faint); }
 .arrivi-annuncio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .arrivi.spento .arrivi-cerca { display: none; }

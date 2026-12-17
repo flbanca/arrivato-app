@@ -47,7 +47,7 @@ Nessuna pubblicità e nessuna cessione di dati a terzi, oltre alle richieste ai 
 Se ci scrivi
 Se ci contatti via email, usiamo il tuo indirizzo e il contenuto del messaggio solo per risponderti, e non li conserviamo più del necessario.
 Se partecipi ai test
-Su iPhone arrivaTO è sull’App Store (Italia). Su Android arrivaTO è in test su Google Play (interno / chiuso), non ancora pubblica nello store: ci mandi il tuo indirizzo Gmail e lo usiamo solo per aggiungerti all'elenco dei tester in Google Play Console, rimuovendolo su richiesta o alla fine del test. Google Play tratta i dati secondo l’informativa di Google.
+arrivaTO è sull’App Store e su Google Play (Italia). Se vuoi provare in anteprima le versioni nuove per Android, ci mandi il tuo indirizzo Gmail e lo usiamo solo per aggiungerti all'elenco dei tester in Google Play Console, rimuovendolo su richiesta o alla fine del test. Google Play tratta i dati secondo l’informativa di Google.
 I tuoi diritti
 In base al GDPR (Reg. UE 2016/679) puoi chiedere accesso, rettifica o cancellazione dei dati che ci hai fornito scrivendo a hello@flbanca.it. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
 Modifiche
@@ -100,7 +100,7 @@ No advertising and no sharing of data with third parties, other than the request
 If you email us
 We use your email address and message only to reply, and keep them no longer than necessary.
 If you join a test
-On iPhone, arrivaTO is on the App Store (Italy). On Android, arrivaTO is in Google Play testing (internal / closed), not yet publicly listed: you send us your Gmail address and we use it only to add you to the tester list in Google Play Console, removing it on request or when the test ends. Google Play processes data under Google's own policies.
+arrivaTO is on the App Store and on Google Play (Italy). If you want to try new Android versions early, you send us your Gmail address and we use it only to add you to the tester list in Google Play Console, removing it on request or when the test ends. Google Play processes data under Google's own policies.
 Your rights
 Under the GDPR you may request access, correction or deletion of data you have sent us by writing to hello@flbanca.it. You may also lodge a complaint with the Italian data protection authority (Garante).
 Changes
