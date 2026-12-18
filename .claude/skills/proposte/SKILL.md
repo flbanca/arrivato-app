@@ -27,6 +27,7 @@ Usa sempre `/opt/homebrew/bin/python3.12`: il `python3` di sistema è il 3.9 di 
 
 4. Fai le domande con `AskUserQuestion`, al massimo 4 per volta. Per ogni proposta:
    - domanda: titolo, quando, dove, le fermate con le linee, cosa diventerebbe (consiglio nell'app, post del <giorno>, storia del <giorno>), il motivo del motore se è «dubbio»;
+   - Biblioteche civiche e Case del quartiere non diventano mai post: formato `consiglio e storia` vuol dire consiglio nell'app più storia del <giorno>. Le storie escono sempre il giorno prima dell'evento, mai poche ore prima, e possono essere più d'una al giorno; un evento di oggi resta solo `consiglio`.
    - opzioni: «Teniamo», «Scarta», «Più tardi». La owner può anche scrivere una risposta libera («solo storia», «spostalo a venerdì»).
 
    Italiano parlato, frasi intere. Niente sigle del motore (`entra`, `dubbio`) nel testo.
