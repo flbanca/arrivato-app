@@ -26,7 +26,7 @@ class Proposta:
     motivo: str
     fermate: list[dict] = field(default_factory=list)
     giorno: date | None = None
-    formato: str = "da decidere"             # "post", "storia", "consiglio", "avviso", "da decidere"
+    formato: str = "da decidere"             # "post", "storia", "consiglio", "consiglio e storia", "avviso", "da decidere"
 
 
 def proposta_in_json(p: Proposta) -> dict:
