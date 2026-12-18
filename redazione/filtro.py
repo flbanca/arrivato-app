@@ -16,8 +16,23 @@ PER_TUTTI = {"Festival", "Fiera", "Raduno", "Varie"}
 SCARTO_CIRCOLO = re.compile(r"laboratorio|\bcorso\b|riservat[ao] ai soci|gruppo di lettura|wikicampus", re.I)
 
 
+# Case del quartiere e Biblioteche civiche: feste, spettacoli e letture restano da guardare; corsi e servizi no.
+CASE_DEL_QUARTIERE = {"Cascina Roccafranca", "Cecchi Point"}
+SCARTO_CASE = re.compile(r"\bcors[oi]\b|formazione|conferenz|volontari|sportello|assemblea|chiusur|sostieni|bozza", re.I)
+SCARTO_BIBLIOTECHE = re.compile(r"convers|english|talk|aiuto per lo studio|gruppo di lettura"
+                                r"|\bcors[oi]\b|wikipedia|sportello|digitale", re.I)
+
+
 def _regola(c: Candidato, oggi: date) -> tuple[str, str]:
     cat = set(c.categorie)
+    if c.fonte_nome in CASE_DEL_QUARTIERE:
+        if SCARTO_CASE.search(c.titolo) or SCARTO_CASE.search(" ".join(c.categorie)):
+            return "scarta", "corso o servizio della Casa"
+        return "dubbio", "evento in una Casa del quartiere"
+    if c.fonte_nome == "Biblioteche civiche":
+        if SCARTO_BIBLIOTECHE.search(c.titolo):
+            return "scarta", "corso o gruppo in biblioteca"
+        return "dubbio", "evento in biblioteca"
     if c.fonte_nome == "Circolo dei lettori":
         if SCARTO_CIRCOLO.search(c.titolo):
             return "scarta", "corso o gruppo di lettura"

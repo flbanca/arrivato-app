@@ -2,8 +2,11 @@
 
 Ogni mattina alle 7:00 il Mac di Francesca esegue questo motore. Legge il calendario eventi della Città di Torino,
 il feed RSS dei tram storici (ATTS) e tre fonti culturali aggiunte il 14/12/2026: gli incontri del Circolo dei
-lettori (pagina /eventi/, al massimo tre per mattina), gli eventi in evidenza delle OGR (dati della pagina /eventi/)
-e il calendario iCal dei Musei Reali. Se una di queste pagine cambia forma, la fonte risulta in errore e il messaggio
+lettori (pagina /eventi/, uno per mattina dal 18/12/2026), gli eventi in evidenza delle OGR (dati della pagina
+/eventi/) e il calendario iCal dei Musei Reali. Dal 18/12/2026 legge anche gli eventi delle Biblioteche civiche
+(pagina /eventi-attivita del sito BCT, solo eventi di al massimo tre giorni, al massimo tre per mattina) e i feed RSS di
+due Case del quartiere, Cascina Roccafranca e Cecchi Point (al massimo tre per mattina, insieme). Le proposte di queste
+fonti arrivano sempre da valutare. Se una di queste pagine cambia forma, la fonte risulta in errore e il messaggio
 del mattino dice che «non ha risposto». Il motore scarta quello che non serve (laboratori, assemblee, stagioni teatrali,
 mostre già aperte), sceglie le fermate e le linee migliori vicino all'evento, trova i giorni liberi nella coda di
 Instagram (`social/posts.json`) e scrive le proposte del giorno in un file JSON. Il passo successivo (la notifica
