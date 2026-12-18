@@ -31,6 +31,14 @@ def scarica(url):
         return (DATI / "ogr.html").read_bytes()
     if "museireali" in url:
         return (DATI / "museireali.ics").read_bytes()
+    if "bct.comune.torino.it/eventi-attivita?" in url:
+        return (DATI / "bct-elenco-1.html").read_bytes()
+    if "bct.comune.torino.it/eventi-attivita/" in url:
+        return (DATI / "bct-evento.html").read_bytes()
+    if "cascinaroccafranca.it" in url:
+        return (DATI / "case-roccafranca.xml").read_bytes()
+    if "cecchipoint.it" in url:
+        return (DATI / "case-cecchipoint.xml").read_bytes()
     raise AssertionError(url)
 
 
@@ -41,7 +49,8 @@ class Giro(unittest.TestCase):
             out = giro(date(2026, 12, 11), RADICE, stato, scarica)
             self.assertEqual(out["fonti"]["comune"], "ok")
             self.assertTrue(out["fonti"]["atts"].startswith("errore"))
-            self.assertEqual([out["fonti"][k] for k in ("circolo", "ogr", "museireali")], ["ok", "ok", "ok"])
+            self.assertEqual([out["fonti"][k] for k in ("circolo", "ogr", "museireali", "biblioteche", "roccafranca",
+                                                        "cecchipoint")], ["ok"] * 6)
             trex = [p for p in out["proposte"] if p["id"] == "comune-9"][0]
             self.assertEqual(trex["stato"], "entra")
             self.assertTrue(trex["fermate"])

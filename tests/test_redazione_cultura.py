@@ -94,7 +94,7 @@ class MuseiRealiVuoto(unittest.TestCase):
 
 
 class LimiteCircolo(unittest.TestCase):
-    def test_tre_per_mattina_poi_i_successivi(self):
+    def test_uno_per_mattina_poi_i_successivi(self):
         def scarica(url):
             if "circololettori.it" in url:
                 return (DATI / "circolo.html").read_bytes()
@@ -102,13 +102,13 @@ class LimiteCircolo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             primo = giro(OGGI, RADICE, Path(t), scarica)
             uno = [p["id"] for p in primo["proposte"] if p["id"].startswith("circolo-")]
-            self.assertEqual(len(uno), 3)
+            self.assertEqual(len(uno), 1)
             secondo = giro(date(2026, 12, 15), RADICE, Path(t), scarica)
             due = [p["id"] for p in secondo["proposte"] if p["id"].startswith("circolo-")]
-            self.assertEqual(len(due), 3)
+            self.assertEqual(len(due), 1)
             self.assertFalse(set(uno) & set(due))
             visti = json.loads((Path(t) / "visti.json").read_text())
-            self.assertEqual(sum(v.startswith("circolo-") for v in visti), 6)
+            self.assertEqual(sum(v.startswith("circolo-") for v in visti), 2)
 
 
 if __name__ == "__main__":

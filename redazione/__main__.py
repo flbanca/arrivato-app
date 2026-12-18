@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from motore.gtfs import Gtfs
-from redazione import atts, circolo, comune, museireali, ogr
+from redazione import atts, biblioteche, case, circolo, comune, museireali, ogr
 from redazione.fermate import migliori
 from redazione.filtro import classifica
 from redazione.modello import Proposta, proposta_in_json
@@ -20,9 +20,11 @@ from redazione.slot import assegna
 ROMA = ZoneInfo("Europe/Rome")
 STATO = Path.home() / "Library/Application Support/arrivaTO/redazione"
 FONTI = {"comune": comune.leggi, "atts": atts.leggi, "circolo": circolo.leggi, "ogr": ogr.leggi,
-         "museireali": museireali.leggi}
+         "museireali": museireali.leggi, "biblioteche": biblioteche.leggi,
+         "roccafranca": case.lettore("roccafranca"), "cecchipoint": case.lettore("cecchipoint")}
 # Fonti con tanti eventi: al massimo questi per mattina, i più vicini; gli altri arrivano nei giorni dopo.
-LIMITE = {"circolo": 3}
+# Il Circolo ne dà uno solo (dal 18/12/2026), così non riempie la lista da solo; le Case contano insieme.
+LIMITE = {"circolo": 1, "bct": 3, "case": 3}
 ORDINE = {"entra": 0, "dubbio": 1, "avviso": 2}
 
 

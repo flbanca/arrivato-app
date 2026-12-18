@@ -26,7 +26,8 @@ CHIUSE = {"teniamo", "scarta", "pubblicato"}
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
 NOMI_FONTI = {"comune": "La Città", "atts": "ATTS", "circolo": "Circolo dei lettori", "ogr": "OGR",
-              "museireali": "Musei Reali"}
+              "museireali": "Musei Reali", "biblioteche": "Biblioteche civiche",
+              "roccafranca": "Cascina Roccafranca", "cecchipoint": "Cecchi Point"}
 RANGO_FORMATO = {"post": 0, "storia": 0, "consiglio": 1}
 LUNGHEZZA_TITOLO = 60
 
