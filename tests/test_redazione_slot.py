@@ -1,5 +1,5 @@
 import unittest
-from datetime import date
+from datetime import date, timedelta
 
 from redazione.modello import Proposta
 from redazione.slot import assegna
@@ -32,15 +32,16 @@ class Slot(unittest.TestCase):
         assegna([p], {"posts": [post("2026-12-18", stato="skipped")]}, OGGI)
         self.assertEqual(p.giorno, date(2026, 12, 18))
 
-    def test_pieni_allora_storia(self):
+    def test_post_pieni_allora_storia_il_giorno_prima(self):
         p = prop("a", date(2026, 12, 19))
         assegna([p], {"posts": [post("2026-12-18"), post("2026-12-19", "reel")]}, OGGI)
-        self.assertEqual((p.giorno, p.formato), (date(2026, 12, 19), "storia"))
+        self.assertEqual((p.giorno, p.formato), (date(2026, 12, 18), "storia"))
 
-    def test_tutto_pieno_allora_consiglio(self):
+    def test_piu_storie_lo_stesso_giorno(self):
         p = prop("a", date(2026, 12, 19))
-        assegna([p], {"posts": [post("2026-12-18"), post("2026-12-19"), post("2026-12-19", "story")]}, OGGI)
-        self.assertEqual((p.giorno, p.formato), (None, "consiglio"))
+        coda = [post("2026-12-18"), post("2026-12-19"), post("2026-12-18", "story"), post("2026-12-18", "story")]
+        assegna([p], {"posts": coda}, OGGI)
+        self.assertEqual((p.giorno, p.formato), (date(2026, 12, 18), "storia"))
 
     def test_due_eventi_non_si_pestano(self):
         a, b = prop("a", date(2026, 12, 19)), prop("b", date(2026, 12, 19))
@@ -48,9 +49,14 @@ class Slot(unittest.TestCase):
         self.assertEqual((a.giorno, a.formato), (date(2026, 12, 18), "post"))
         self.assertEqual((b.giorno, b.formato), (date(2026, 12, 19), "post"))
 
-    def test_oggi_solo_storia(self):
+    def test_oggi_niente_storia_poche_ore_prima(self):
         p = prop("a", OGGI)
         assegna([p], {"posts": []}, OGGI)
+        self.assertEqual((p.giorno, p.formato), (None, "consiglio"))
+
+    def test_domani_storia_oggi(self):
+        p = prop("a", OGGI + timedelta(days=1))
+        assegna([p], {"posts": [post(OGGI + timedelta(days=1))]}, OGGI)
         self.assertEqual((p.giorno, p.formato), (OGGI, "storia"))
 
     def test_avviso_e_dubbio(self):
@@ -66,29 +72,22 @@ def quartiere(id_, inizio, fonte="Biblioteche civiche"):
 
 
 class StorieDiQuartiere(unittest.TestCase):
-    def test_storia_il_giorno_dell_evento_mai_post(self):
+    def test_storia_il_giorno_prima_mai_post(self):
         p = quartiere("bct-1", date(2026, 12, 19))
         assegna([p], {"posts": []}, OGGI)
-        self.assertEqual((p.giorno, p.formato), (date(2026, 12, 19), "consiglio e storia"))
-
-    def test_giorno_pieno_allora_il_giorno_prima(self):
-        p = quartiere("case-cecchipoint-x", date(2026, 12, 19), "Cecchi Point")
-        assegna([p], {"posts": [post("2026-12-19", "story")]}, OGGI)
         self.assertEqual((p.giorno, p.formato), (date(2026, 12, 18), "consiglio e storia"))
 
-    def test_tutto_pieno_allora_solo_consiglio(self):
-        p = quartiere("bct-1", date(2026, 12, 19))
-        assegna([p], {"posts": [post("2026-12-19", "story"), post("2026-12-18", "story")]}, OGGI)
+    def test_storie_gia_in_coda_non_fermano(self):
+        p = quartiere("case-cecchipoint-x", date(2026, 12, 19), "Cecchi Point")
+        assegna([p], {"posts": [post("2026-12-18", "story"), post("2026-12-18", "story")]}, OGGI)
+        self.assertEqual((p.giorno, p.formato), (date(2026, 12, 18), "consiglio e storia"))
+
+    def test_evento_di_oggi_solo_consiglio(self):
+        p = quartiere("bct-1", OGGI)
+        assegna([p], {"posts": []}, OGGI)
         self.assertEqual((p.giorno, p.formato), (None, "consiglio"))
 
-    def test_gli_eventi_che_entrano_scelgono_prima(self):
-        e, q = prop("a", date(2026, 12, 19)), quartiere("bct-1", date(2026, 12, 19))
-        tutto_pieno = [post("2026-12-18"), post("2026-12-19")]
-        assegna([q, e], {"posts": tutto_pieno}, OGGI)
-        self.assertEqual((e.giorno, e.formato), (date(2026, 12, 19), "storia"))
-        self.assertEqual((q.giorno, q.formato), (date(2026, 12, 18), "consiglio e storia"))
-
-    def test_due_eventi_di_quartiere_due_giorni(self):
+    def test_due_eventi_di_quartiere_stesso_giorno(self):
         a, b = quartiere("bct-1", date(2026, 12, 19)), quartiere("bct-2", date(2026, 12, 19))
         assegna([b, a], {"posts": []}, OGGI)
-        self.assertEqual([a.giorno, b.giorno], [date(2026, 12, 19), date(2026, 12, 18)])
+        self.assertEqual([a.giorno, b.giorno], [date(2026, 12, 18)] * 2)
