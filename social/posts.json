@@ -1151,7 +1151,8 @@
       ],
       "publish": "automatica",
       "approved": false,
-      "status": "scheduled"
+      "status": "skipped",
+      "error": "in ritardo, non pubblicato"
     },
     {
       "id": "2026-12-18-android-test-storia",
