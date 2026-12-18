@@ -1163,11 +1163,12 @@
       "link_sticker": null,
       "publish": "automatica",
       "note": "Versione automatica: invito «link in bio» al posto dell'adesivo Link (non supportato dall'API).",
-      "status": "scheduled",
+      "status": "skipped",
       "approved": false,
       "check_before": [
         "Fermato il 17/12: l'app è già su Google Play. Da sostituire con l'annuncio dell'uscita quando esce l'ultima versione Android."
-      ]
+      ],
+      "error": "in ritardo, non pubblicato"
     },
     {
       "id": "2026-12-21-preferiti",
