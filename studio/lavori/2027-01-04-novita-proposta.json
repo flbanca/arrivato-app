@@ -1,8 +1,8 @@
 {
   "modello": "novita",
   "sopra": "Novità della 1.7 · iPhone e Android",
-  "titolo": "Il solito",
-  "titolo_blu": "tragitto.",
+  "titolo": "Sempre la",
+  "titolo_blu": "stessa strada?",
   "schermata": "schermate/17-proposta.jpg",
   "chip": [
     {
@@ -16,6 +16,6 @@
       "sotto": "e te lo *propone*"
     }
   ],
-  "testo": "Impara dai tragitti che apri. Resta tutto sul telefono.",
+  "testo": "arrivaTO la impara e ti dice quando partire.",
   "formato": "post"
 }

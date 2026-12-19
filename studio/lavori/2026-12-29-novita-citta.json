@@ -1,8 +1,8 @@
 {
   "modello": "novita",
   "sopra": "Novità della 1.7 · iPhone e Android",
-  "titolo": "Cosa c'è",
-  "titolo_blu": "in città.",
+  "titolo": "Che si fa,",
+  "titolo_blu": "e come ci vai?",
   "schermata": "schermate/17-in-citta.jpg",
   "schermata_fino": 2000,
   "chip": [
@@ -17,6 +17,6 @@
       "sotto": "fino al *6 gennaio*"
     }
   ],
-  "testo": "Eventi aperti a tutti, con la linea per arrivarci.",
+  "testo": "Gli eventi aperti a tutti, con il bus che ti ci porta.",
   "formato": "post"
 }
