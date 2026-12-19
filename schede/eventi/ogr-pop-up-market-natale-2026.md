@@ -21,6 +21,7 @@ id = "ogr-pop-up-market-natale-2026"
 attivo = true
 priorita = 50
 titolo = "Il Pop-up Market di Natale alle OGR"
+nome = "Il Pop-up Market di Natale alle OGR"
 testo = "Sabato e domenica dalle 10 alle 20, ingresso gratuito. Il 12 ferma davanti, a Politecnico - Ogr."
 inizio = 2026-12-17
 fine = 2026-12-20

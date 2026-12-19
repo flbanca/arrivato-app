@@ -90,6 +90,14 @@ ore = "12–21"
 # attivo:     true o false.
 # priorita:   numero, più alto passa avanti.
 # titolo, testo: i testi mostrati nell'app (in italiano).
+# nome:       (facoltativo) l'evento senza parole di giorno, per esempio "Tedua all'Inalpi Arena" o
+#             "Le Luci d'Artista". L'elenco «In città» dell'app mostra gli eventi anche settimane prima e
+#             scrive la data da solo: lì «Oggi …» o «Sabato …» suonerebbero sbagliati. Stesse regole del
+#             titolo: una riga, niente emoji, meglio entro 60 caratteri. Scrivilo quando il titolo ha un
+#             giorno («Oggi», «Domenica», «fino al 10 gennaio») o quando vuoi un nome più corto.
+#             Senza la riga il motore prende il «nome» dell'evento qui sopra, tolta la data d'inizio in
+#             coda («…, 15 dicembre 2027»); se nel nome resta un anno o una data, o supera 60 caratteri,
+#             l'app continua a mostrare il titolo.
 # inizio, fine: da quando a quando si vede (stesso formato di sopra).
 # posizioni:  dove compare nell'app: "home", "stop", "nearby".
 # fermate, linee: i codici delle fermate e le linee per cui compare; devono esistere nel GTFS.
@@ -111,6 +119,7 @@ id = "concerto-di-esempio-2027"
 attivo = true
 priorita = 50
 titolo = "Oggi Artista di Esempio in concerto"
+nome = "Artista di Esempio in concerto"
 testo = "Se ci vai, qui trovi come arrivare e tornare con i mezzi."
 inizio = 2027-12-15
 fine = 2027-12-15

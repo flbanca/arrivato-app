@@ -19,6 +19,7 @@ id = "ludoday-cascina-roccafranca-20-dicembre-2026"
 attivo = true
 priorita = 40
 titolo = "Domenica giochi da tavolo alla Cascina Roccafranca"
+nome = "Giochi da tavolo alla Cascina Roccafranca"
 testo = "Il Ludoday, dalle 14, per tutte le età. Fermano il 12, il 40, il 58, il 98 e il 44."
 inizio = 2026-12-19
 fine = 2026-12-20

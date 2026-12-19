@@ -58,6 +58,14 @@ Che consiglio scrivere per un evento (blocco `[consiglio]` della scheda):
 
 Se nel blocco manca la riga `linee`, il motore usa le linee del luogo: per non averne serve `linee = []`.
 
+**Il nome senza giorno** (`nome` nel `[consiglio]`, campo `name` del feed). L'elenco «In città» dell'app mostra gli eventi anche settimane prima e scrive la data da solo, quindi un titolo come «Oggi Tedua all'Inalpi Arena» lì suona sbagliato. Per questo ogni consiglio può avere anche un nome senza parole di giorno («Tedua all'Inalpi Arena», «Le Luci d'Artista»), che l'app usa al posto del titolo in quell'elenco.
+
+- Se la scheda scrive `nome`, vale quello. Ha le stesse regole del titolo: una riga, senza spazi ai bordi, niente emoji, e oltre i 60 caratteri la build avvisa.
+- Se la scheda di un evento non lo scrive, il motore usa il `nome` dell'evento, togliendo la data in coda solo quando è proprio il giorno d'inizio («Tedua all'Inalpi Arena, 26 gennaio 2027» diventa «Tedua all'Inalpi Arena»). Se nel nome resta un anno o una data («Luci d'Artista 2026»), o se supera i 60 caratteri, il consiglio esce senza `name`.
+- Il motore non ricava mai il nome dal titolo del consiglio togliendo «Oggi» o «Sabato»: quando il nome automatico manca o non piace, si scrive `nome` nella scheda.
+- Una guida luogo ha `name` solo se la scheda scrive `nome`: il nome di un luogo non è il nome di quello che ci succede.
+- Il campo è facoltativo e la `version` del feed resta 1: un consiglio senza `name` funziona come prima, e le app che non conoscono il campo lo ignorano.
+
 **Pagine delle linee** (`/linee/<linea>/`, issue flbanca/arrivato#310): il motore le scrive da `dati/linee.json`, che contiene il percorso principale di ogni linea GTT nelle due direzioni. Il file viene dal GTFS di GTT e si rifà a mano quando GTT lo cambia, come `dati/fermate.json`: scarica e scompatta https://www.gtt.to.it/open_data/gtt_gtfs.zip, poi lancia `python3 scripts/linee_da_gtfs.py cartella_gtfs`. `dati/fermate.json` è lo stesso indice delle fermate dell'app: si rifà con `scripts/build_stops_geo.py` del repo flbanca/arrivato (che scrive `arrivaTO/Resources/torino_stops_geo.json`) e si copia qui; insieme si rifà `dati/passaggi.json`. Dopo, `python3 -m motore build` dice quali schede citano linee o fermate che non ci sono più.
 
 **Passaggi per fermata** (`dati/passaggi.json`): quante volte al giorno ogni linea passa a ogni fermata, nel giorno più pieno di una settimana senza feste. Il riquadro «Le fermate vicine» delle schede posto e locale toglie le linee che passano meno di 10 volte al giorno (il 94 alle OGR ne fa 3) e salta le fermate che non portano una linea o una direzione nuova. Si rifà con il GTFS, insieme a `dati/linee.json`: `python3 scripts/passaggi_da_gtfs.py cartella_gtfs`.
