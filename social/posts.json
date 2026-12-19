@@ -1652,9 +1652,16 @@
         "18/12: ricontrollare data e orario su https://eventi.comune.torino.it/calendario/cabaret-di-natale/"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "18140417305661544",
+          "url": "https://www.instagram.com/stories/arrivato.app/4055555237768161390"
+        }
+      },
+      "published_at": "2026-12-19T11:31:28.666Z"
     },
     {
       "id": "2026-12-20-gita-9-valentino",
