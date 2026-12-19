@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-19-storia-operaio-logistica",
+  "type": "story",
+  "publish_at": "2026-12-19T18:00:00+01:00",
+  "image": "img/storia-12-20-operaio-logistica.jpg",
+  "caption": "Domani, domenica 20 dicembre, alle 16 al Cecchi Point in via Cecchi 17 va in scena «L'operaio della logistica»: teatro dell'oppresso nato con gli operai e il sindacato Si Cobas, poi discussione e buffet di fine anno (fonte: Cecchi Point). L'11 e il 91 fermano a Cuneo, il 50 e il 51 a VII Circoscrizione.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #teatro #aurora #torinoeventi",
+  "link_sticker": null,
+  "alt_text": "Storia su fondo blu notte. Scritte: Cecchi Point, via Cecchi 17. Domenica 20 dicembre, L'operaio della logistica. Teatro alle 16, poi discussione e buffet. L'11 e il 91 fermano a Cuneo. Il 50 e il 51 a VII Circoscrizione. Fermata Cuneo, 3 minuti a piedi, linee 11 e 91. App non ufficiale.",
+  "check_before": [
+    "ok al post",
+    "19/12: ricontrollare data e orario su https://www.cecchipoint.it/loperaio-della-logistica-va-in-scena-spettacolo-teatrale/"
+  ],
+  "location": null,
+  "publish": "automatica"
+}
