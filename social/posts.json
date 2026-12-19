@@ -1838,9 +1838,16 @@
         "19/12: ricontrollare data e orario su https://www.cascinaroccafranca.it/20-12-ludoday/"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "18129714244903849",
+          "url": "https://www.instagram.com/stories/arrivato.app/4055691102673281314"
+        }
+      },
+      "published_at": "2026-12-19T16:01:23.924Z"
     },
     {
       "id": "2026-12-19-storia-operaio-logistica",
