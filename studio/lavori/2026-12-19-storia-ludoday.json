@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Cascina Roccafranca · Via Rubino 45",
+  "sopra": "Domenica 20 dicembre",
+  "titolo": "Ludoday",
+  "sotto": "Giochi da tavolo dalle 14,\nper tutte le età.",
+  "nota": "Il 12, il 40, il 58 e il 98\nfermano a Gaidano.",
+  "fermata": "Gaidano · 1′ a piedi",
+  "linee": ["12", "40", "58", "98"]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-19-storia-ludoday",
+  "type": "story",
+  "publish_at": "2026-12-19T17:00:00+01:00",
+  "image": "img/storia-12-20-ludoday.jpg",
+  "caption": "Domani, domenica 20 dicembre, dalle 14 alla Cascina Roccafranca in via Rubino 45 c'è il Ludoday: un pomeriggio di giochi da tavolo per tutte le età, a cura di GiocaTorino (fonte: Cascina Roccafranca). Il 12, il 40, il 58 e il 98 fermano a Gaidano, a un minuto a piedi.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #giochidatavolo #torinoeventi",
+  "link_sticker": null,
+  "alt_text": "Storia su fondo blu notte. Scritte: Cascina Roccafranca, via Rubino 45. Domenica 20 dicembre, Ludoday. Giochi da tavolo dalle 14, per tutte le età. Il 12, il 40, il 58 e il 98 fermano a Gaidano. Fermata Gaidano, 1 minuto a piedi, linee 12, 40, 58 e 98. App non ufficiale.",
+  "check_before": [
+    "ok al post",
+    "19/12: ricontrollare data e orario su https://www.cascinaroccafranca.it/20-12-ludoday/"
+  ],
+  "location": null,
+  "publish": "automatica"
+}

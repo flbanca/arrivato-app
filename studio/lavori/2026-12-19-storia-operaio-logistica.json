@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Cecchi Point · Via Cecchi 17",
+  "sopra": "Domenica 20 dicembre",
+  "titolo": "L'operaio\ndella logistica",
+  "sotto": "Teatro alle 16,\npoi discussione e buffet.",
+  "nota": "L'11 e il 91 fermano a Cuneo.\nIl 50 e il 51 a VII Circoscrizione.",
+  "fermata": "Cuneo · 3′ a piedi",
+  "linee": ["11", "91"]
+}
