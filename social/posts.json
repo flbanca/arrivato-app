@@ -1726,8 +1726,8 @@
       "type": "feed",
       "publish_at": "2026-12-22T18:15:00+01:00",
       "image": "img/2026-12-22-novita-affidabili.jpg",
-      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: arrivi più affidabili.\n\nOgni corsa annunciata viene confrontata con la posizione dei mezzi GTT. Se una corsa ha solo l'orario e nessun mezzo la sta facendo, la riga dice «Nessun mezzo in vista», e come prossimo passaggio vedi il primo mezzo che c'è davvero. Tocca un passaggio: il bus è dove lo vede il GPS di GTT.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #bustorino #tramtorino #mezzipubblici",
-      "alt_text": "Grafica chiara con il titolo «Il bus c'è davvero?» e una schermata di arrivaTO alla fermata Porta Nuova: la riga del 67 verso Moncalieri, in grigio, dice «Nessun mezzo in vista»; le altre corse dicono «In arrivo».",
+      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: basta bus fantasma.\n\nTi è mai capitato di aspettare un bus dato «tra 4 minuti» che poi non è mai passato? Succede perché i dati pubblici sugli arrivi mescolano due cose: i bus veri, seguiti dal GPS, e le corse solo in orario, che a volte nessun mezzo sta facendo. Le app di solito le mostrano tutte uguali.\n\nDa questa versione arrivaTO controlla ogni corsa annunciata con la posizione GPS dei mezzi GTT. Se il bus c'è, vedi «In arrivo». Se c'è solo l'orario e nessun mezzo la sta facendo, la riga diventa grigia e dice «Nessun mezzo in vista», e come prossimo passaggio ti mostriamo il primo bus che c'è davvero. Tocca un passaggio e vedi dove si trova il bus.\n\nL'abbiamo messo a punto registrando per settimane i passaggi veri alle fermate e confrontandoli con quelli annunciati.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #bustorino #tramtorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Basta bus fantasma.» e una schermata di arrivaTO alla fermata Porta Nuova. Due riquadri: il 67 verso Moncalieri è in orario ma nessun bus lo sta facendo; il 52 verso Val Salice arriva e il GPS lo vede. Testo: «Non tutti i bus annunciati esistono. Noi li controlliamo col GPS.»",
       "location": null,
       "check_before": [
         "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
@@ -1742,7 +1742,7 @@
       "publish_at": "2026-12-22T12:30:00+01:00",
       "image": "img/2026-12-22-novita-affidabili-storia.jpg",
       "link_sticker": null,
-      "alt_text": "Storia chiara con il titolo «Il bus c'è davvero?» e una schermata di arrivaTO alla fermata Porta Nuova: la riga del 67 verso Moncalieri, in grigio, dice «Nessun mezzo in vista»; le altre corse dicono «In arrivo».",
+      "alt_text": "Storia chiara con il titolo «Basta bus fantasma.» e una schermata di arrivaTO alla fermata Porta Nuova. Due riquadri: il 67 verso Moncalieri è in orario ma nessun bus lo sta facendo; il 52 verso Val Salice arriva e il GPS lo vede. Testo: «Non tutti i bus annunciati esistono. Noi li controlliamo col GPS.»",
       "check_before": [],
       "publish": "automatica",
       "status": "scheduled",

@@ -1,21 +1,21 @@
 {
   "modello": "novita",
   "sopra": "Novità della 1.7 · iPhone e Android",
-  "titolo": "Il bus c'è",
-  "titolo_blu": "davvero?",
+  "titolo": "Basta bus",
+  "titolo_blu": "fantasma.",
   "schermata": "schermate/17-affidabili.jpg",
   "chip": [
     {
       "badge": "67",
       "titolo": "Verso Moncalieri",
-      "sotto": "*Nessun mezzo* in vista"
+      "sotto": "in orario, ma *nessun bus*"
     },
     {
       "badge": "52",
       "titolo": "Verso Val Salice",
-      "sotto": "*In arrivo*, il bus c'è"
+      "sotto": "*il GPS lo vede*: arriva"
     }
   ],
-  "testo": "Ogni corsa annunciata, confrontata con i mezzi GTT.",
+  "testo": "Non tutti i bus annunciati esistono. Noi li controlliamo col GPS.",
   "formato": "storia"
 }
