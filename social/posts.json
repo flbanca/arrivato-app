@@ -1862,9 +1862,16 @@
         "19/12: ricontrollare data e orario su https://www.cecchipoint.it/loperaio-della-logistica-va-in-scena-spettacolo-teatrale/"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "17922209901494527",
+          "url": "https://www.instagram.com/stories/arrivato.app/4055721343908274580"
+        }
+      },
+      "published_at": "2026-12-19T17:01:28.444Z"
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
