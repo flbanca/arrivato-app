@@ -19,6 +19,7 @@ id = "collective-christmas-conservatorio-21-dicembre-2026"
 attivo = true
 priorita = 50
 titolo = "Oggi il concerto di Natale al Conservatorio"
+nome = "Il concerto di Natale al Conservatorio"
 testo = "Ingresso gratuito solo con prenotazione. Se ci vai, qui trovi come arrivare e tornare con i mezzi."
 inizio = 2026-12-21
 fine = 2026-12-21
