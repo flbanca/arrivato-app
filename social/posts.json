@@ -1700,8 +1700,19 @@
         "18/12: avvisi GTT sulle linee 12 e 56"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18090600041571167",
+          "url": "https://www.instagram.com/p/DhH9VDpDbty/"
+        },
+        "fb": {
+          "id": "1441718615691796_122117850813556033",
+          "url": "https://www.facebook.com/1441718615691796_122117850813556033"
+        }
+      },
+      "published_at": "2026-12-19T09:01:31.510Z"
     },
     {
       "id": "2026-12-22-novita-affidabili",
