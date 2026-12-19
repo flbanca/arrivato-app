@@ -1811,6 +1811,40 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2026-12-19-storia-ludoday",
+      "type": "story",
+      "publish_at": "2026-12-19T17:00:00+01:00",
+      "image": "img/storia-12-20-ludoday.jpg",
+      "caption": "Domani, domenica 20 dicembre, dalle 14 alla Cascina Roccafranca in via Rubino 45 c'è il Ludoday: un pomeriggio di giochi da tavolo per tutte le età, a cura di GiocaTorino (fonte: Cascina Roccafranca). Il 12, il 40, il 58 e il 98 fermano a Gaidano, a un minuto a piedi.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #giochidatavolo #torinoeventi",
+      "alt_text": "Storia su fondo blu notte. Scritte: Cascina Roccafranca, via Rubino 45. Domenica 20 dicembre, Ludoday. Giochi da tavolo dalle 14, per tutte le età. Il 12, il 40, il 58 e il 98 fermano a Gaidano. Fermata Gaidano, 1 minuto a piedi, linee 12, 40, 58 e 98. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "19/12: ricontrollare data e orario su https://www.cascinaroccafranca.it/20-12-ludoday/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true,
+      "link_sticker": null
+    },
+    {
+      "id": "2026-12-19-storia-operaio-logistica",
+      "type": "story",
+      "publish_at": "2026-12-19T18:00:00+01:00",
+      "image": "img/storia-12-20-operaio-logistica.jpg",
+      "caption": "Domani, domenica 20 dicembre, alle 16 al Cecchi Point in via Cecchi 17 va in scena «L'operaio della logistica»: teatro dell'oppresso nato con gli operai e il sindacato Si Cobas, poi discussione e buffet di fine anno (fonte: Cecchi Point). L'11 e il 91 fermano a Cuneo, il 50 e il 51 a VII Circoscrizione.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #teatro #aurora #torinoeventi",
+      "alt_text": "Storia su fondo blu notte. Scritte: Cecchi Point, via Cecchi 17. Domenica 20 dicembre, L'operaio della logistica. Teatro alle 16, poi discussione e buffet. L'11 e il 91 fermano a Cuneo. Il 50 e il 51 a VII Circoscrizione. Fermata Cuneo, 3 minuti a piedi, linee 11 e 91. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "19/12: ricontrollare data e orario su https://www.cecchipoint.it/loperaio-della-logistica-va-in-scena-spettacolo-teatrale/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true,
+      "link_sticker": null
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
