@@ -1753,12 +1753,10 @@
       "type": "feed",
       "publish_at": "2026-12-27T11:00:00+01:00",
       "image": "img/2026-12-27-novita-mappa.jpg",
-      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: la mappa di una linea.\n\nDalla pagina di una fermata tocca «Mappa della linea»: vedi il tracciato, le fermate e i mezzi con il loro verso di marcia, e accanto l'elenco che dice tra quali fermate si trova ognuno. Con «3D» la mappa si inclina lungo la via. La posizione arriva da GTT e si aggiorna ogni 30 secondi.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #tramtorino #bustorino #mezzipubblici",
-      "alt_text": "Grafica chiara con il titolo «La tua linea, in 3D.» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto.",
+      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: dov'è il tuo bus?\n\nAlla fermata leggi «8 minuti», poi «10», poi di nuovo «8». Il numero da solo non ti dice se il bus è fermo nel traffico, se è appena partito dal capolinea o se è dietro l'angolo.\n\nAdesso dalla pagina di una fermata tocchi «Mappa» e vedi la linea intera: il tracciato, le fermate e tutti i mezzi con il loro verso di marcia. Accanto c'è l'elenco che dice tra quali fermate si trova ognuno. Con «3D» la mappa si inclina lungo la via. La posizione arriva dal GPS dei mezzi GTT e si aggiorna ogni 30 secondi.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #tramtorino #bustorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Dov'è il tuo bus?» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto. Testo: «I minuti non bastano: guarda dove sono i mezzi.»",
       "location": null,
-      "check_before": [
-        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
-      ],
+      "check_before": [],
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
@@ -1769,7 +1767,7 @@
       "publish_at": "2026-12-27T10:30:00+01:00",
       "image": "img/2026-12-27-novita-mappa-storia.jpg",
       "link_sticker": null,
-      "alt_text": "Storia chiara con il titolo «La tua linea, in 3D.» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto.",
+      "alt_text": "Storia chiara con il titolo «Dov'è il tuo bus?» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto. Testo: «I minuti non bastano: guarda dove sono i mezzi.»",
       "check_before": [],
       "publish": "automatica",
       "status": "scheduled",
@@ -1780,12 +1778,11 @@
       "type": "feed",
       "publish_at": "2026-12-29T18:15:00+01:00",
       "image": "img/2026-12-29-novita-citta.jpg",
-      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: In città.\n\nIn Home trovi gli eventi aperti a tutti, come le Luci d'Artista, la mostra sui T. rex alla Mole e il Villaggio di Natale, con la linea e la fermata per arrivarci. Scorri di lato per vederne altri; «Vedi tutti» apre quelli di questa settimana. In Info scegli se vederli per tutta la città, solo per i tuoi posti o mai.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #eventitorino #bustorino #mezzipubblici",
-      "alt_text": "Grafica chiara con il titolo «Cosa c'è in città.» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
+      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: cosa c'è in città, e come ci arrivi.\n\nLe cose da fare a Torino non mancano, ma le informazioni sono sparse: il sito della mostra ti dice gli orari, non quale bus prendere. E spesso scopri un evento quando è già finito.\n\nAdesso in Home trovi gli eventi aperti a tutti, scelti dalle fonti ufficiali del Comune, come le Luci d'Artista, la mostra sui T. rex alla Mole e il Villaggio di Natale. Per ognuno vedi le linee e la fermata per arrivarci, e «Come arrivare» ti prepara il percorso. «Vedi tutti» apre quelli di questa settimana. In Info scegli se vederli per tutta la città, solo per i tuoi posti o mai.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #eventitorino #bustorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Che si fa, e come ci vai?» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
       "location": null,
       "check_before": [
-        "28/12: Pessoli alla GAM e Villaggio di Natale ancora in corso",
-        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
+        "28/12: Pessoli alla GAM e Villaggio di Natale ancora in corso"
       ],
       "publish": "automatica",
       "status": "scheduled",
@@ -1797,7 +1794,7 @@
       "publish_at": "2026-12-29T12:30:00+01:00",
       "image": "img/2026-12-29-novita-citta-storia.jpg",
       "link_sticker": null,
-      "alt_text": "Storia chiara con il titolo «Cosa c'è in città.» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
+      "alt_text": "Storia chiara con il titolo «Che si fa, e come ci vai?» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
       "check_before": [],
       "publish": "automatica",
       "status": "scheduled",
@@ -1808,12 +1805,10 @@
       "type": "feed",
       "publish_at": "2027-01-04T18:15:00+01:00",
       "image": "img/2027-01-04-novita-proposta.jpg",
-      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: i percorsi che fai sempre.\n\nNel dettaglio di un tragitto tocca «Salva questo percorso» e lo ritrovi in Home accanto a Casa e Lavoro. Se guardi lo stesso tragitto in tre giorni diversi, più o meno alla stessa ora, arrivaTO te lo propone quando è il momento, con l'ora a cui partire. Impara solo dai tragitti che apri e tutto resta sul telefono: in Info puoi spegnerlo o cancellare quello che ha imparato. Nell'immagine c'è un esempio.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #pendolari #bustorino #mezzipubblici",
-      "alt_text": "Grafica chiara con il titolo «Il solito tragitto.» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56.",
+      "caption": "Novità di arrivaTO 1.7, su iPhone e Android: il tragitto che fai sempre, senza cercarlo ogni volta.\n\nSe vai in ufficio, a scuola o in palestra più o meno alla stessa ora, ogni volta apri l'app, cerchi la destinazione e controlli quando partire. Sono sempre gli stessi tocchi.\n\nAdesso nel dettaglio di un tragitto tocchi «Salva questo percorso» e lo ritrovi in Home accanto a Casa e Lavoro. E se guardi lo stesso tragitto in tre giorni diversi, più o meno alla stessa ora, arrivaTO te lo propone da solo quando è il momento, con l'ora a cui partire. Impara solo dai tragitti che apri e tutto resta sul telefono: in Info puoi spegnerlo o cancellare quello che ha imparato. Nell'immagine c'è un esempio.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #pendolari #bustorino #mezzipubblici",
+      "alt_text": "Grafica chiara con il titolo «Sempre la stessa strada?» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56. Testo: «arrivaTO la impara e ti dice quando partire.»",
       "location": null,
-      "check_before": [
-        "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
-      ],
+      "check_before": [],
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
@@ -1824,7 +1819,7 @@
       "publish_at": "2027-01-04T12:30:00+01:00",
       "image": "img/2027-01-04-novita-proposta-storia.jpg",
       "link_sticker": null,
-      "alt_text": "Storia chiara con il titolo «Il solito tragitto.» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56.",
+      "alt_text": "Storia chiara con il titolo «Sempre la stessa strada?» e la Home di arrivaTO con la proposta d'esempio: Palestra, di solito il mercoledì verso le 9:30, parti alle 9:42 con il 56. Testo: «arrivaTO la impara e ti dice quando partire.»",
       "check_before": [],
       "publish": "automatica",
       "status": "scheduled",

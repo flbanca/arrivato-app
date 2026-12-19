@@ -1,14 +1,14 @@
 {
   "modello": "novita",
   "sopra": "Novità della 1.7 · iPhone e Android",
-  "titolo": "La tua linea,",
-  "titolo_blu": "in 3D.",
+  "titolo": "Dov'è il",
+  "titolo_blu": "tuo bus?",
   "schermata": "schermate/17-mappa3d.jpg",
   "chip": [
     {
       "badge": "68",
       "titolo": "Linea 68",
-      "sotto": "*9 mezzi* sulla mappa"
+      "sotto": "*9 mezzi* sulla via"
     },
     {
       "badge": "3D",
@@ -16,6 +16,6 @@
       "sotto": "lungo la *via*"
     }
   ],
-  "testo": "Dalla fermata tocchi «Mappa» e vedi dove sono i mezzi.",
+  "testo": "I minuti non bastano: guarda dove sono i mezzi.",
   "formato": "post"
 }
