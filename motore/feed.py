@@ -33,7 +33,7 @@ KNOWN_KEYS = {
     "consiglio_id", "consiglio_enabled", "consiglio_priority", "consiglio_title",
     "consiglio_body", "consiglio_cta", "consiglio_start", "consiglio_end",
     "consiglio_placements", "consiglio_stop_codes", "consiglio_line_ids", "consiglio_icon",
-    "consiglio_city", "consiglio_when", "consiglio_place", "consiglio_event_start",
+    "consiglio_city", "consiglio_when", "consiglio_place", "consiglio_event_start", "consiglio_name",
 }
 # Impostazioni della proprietaria (dati/consigli.toml) e valori di default (specifica 1.7).
 SETTINGS_DEFAULT = {"cityTips": True, "homeCount": 3}
@@ -92,7 +92,10 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
         raise FeedError(f"{tip_id}: consiglio_priority deve essere un intero >= 0")
 
     texts = {}
-    for key in ("consiglio_title", "consiglio_body", "consiglio_cta"):
+    # Il nome senza giorno è facoltativo; quando c'è segue le regole del titolo.
+    for key in ("consiglio_title", "consiglio_body", "consiglio_cta", "consiglio_name"):
+        if key == "consiglio_name" and meta.get(key) is None:
+            continue
         v = meta[key]
         if not isinstance(v, str) or not v.strip():
             raise FeedError(f"{tip_id}: {key} deve essere un testo non vuoto")
@@ -103,6 +106,9 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
         texts[key] = v
     if len(texts["consiglio_title"]) > TITLE_MAX:
         warnings.append(f"{tip_id}: titolo di {len(texts['consiglio_title'])} caratteri (consigliati {TITLE_MAX})")
+    name = texts.get("consiglio_name")
+    if name is not None and len(name) > TITLE_MAX:
+        warnings.append(f"{tip_id}: nome di {len(name)} caratteri (consigliati {TITLE_MAX})")
     if len(texts["consiglio_body"]) > BODY_MAX:
         warnings.append(f"{tip_id}: testo di {len(texts['consiglio_body'])} caratteri (consigliati {BODY_MAX})")
 
@@ -173,6 +179,10 @@ def tip_from_meta(meta: dict, canonical: str | None, warnings: list[str]) -> dic
         "match": match,
         "icon": icon,
     }
+    # name solo quando c'è: l'evento senza parole di giorno («Tedua all'Inalpi Arena»), per l'elenco
+    # «In città» che scrive la data da solo. Le app che non lo conoscono lo ignorano e usano title.
+    if name is not None:
+        tip["name"] = name
     if when is not None:
         tip["when"] = when
     # 1.7: dove andare («Come arrivare» apre Percorso) e quando comincia l'evento («In città»).
@@ -225,7 +235,7 @@ def validate_feed(feed: object) -> None:
             "startAt", "endAt", "placements", "match", "icon"}
     seen = set()
     for tip in feed["tips"]:
-        if not isinstance(tip, dict) or not keys <= set(tip) <= keys | {"when", "place", "eventStart"}:
+        if not isinstance(tip, dict) or not keys <= set(tip) <= keys | {"name", "when", "place", "eventStart"}:
             raise FeedError(f"tip con campi non previsti: {tip!r:.80}")
         meta = {
             "consiglio_id": tip["id"], "consiglio_enabled": tip["enabled"],
@@ -238,6 +248,10 @@ def validate_feed(feed: object) -> None:
             "consiglio_icon": tip["icon"],
             "consiglio_city": (tip["match"] or {}).get("city", False),
         }
+        if "name" in tip:
+            if tip["name"] is None:
+                raise FeedError(f"{tip['id']}: name c'è solo quando ha un testo")
+            meta["consiglio_name"] = tip["name"]
         if "when" in tip:
             meta["consiglio_when"] = tip["when"]
         if "place" in tip:
@@ -304,12 +318,13 @@ def dumps(feed: dict) -> str:
 
 
 KNOWN = {"id", "attivo", "priorita", "titolo", "testo", "cta", "inizio", "fine", "posizioni", "fermate", "linee", "icona",
-         "citta", "quando"}
+         "citta", "quando", "nome"}
 
 
 NOMI_ITALIANI = {"consiglio_priority": "priorita", "consiglio_title": "titolo", "consiglio_body": "testo",
                  "consiglio_start": "inizio", "consiglio_end": "fine", "consiglio_placements": "posizioni",
-                 "consiglio_line_ids": "linee", "consiglio_stop_codes": "fermate", "consiglio_cta": "cta"}
+                 "consiglio_line_ids": "linee", "consiglio_stop_codes": "fermate", "consiglio_cta": "cta",
+                 "consiglio_name": "nome"}
 
 
 def _controlla_chiavi(c: dict, slug: str) -> None:
@@ -336,6 +351,8 @@ def meta_luogo(l) -> tuple[dict, bool, str]:
         "consiglio_line_ids": c.get("linee"), "consiglio_icon": c.get("icona"),
         "consiglio_city": c.get("citta", False), "consiglio_when": c.get("quando"),
         "consiglio_place": _luogo_di(l),
+        # Solo se scritto: il nome di un luogo non è il nome di quello che ci succede.
+        "consiglio_name": c.get("nome"),
     }
     return meta, attivo, f"{BASE}come-arrivare/{l.slug}.html"
 
@@ -352,7 +369,7 @@ def tip_da_luogo(l, avvisi: list[str]) -> dict | None:
     if not attivo:
         return None
     for k, v in meta.items():
-        if v is None and k not in ("consiglio_icon", "consiglio_when", "consiglio_place"):
+        if v is None and k not in ("consiglio_icon", "consiglio_when", "consiglio_place", "consiglio_name"):
             raise FeedError(f"{l.slug}: nel [consiglio] manca {NOMI_ITALIANI.get(k, k)}")
     try:
         return tip_from_meta(meta, url, avvisi)
@@ -367,6 +384,31 @@ def _quando_breve(ev) -> str:
         from .calendario import GIORNI
         return f"{GIORNI[i.weekday()].capitalize()} {i.day} {MESI[i.month - 1]}"
     return f"Dal {i.day} {MESI[i.month - 1]} al {f.day} {MESI[f.month - 1]}"
+
+
+ANNO_RE = re.compile(r"(?<![0-9])(?:19|20)[0-9]{2}(?![0-9])")
+
+
+def _nome_senza_data(ev) -> str | None:
+    """Il nome dell'evento se è già pulito: senza date, e non più lungo di un titolo.
+
+    Le schede scrivono spesso «Tedua all'Inalpi Arena, 26 gennaio 2027»: quella coda si toglie solo se è
+    proprio il giorno d'inizio dell'evento (a Torino). Se nel nome resta un anno o un giorno
+    («15 dicembre»), o se è troppo lungo, non c'è un nome sicuro: il tip esce senza name e l'app usa
+    il titolo, come prima. Niente tentativi sul titolo del consiglio («Oggi …», «Sabato …»): quello
+    lo riscrive solo una persona, con `nome`."""
+    from .layout import MESI
+    nome = ev.nome
+    if not isinstance(nome, str):
+        return None
+    i = ev.inizio.astimezone(ROME)
+    coda = f", {i.day} {MESI[i.month - 1]} {i.year}"
+    if nome.endswith(coda):
+        nome = nome[:-len(coda)]
+    giorno_e_mese = re.search(r"[0-9]\s+(?:" + "|".join(MESI) + r")\b", nome, re.IGNORECASE)
+    if not nome.strip() or nome != nome.strip() or ANNO_RE.search(nome) or giorno_e_mese or len(nome) > TITLE_MAX:
+        return None
+    return nome
 
 
 def _linee_mostrate(luogo, gtfs) -> list[str]:
@@ -405,6 +447,7 @@ def meta_evento(ev, gtfs) -> tuple[dict, bool, str]:
         "consiglio_icon": c.get("icona"),
         "consiglio_city": c.get("citta", False), "consiglio_when": c.get("quando"),
         "consiglio_place": _luogo_di(ev.luogo), "consiglio_event_start": ev.inizio,
+        "consiglio_name": c["nome"] if "nome" in c else _nome_senza_data(ev),
     }
     return meta, attivo, f"{BASE}eventi/{ev.slug}.html"
 

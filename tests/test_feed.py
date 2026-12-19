@@ -468,5 +468,82 @@ class LuogoEInizio(unittest.TestCase):
             b.validate_feed(b.build_feed([{**t, "eventStart": "2026-12-15T21:00:00"}], ora))
 
 
+class NomeSenzaGiorno(unittest.TestCase):
+    """«name»: l'evento senza parole di giorno, per l'elenco «In città» che scrive la data da solo."""
+
+    def evento(self, **s):
+        from motore.evento import carica_evento
+        from tests.test_evento import scheda, LUOGHI
+        from tests.test_pagine import G
+        self.G = G
+        return carica_evento(scheda(**s), "concerto-di-prova-2026.md", G, LUOGHI)
+
+    def tip(self, avvisi=None, consiglio=None, **s):
+        ev = self.evento(**s)
+        if consiglio is not None:
+            ev = replace(ev, consiglio=consiglio)
+        return b.tip_da_evento(ev, [] if avvisi is None else avvisi, gtfs=self.G)
+
+    def test_nome_scritto_nella_scheda(self):
+        t = self.tip(nome='"Concerto di prova, 15 dicembre 2026"',
+                     consiglio={"titolo": "Oggi il concerto di prova", "nome": "Il concerto di prova"})
+        self.assertEqual(t["title"], "Oggi il concerto di prova")
+        self.assertEqual(t["name"], "Il concerto di prova")
+        b.validate_feed(json.loads(b.dumps(b.build_feed([t], datetime(2026, 12, 3, tzinfo=b.ROME)))))
+
+    def test_senza_nome_vale_il_nome_dell_evento(self):
+        self.assertEqual(self.tip()["name"], "Concerto di prova")
+
+    def test_toglie_solo_la_data_di_inizio_in_coda(self):
+        self.assertEqual(self.tip(nome='"Tedua allo stadio, 15 dicembre 2026"')["name"], "Tedua allo stadio")
+        # La fine dell'evento non sposta la data: conta il giorno d'inizio a Torino.
+        t = self.tip(nome='"Notte bianca, 15 dicembre 2026"', inizio="2026-12-15T23:30:00", fine="2026-12-16T02:00:00")
+        self.assertEqual(t["name"], "Notte bianca")
+
+    def test_data_diversa_o_anno_nel_nome_niente_name(self):
+        for nome in ("Concerto di prova, 16 dicembre 2026", "Concerto di prova 2026", "Festa, dicembre 2026",
+                     "Apertura, 11-15 dicembre 2026", "Concerto di prova, 15 dicembre"):
+            self.assertNotIn("name", self.tip(nome=f'"{nome}"'), nome)
+
+    def test_nome_dell_evento_troppo_lungo_niente_name(self):
+        avvisi = []
+        t = self.tip(avvisi, nome='"' + "x" * 61 + '"', consiglio={"titolo": "Oggi il concerto"})
+        self.assertNotIn("name", t)
+        self.assertEqual(avvisi, [])
+        self.assertEqual(self.tip(nome='"' + "x" * 60 + '"', consiglio={"titolo": "Oggi il concerto"})["name"], "x" * 60)
+
+    def test_nome_scritto_vince_e_lungo_avvisa_soltanto(self):
+        avvisi = []
+        t = self.tip(avvisi, consiglio={"nome": "y" * 61})
+        self.assertEqual(t["name"], "y" * 61)
+        self.assertEqual(len(avvisi), 1)
+        self.assertIn("nome", avvisi[0])
+
+    def test_nome_sbagliato(self):
+        for rotto in ("", "  ", " Concerto", "Concerto ", "Con\ncerto", "Concerto \U0001F389", 3, True):
+            with self.assertRaises(b.FeedError, msg=repr(rotto)):
+                self.tip(consiglio={"nome": rotto})
+
+    def test_guida_luogo_solo_se_scritto(self):
+        # Il nome del luogo non è il nome di quello che succede: senza «nome» il tip resta com'era.
+        self.assertNotIn("name", uno()[0])
+        [t] = uno(nome="Il Villaggio di Natale")
+        self.assertEqual(t["name"], "Il Villaggio di Natale")
+        self.assertEqual(t["title"], "Come arrivare al Villaggio di Natale")
+        for rotto in ("", " x", "Natale ✨", 3):
+            with self.assertRaises(b.FeedError, msg=repr(rotto)):
+                uno(nome=rotto)
+
+    def test_validate_controlla_name(self):
+        t = self.tip()
+        ora = datetime(2026, 12, 3, tzinfo=b.ROME)
+        b.validate_feed(b.build_feed([t], ora))
+        senza = {k: v for k, v in t.items() if k != "name"}
+        b.validate_feed(b.build_feed([senza], ora))
+        for rotto in ("", " x", "x\ny", 3, None):
+            with self.assertRaises(b.FeedError, msg=repr(rotto)):
+                b.validate_feed(b.build_feed([{**t, "name": rotto}], ora))
+
+
 if __name__ == "__main__":
     unittest.main()

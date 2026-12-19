@@ -21,6 +21,7 @@ id = "alessandro-pessoli-gam-dicembre-2026"
 attivo = true
 priorita = 40
 titolo = "Pessoli alla GAM"
+nome = "Pessoli alla GAM"
 testo = "Dodici opere di Alessandro Pessoli, al piano -1 della GAM fino al 31 dicembre. Fermano il 9, il 5 e la STAR 1."
 inizio = 2026-12-11
 fine = 2026-12-31

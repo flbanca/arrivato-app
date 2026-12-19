@@ -36,6 +36,7 @@ id = "villaggio-natale-2026"
 attivo = true
 priorita = 50
 titolo = "Come arrivare al Villaggio di Natale"
+nome = "Il Villaggio di Natale"
 testo = "In piazza Solferino fermano i bus 14, 29, 59, 63 e 67."
 inizio = 2026-12-05
 fine = 2027-01-06

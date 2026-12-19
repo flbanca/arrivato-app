@@ -21,6 +21,7 @@ id = "t-rex-museo-del-cinema-2026"
 attivo = true
 priorita = 40
 titolo = "T. rex contro T. rex alla Mole"
+nome = "T. rex contro T. rex alla Mole"
 testo = "Due scheletri di T. rex nell'Aula del Tempio del Museo del Cinema. A Po fermano il 6, il 18 e il 68."
 inizio = 2026-12-17
 fine = 2027-01-31

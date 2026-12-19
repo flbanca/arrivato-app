@@ -21,6 +21,7 @@ id = "luci-d-artista-2026"
 attivo = true
 priorita = 40
 titolo = "Le Luci d'Artista fino al 10 gennaio"
+nome = "Le Luci d'Artista"
 testo = "Trentuno installazioni luminose in città, gratis. In piazza Castello fermano il 13, il 15, il 55 e il 56."
 inizio = 2026-12-16
 fine = 2027-01-10
