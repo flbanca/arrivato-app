@@ -1691,8 +1691,19 @@
         "19/12: ricontrollare gli orari della GAM (https://www.gamtorino.it/it/visita-il-museo/orari/) e del Boschetto (https://eventi.comune.torino.it/calendario/boschetto-di-natale/)"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18007086851807782",
+          "url": "https://www.instagram.com/p/DhKsdCsHmqR/"
+        },
+        "fb": {
+          "id": "1441718615691796_122118222567556033",
+          "url": "https://www.facebook.com/1441718615691796_122118222567556033"
+        }
+      },
+      "published_at": "2026-12-20T10:31:53.874Z"
     },
     {
       "id": "2026-12-19-ogr-pop-up-market",
