@@ -24,6 +24,16 @@ ATOM = b"""<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/
 <entry><title>Nuovo ristorante in Vanchiglia</title><link rel="alternate" href="https://example.org/f"/><updated>2026-12-04T09:00:00Z</updated></entry>
 <entry><title>Notizia qualsiasi</title><link href="https://example.org/g"/><updated>2026-12-04T09:00:00Z</updated></entry>
 </feed>"""
+INDICE = b"""<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<sitemap><loc>https://example.org/post-sitemap.xml</loc></sitemap>
+<sitemap><loc>https://example.org/evento-sitemap.xml</loc></sitemap>
+</sitemapindex>"""
+MAPPA = b"""<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://example.org/ramo-d-oro-bistrot-culturale-torino/</loc><lastmod>2026-12-05T10:00:00+00:00</lastmod></url>
+<url><loc>https://example.org/mariu-trattoria-gentile-roma/</loc><lastmod>2026-12-05T10:00:00+00:00</lastmod></url>
+<url><loc>https://example.org/guida-ai-panettoni-torino/</loc><lastmod>2026-12-04T10:00:00+00:00</lastmod></url>
+<url><loc>https://example.org/vecchio-articolo-torino/</loc><lastmod>2026-10-01T10:00:00+00:00</lastmod></url>
+</urlset>"""
 ADESSO = datetime(2026, 12, 7, 6, 0, tzinfo=timezone.utc)
 METÀ_MESE = datetime(2026, 12, 14, 6, 0, tzinfo=timezone.utc)
 PROVA = {"nome": "Prova", "feed": "https://example.org/rss"}
@@ -42,6 +52,21 @@ class Lettura(unittest.TestCase):
         voci = ac.leggi_feed(ATOM)
         self.assertEqual([v.link for v in voci], ["https://example.org/f", "https://example.org/g"])
         self.assertEqual(voci[0].data, datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc))
+
+    def test_sitemap_indice_e_articoli(self):
+        self.assertEqual(ac.leggi_sitemap(INDICE), (["https://example.org/post-sitemap.xml",
+                                                     "https://example.org/evento-sitemap.xml"], []))
+        _, voci = ac.leggi_sitemap(MAPPA)
+        self.assertEqual(voci[0].titolo, "Ramo d oro bistrot culturale torino")
+        self.assertEqual(voci[0].data, datetime(2026, 12, 5, 10, 0, tzinfo=timezone.utc))
+
+    def test_sitemap_segue_solo_le_sottomappe_scelte(self):
+        chiamate = []
+        pagine = {"https://example.org/sitemap.xml": INDICE, "https://example.org/post-sitemap.xml": MAPPA}
+        fonte = {"nome": "Le Strade", "sitemap": "https://example.org/sitemap.xml", "sottomappe": "post-sitemap"}
+        voci = ac.voci_della_fonte(fonte, lambda u: chiamate.append(u) or pagine[u])
+        self.assertEqual(chiamate, ["https://example.org/sitemap.xml", "https://example.org/post-sitemap.xml"])
+        self.assertEqual(len(voci), 4)
 
     def test_normalizza(self):
         self.assertEqual(ac.normalizza("Caffè INAUGURA"), "caffe inaugura")
@@ -81,10 +106,21 @@ class Parole(unittest.TestCase):
         voci = [ac.Voce(t, f"https://example.org/n{i}", None) for i, t in enumerate(titoli)]
         self.assertEqual(ac.candidati(voci, PROVA, ADESSO, set()), [])
 
+    def test_solo_cibo_senza_parola_del_locale(self):
+        fonte = {"nome": "Le Strade", "sitemap": "https://example.org/sitemap.xml", "solo_torino": True, "solo_cibo": True}
+        _, voci = ac.leggi_sitemap(MAPPA)
+        self.assertEqual([v.link for v in ac.candidati(voci, fonte, ADESSO, set())],
+                         ["https://example.org/ramo-d-oro-bistrot-culturale-torino/",
+                          "https://example.org/guida-ai-panettoni-torino/"])
+        senza = dict(fonte, solo_cibo=False)
+        self.assertEqual([v.link for v in ac.candidati(voci, senza, ADESSO, set())],
+                         ["https://example.org/ramo-d-oro-bistrot-culturale-torino/"])
+
     def test_cronaca_nei_locali_fuori(self):
         titoli = ["Rapina in un bar di via Nizza", "Incendio nella pizzeria di Barriera",
                   "Torino, il bar degli spari in via Pescatore non riaprirà più: il sindaco revoca la licenza",
                   "Baby Shot, revocata la licenza dopo la sparatoria: il bar non riaprirà",
+                  "Estrae la pistola e spara tra i tavolini del bar, paura in piazza Massaua",
                   "Apre una vineria in Vanchiglia"]
         voci = [ac.Voce(t, f"https://example.org/c{i}", None) for i, t in enumerate(titoli)]
         self.assertEqual([v.titolo for v in ac.candidati(voci, PROVA, ADESSO, set())], titoli[-1:])
@@ -201,5 +237,6 @@ class Fonti(unittest.TestCase):
         fonti = tomllib.loads((RADICE / "dati" / "fonti-locali.toml").read_text(encoding="utf-8"))["fonte"]
         self.assertLessEqual(len(fonti), 5)
         for f in fonti:
-            self.assertTrue(f["feed"].startswith("https://"), f)
-            self.assertEqual(set(f) - {"nome", "feed", "solo_torino"}, set(), f)
+            self.assertEqual(("feed" in f) + ("sitemap" in f), 1, f)
+            self.assertTrue(f.get("feed", f.get("sitemap", "")).startswith("https://"), f)
+            self.assertEqual(set(f) - {"nome", "feed", "sitemap", "sottomappe", "solo_torino", "solo_cibo"}, set(), f)
