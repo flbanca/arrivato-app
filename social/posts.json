@@ -1424,8 +1424,19 @@
         "profilo Instagram di Stratta da taggare (facoltativo)"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18119203208129618",
+          "url": "https://www.instagram.com/p/DhLauWfCWty/"
+        },
+        "fb": {
+          "id": "1441718615691796_122118336999556033",
+          "url": "https://www.facebook.com/1441718615691796_122118336999556033"
+        }
+      },
+      "published_at": "2026-12-20T17:16:08.098Z"
     },
     {
       "id": "2026-12-24-storia-feste-vigilia",
