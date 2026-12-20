@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Biblioteca musicale · Corso Francia 186",
+  "sopra": "Martedì 22 alle 17",
+  "titolo": "Concerto\ndi Natale",
+  "sotto": "Coro gospel, flauto e pianoforte.\nIngresso libero fino a esaurimento posti.",
+  "nota": "Il 71 ferma a Pacchiotti, il 36 a Rubiana.\nLa metro scende a Monte Grappa.",
+  "fermata": "Pacchiotti · 2′ a piedi",
+  "linee": ["71"]
+}
