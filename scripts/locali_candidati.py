@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Raccolta settimanale dei candidati per i locali del mese (spec 2026-12-05-nuove-aperture-design.md).
 
-Legge i feed di dati/fonti-locali.toml, tiene i titoli degli ultimi 14 giorni che nominano un locale (non di cronaca),
+Legge i feed di dati/fonti-locali.toml (RSS o Atom, oppure la sitemap per chi non ha un feed), tiene i titoli degli ultimi 14 giorni che nominano un locale (non di cronaca),
 salta i link già presenti nelle issue con etichetta «locali» e apre una issue. Non scrive schede e non
 tocca il repository. Solo libreria standard.
     python3 scripts/locali_candidati.py --prova   # stampa la issue invece di aprirla
@@ -30,6 +30,7 @@ GIORNI = 14
 MAX_FONTI = 5
 ETICHETTA = "locali"
 ATOM = "{http://www.w3.org/2005/Atom}"
+SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 # Un titolo è un candidato se nomina un tipo di locale e non è cronaca. «Apre» da solo non basta:
 # nella prima raccolta (issue #66) pescava supermercati, ospedali, spettacoli e musei.
 LOCALE = re.compile(r"\b(ristorante|ristoranti|trattoria|trattorie|osteria|osterie|pizzeria|pizzerie|bistrot"
@@ -37,7 +38,7 @@ LOCALE = re.compile(r"\b(ristorante|ristoranti|trattoria|trattorie|osteria|oster
                     r"|caffe|caffetteria|piola|nuovo locale|nuovi locali|chef|brunch|sushi|ramen)\b")
 CRONACA = re.compile(r"\b(rapina|rapinato|furto|ladri|spaccata|incendio|rissa|aggressione|aggredito|accoltellato"
                      r"|sequestro|sequestrato|chiuso|chiude|chiusura|multa|multato|morto|morta|arrestato|arresti|truffa"
-                     r"|spari|sparatoria|omicidio|licenza|revoca|revocata|polizia|carabinieri|riaprira)\b")
+                     r"|spara|sparano|sparato|spari|sparatoria|omicidio|licenza|revoca|revocata|polizia|carabinieri|riaprira)\b")
 LE_STRADE = "https://le-strade.com/torino/le-nuove-aperture-a-torino/"
 LINK = re.compile(r"https?://[^\s)>\]]+")
 ISTRUZIONI = ("Candidati trovati nei feed della settimana. Un locale entra nei locali del mese se ne parlano "
@@ -96,12 +97,44 @@ def leggi_feed(dati: bytes) -> list[Voce]:
     return voci
 
 
+def _titolo_da_indirizzo(link: str) -> str:
+    """Il titolo di un articolo della sitemap, che non ne ha: l'ultimo pezzo dell'indirizzo, senza trattini."""
+    pezzo = link.rstrip("/").rsplit("/", 1)[-1]
+    parole = " ".join(pezzo.replace("-", " ").split())
+    return parole[:1].upper() + parole[1:]
+
+
+def leggi_sitemap(dati: bytes) -> tuple[list[str], list[Voce]]:
+    """Una sitemap: le sottomappe se è un indice, altrimenti gli articoli con la data di <lastmod>."""
+    radice = ET.fromstring(dati)
+    if radice.tag == f"{SITEMAP}sitemapindex":
+        return [(s.findtext(f"{SITEMAP}loc") or "").strip() for s in radice.iter(f"{SITEMAP}sitemap")], []
+    voci = []
+    for u in radice.iter(f"{SITEMAP}url"):
+        link = (u.findtext(f"{SITEMAP}loc") or "").strip()
+        if link:
+            voci.append(Voce(_titolo_da_indirizzo(link), link, _data_atom(u.findtext(f"{SITEMAP}lastmod") or "")))
+    return [], voci
+
+
+def voci_della_fonte(fonte: dict, scarica) -> list[Voce]:
+    """Il feed della fonte, oppure la sua sitemap: dall'indice segue solo le sottomappe che contengono `sottomappe`."""
+    if "feed" in fonte:
+        return leggi_feed(scarica(fonte["feed"]))
+    sottomappe, voci = leggi_sitemap(scarica(fonte["sitemap"]))
+    filtro = fonte.get("sottomappe", "")
+    for indirizzo in sottomappe:
+        if indirizzo.startswith("https://") and filtro in indirizzo:
+            voci += leggi_sitemap(scarica(indirizzo))[1]
+    return voci
+
+
 def candidati(voci: list[Voce], fonte: dict, adesso: datetime, visti: set[str]) -> list[Voce]:
     limite = adesso - timedelta(days=GIORNI)
     trovati = []
     for v in voci:
         titolo = normalizza(v.titolo)
-        if not LOCALE.search(titolo) or CRONACA.search(titolo):
+        if CRONACA.search(titolo) or not (fonte.get("solo_cibo") or LOCALE.search(titolo)):
             continue
         if fonte.get("solo_torino") and "torino" not in titolo:
             continue
@@ -147,7 +180,7 @@ def esegui(fonti: list[dict], scarica, visti: set[str], apri_issue, adesso: date
     trovati, mancate = [], []
     for f in fonti:
         try:
-            voci = leggi_feed(scarica(f["feed"]))
+            voci = voci_della_fonte(f, scarica)
         except (OSError, http.client.HTTPException, ET.ParseError, ValueError) as err:
             mancate.append(f["nome"])
             print(f"{f['nome']}: {err}", file=sys.stderr)

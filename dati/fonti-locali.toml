@@ -1,6 +1,12 @@
 # Fonti per la raccolta settimanale dei locali del mese (scripts/locali_candidati.py), al massimo 5.
 # Solo feed RSS o Atom pubblici, con il percorso del feed permesso da robots.txt per il nostro User-Agent
-# (controllato il 2026-12-05 con urllib.robotparser). solo_torino = true: tiene solo i titoli con «Torino».
+# (controllato il 2026-12-05 con urllib.robotparser; TorinOggi e Le Strade il 2026-12-20).
+# Chi non ha un feed: sitemap = l'indice della sitemap, sottomappe = il pezzo di indirizzo delle sottomappe
+# da leggere; il titolo è l'indirizzo dell'articolo e la data è <lastmod>.
+# solo_torino = true: tiene solo i titoli con «Torino».
+# solo_cibo = true: la fonte parla solo di cibo, quindi non serve il nome di un locale nel titolo.
+# Provate e scartate il 2026-12-20: Guida Torino, Dissapore e Scatti di Gusto (robots.txt lo vieta),
+# Corriere Torino, Mole24 e Cronaca Qui (nessun feed), La Stampa (il feed rifiuta la connessione).
 [[fonte]]
 nome = "TorinoToday"
 feed = "https://www.torinotoday.it/rss"
@@ -13,3 +19,14 @@ feed = "https://torino.repubblica.it/rss/rss2.0.xml"
 nome = "Gambero Rosso"
 feed = "https://www.gamberorosso.it/feed/"
 solo_torino = true
+
+[[fonte]]
+nome = "TorinOggi"
+feed = "https://www.torinoggi.it/links/rss/argomenti/torinoggiit/rss.xml"
+
+[[fonte]]
+nome = "Le Strade"
+sitemap = "https://le-strade.com/sitemap.xml"
+sottomappe = "post-sitemap"
+solo_torino = true
+solo_cibo = true
