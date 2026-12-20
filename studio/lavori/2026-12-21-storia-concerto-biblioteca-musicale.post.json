@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-21-storia-concerto-biblioteca-musicale",
+  "type": "story",
+  "publish_at": "2026-12-21T17:00:00+01:00",
+  "image": "img/2026-12-21-storia-concerto-biblioteca-musicale.jpg",
+  "caption": "Domani, martedì 22 dicembre, dalle 17 alla biblioteca civica musicale Andrea Della Corte, a Villa Tesoriera in corso Francia 186, c'è il concerto di Natale: prima il Passalacqua Gospel Choir, poi flauto e pianoforte con Beethoven, Donizetti e Schubert. L'ingresso è libero fino a esaurimento dei posti (fonte: Biblioteche civiche torinesi). Il 71 ferma a Pacchiotti, il 36 a Rubiana, e con la metro si scende a Monte Grappa.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #bibliotechetorino #natale #concerto",
+  "alt_text": "Storia su fondo blu notte. Scritte: Biblioteca musicale, corso Francia 186. Martedì 22 alle 17, Concerto di Natale. Coro gospel, flauto e pianoforte. Ingresso libero fino a esaurimento posti. Il 71 ferma a Pacchiotti, il 36 a Rubiana. La metro scende a Monte Grappa. Fermata Pacchiotti, 2 minuti a piedi, linea 71. App non ufficiale.",
+  "location": null,
+  "check_before": [
+    "ok al post",
+    "21/12: ricontrollare data, ora e ingresso su https://bct.comune.torino.it/eventi-attivita/concerto-di-natale"
+  ]
+}

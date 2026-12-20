@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Biblioteca Cesare Pavese · Via Candiolo 79",
+  "sopra": "Martedì 22 alle 17",
+  "titolo": "Il Natale\ncon il Kamishibai",
+  "sotto": "Una storia letta col teatro di carta,\nper bambini e famiglie. Ingresso libero.",
+  "nota": "Il 14 e il 35 fermano a Vigliani.\nA Palma di Cesnola passa anche il 43.",
+  "fermata": "Vigliani · 1′ a piedi",
+  "linee": ["14", "35"]
+}
