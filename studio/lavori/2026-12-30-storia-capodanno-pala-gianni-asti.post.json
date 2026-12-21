@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-30-storia-capodanno-pala-gianni-asti",
+  "type": "story",
+  "publish_at": "2026-12-30T17:00:00+01:00",
+  "image": "img/2026-12-30-storia-capodanno-pala-gianni-asti.jpg",
+  "caption": "Domani sera, giovedì 31 dicembre, dalle 22 alle 2:30 il Pala Gianni Asti al Parco Ruffini diventa una sala da ballo: musica dagli anni Sessanta a oggi, dj set, conto alla rovescia con Rai 1 e brindisi. L'ingresso è libero e gratuito fino a esaurimento dei mille posti (fonte: Città di Torino e Fondazione Contrada Torino). Al Parco Ruffini fermano il 2, il 56, il 66 e il 71. A Capodanno percorsi e orari possono cambiare: prima di tornare guarda gli avvisi GTT.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #capodanno #capodannotorino #mezzipubblici",
+  "alt_text": "Storia su fondo blu notte. Scritte: Pala Gianni Asti, Parco Ruffini. Domani, dalle 22 alle 2:30, Capodanno da ballare. Dagli anni Sessanta a oggi, con dj set. Gratis fino a esaurimento dei mille posti. Prima di tornare, controlla gli avvisi GTT: a Capodanno percorsi e orari possono cambiare. Fermata Parco Ruffini, 4 minuti a piedi, linee 2, 56, 66 e 71. App non ufficiale.",
+  "location": null,
+  "check_before": [
+    "ok al post",
+    "30/12: ricontrollare orari e ingresso su https://eventi.comune.torino.it/calendario/capodanno-al-pala-gianni-asti-una-notte-di-musica-e-ballo/"
+  ]
+}

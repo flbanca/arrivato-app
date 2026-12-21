@@ -1926,6 +1926,70 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2026-12-21-storia-sorpresa-villa-amoretti",
+      "type": "story",
+      "publish_at": "2026-12-21T19:30:00+01:00",
+      "image": "img/2026-12-21-storia-sorpresa-villa-amoretti.jpg",
+      "caption": "Domani, martedì 22 dicembre, dalle 17 alle 18 la biblioteca civica Villa Amoretti di corso Orbassano 200 legge ad alta voce le storie di Natale per bambine e bambini da 0 a 6 anni e per le loro famiglie (fonte: Biblioteche civiche torinesi). Il 5 e il 94 fermano a Boston, a tre minuti a piedi; a Centrale del Latte passa il 58/.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #bibliotechetorino #natale #bambini",
+      "alt_text": "Storia su fondo blu notte. Scritte: Biblioteca Villa Amoretti, corso Orbassano 200. Martedì 22 alle 17, La sorpresa di Natale. Letture ad alta voce per bambini da 0 a 6 anni e le loro famiglie. Il 5 e il 94 fermano a Boston. A Centrale del Latte passa il 58/. Fermata Boston, 3 minuti a piedi, linee 5 e 94. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "21/12: ricontrollare data, ora e luogo su https://bct.comune.torino.it/eventi-attivita/la-sorpresa-di-natale"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-22-storia-schiaccianoci-biblioteca-musicale",
+      "type": "story",
+      "publish_at": "2026-12-22T17:00:00+01:00",
+      "image": "img/2026-12-22-storia-schiaccianoci-biblioteca-musicale.jpg",
+      "caption": "Domani, mercoledì 23 dicembre, dalle 17 alle 18:30 la biblioteca civica musicale Andrea Della Corte, a Villa Tesoriera in corso Francia 186, ospita «Natale in punta di piedi»: la musicologa Liana Püshel racconta Lo Schiaccianoci di Čajkovskij tra letture e video. È per chi ha più di 8 anni e per gli adulti, con ingresso libero fino a esaurimento dei posti (fonte: Biblioteche civiche torinesi). Il 71 ferma a Pacchiotti, il 36 a Rubiana, e con la metro si scende a Monte Grappa.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #bibliotechetorino #natale #schiaccianoci",
+      "alt_text": "Storia su fondo blu notte. Scritte: Biblioteca musicale, corso Francia 186. Mercoledì 23 alle 17, Natale in punta di piedi. Lo Schiaccianoci raccontato da Liana Püshel, tra letture e video. Dagli 8 anni in su, ingresso libero. Il 71 ferma a Pacchiotti, il 36 a Rubiana. Fermata Pacchiotti, 2 minuti a piedi, linea 71. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "22/12: ricontrollare data, ora e ingresso su https://bct.comune.torino.it/eventi-attivita/natale-in-punta-di-piedi"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-30-storia-capodanno-pala-gianni-asti",
+      "type": "story",
+      "publish_at": "2026-12-30T17:00:00+01:00",
+      "image": "img/2026-12-30-storia-capodanno-pala-gianni-asti.jpg",
+      "caption": "Domani sera, giovedì 31 dicembre, dalle 22 alle 2:30 il Pala Gianni Asti al Parco Ruffini diventa una sala da ballo: musica dagli anni Sessanta a oggi, dj set, conto alla rovescia con Rai 1 e brindisi. L'ingresso è libero e gratuito fino a esaurimento dei mille posti (fonte: Città di Torino e Fondazione Contrada Torino). Al Parco Ruffini fermano il 2, il 56, il 66 e il 71. A Capodanno percorsi e orari possono cambiare: prima di tornare guarda gli avvisi GTT.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #capodanno #capodannotorino #mezzipubblici",
+      "alt_text": "Storia su fondo blu notte. Scritte: Pala Gianni Asti, Parco Ruffini. Domani, dalle 22 alle 2:30, Capodanno da ballare. Dagli anni Sessanta a oggi, con dj set. Gratis fino a esaurimento dei mille posti. Prima di tornare, controlla gli avvisi GTT: a Capodanno percorsi e orari possono cambiare. Fermata Parco Ruffini, 4 minuti a piedi, linee 2, 56, 66 e 71. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "30/12: ricontrollare orari e ingresso su https://eventi.comune.torino.it/calendario/capodanno-al-pala-gianni-asti-una-notte-di-musica-e-ballo/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-30-storia-capodanno-cecchi-point",
+      "type": "story",
+      "publish_at": "2026-12-30T19:00:00+01:00",
+      "image": "img/2026-12-30-storia-capodanno-cecchi-point.jpg",
+      "caption": "Domani, giovedì 31 dicembre, dalle 20 il Cecchi Point di via Cecchi 17 festeggia il Capodanno: cenone al Ristoro, tombola e karaoke con il collettivo SorellArse, poi la festa nel Salone delle Arti. La cena costa 40 euro, 20 dai 4 agli 11 anni, e serve registrarsi online; dopo mezzanotte la festa è gratuita (fonte: Cecchi Point). L'11 e il 91 fermano a Cuneo, il 50 e il 51 a VII Circoscrizione.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #capodanno #capodannotorino #casedelquartiere",
+      "alt_text": "Storia su fondo blu notte. Scritte: Cecchi Point, via Cecchi 17. Domani dalle 20, Cenone, tombola e festa. Cena 40 euro, con registrazione online. Dopo mezzanotte la festa è gratuita. L'11 e il 91 fermano a Cuneo. A VII Circoscrizione passano il 50 e il 51. Fermata Cuneo, 3 minuti a piedi, linee 11 e 91. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "30/12: ricontrollare orario, prezzi e registrazione su https://www.cecchipoint.it/capodanno-cenone-tombola-e-festa-al-ristoro/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."

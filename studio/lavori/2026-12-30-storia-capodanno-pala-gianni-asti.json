@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Pala Gianni Asti · Parco Ruffini",
+  "sopra": "Domani, dalle 22 alle 2:30",
+  "titolo": "Capodanno\nda ballare",
+  "sotto": "Dagli anni Sessanta a oggi, con dj set.\nGratis fino a esaurimento dei mille posti.",
+  "nota": "Prima di tornare, controlla gli avvisi GTT:\na Capodanno percorsi e orari possono cambiare.",
+  "fermata": "Parco Ruffini · 4′ a piedi",
+  "linee": ["2", "56", "66", "71"]
+}
