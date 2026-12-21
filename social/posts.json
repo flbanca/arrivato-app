@@ -1931,8 +1931,15 @@
         "21/12: ricontrollare data, ora e ingresso su https://bct.comune.torino.it/eventi-attivita/concerto-di-natale"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "17883545013566936",
+          "url": "https://www.instagram.com/stories/arrivato.app/4057140899267700492"
+        }
+      },
+      "published_at": "2026-12-21T16:01:54.283Z"
     },
     {
       "id": "2026-12-21-storia-sorpresa-villa-amoretti",
