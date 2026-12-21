@@ -1333,8 +1333,19 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18142182862635571",
+          "url": "https://www.instagram.com/reel/DhN_k9pizPN/"
+        },
+        "fb": {
+          "id": "2210161219578614",
+          "url": "https://www.facebook.com/2210161219578614"
+        }
+      },
+      "published_at": "2026-12-21T17:17:06.728Z"
     },
     {
       "id": "2026-12-16-trex-storia",
