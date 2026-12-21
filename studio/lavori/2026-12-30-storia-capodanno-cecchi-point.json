@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Cecchi Point · Via Cecchi 17",
+  "sopra": "Domani dalle 20",
+  "titolo": "Cenone,\ntombola e festa",
+  "sotto": "Cena 40 euro, con registrazione online.\nDopo mezzanotte la festa è gratuita.",
+  "nota": "L'11 e il 91 fermano a Cuneo.\nA VII Circoscrizione passano il 50 e il 51.",
+  "fermata": "Cuneo · 3′ a piedi",
+  "linee": ["11", "91"]
+}

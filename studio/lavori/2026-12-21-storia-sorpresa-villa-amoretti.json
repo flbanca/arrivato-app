@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Biblioteca Villa Amoretti · Corso Orbassano 200",
+  "sopra": "Martedì 22 alle 17",
+  "titolo": "La sorpresa\ndi Natale",
+  "sotto": "Letture ad alta voce per bambini\nda 0 a 6 anni e le loro famiglie.",
+  "nota": "Il 5 e il 94 fermano a Boston.\nA Centrale del Latte passa il 58/.",
+  "fermata": "Boston · 3′ a piedi",
+  "linee": ["5", "94"]
+}
