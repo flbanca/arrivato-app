@@ -1908,8 +1908,15 @@
         "21/12: ricontrollare data, ora e luogo su https://bct.comune.torino.it/eventi-attivita/la-magia-del-natale-con-il-kamishibai"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "17916057411309326",
+          "url": "https://www.instagram.com/stories/arrivato.app/4057004724168536711"
+        }
+      },
+      "published_at": "2026-12-21T11:31:20.213Z"
     },
     {
       "id": "2026-12-21-storia-concerto-biblioteca-musicale",
