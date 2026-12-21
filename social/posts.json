@@ -1997,6 +1997,22 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2026-12-23-storia-capodanno-inalpi-arena",
+      "type": "story",
+      "publish_at": "2026-12-23T10:00:00+01:00",
+      "image": "img/2026-12-23-storia-capodanno-inalpi-arena.jpg",
+      "caption": "Giovedì 31 dicembre all'Inalpi Arena c'è il concerto di Capodanno della Città: alle 21:30 Ditonellapiaga, alle 22:50 Emma, dopo mezzanotte il dj set di Ema Stokholma. È gratis, ma si entra solo con la prenotazione su Vivaticket e una cauzione di 5 euro, resa a chi partecipa. L'ultimo lotto di biglietti esce oggi alle 15 (fonte: Città di Torino). Il tram 10 ferma a Filadelfia, il 17 a Sebastopoli; dal Lingotto arrivano il 14 e il 63.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #capodanno #capodannotorino #emma #mezzipubblici",
+      "alt_text": "Storia su fondo blu notte. Scritte: Inalpi Arena, corso Sebastopoli 123. Giovedì 31 dalle 19:30, Capodanno con Emma. Gratis, con prenotazione su Vivaticket. Gli ultimi biglietti escono oggi alle 15. Cauzione di 5 euro, resa a chi partecipa. Il 10 ferma a Filadelfia, il 17 a Sebastopoli. Fermata Sebastopoli, 2 minuti a piedi, linea 17. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "22/12: ricontrollare programma, ora dell'ultimo lotto e prenotazione su https://eventi.comune.torino.it/calendario/capodanno-2027/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
