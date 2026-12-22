@@ -1988,8 +1988,15 @@
         "22/12: ricontrollare data, ora e ingresso su https://bct.comune.torino.it/eventi-attivita/natale-in-punta-di-piedi"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "17897413689447068",
+          "url": "https://www.instagram.com/stories/arrivato.app/4057865481835166269"
+        }
+      },
+      "published_at": "2026-12-22T16:01:31.485Z"
     },
     {
       "id": "2026-12-30-storia-capodanno-pala-gianni-asti",
