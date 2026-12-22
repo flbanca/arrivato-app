@@ -5,7 +5,7 @@ Uso: python scripts/scioperi.py [--out _scioperi.json] [--da file.json] [--serve
 --da: usa i dati letti dal Mac (#308: il Ministero risponde solo da reti italiane), se hanno la forma giusta.
 --serve-mit: esce con 3 se il Ministero non ha risposto (il Mac allora non manda niente al sito).
 
-Fonti: RSS ufficiale del Ministero dei Trasporti e canale pubblico degli avvisi GTT. Se una fonte non
+Fonti: elenco ufficiale del Ministero dei Trasporti e canale pubblico degli avvisi GTT. Se una fonte non
 risponde, riusa la sua ultima lettura buona, presa dal sito pubblicato (arriva-to.it/scioperi/dati.json).
 Non fallisce mai il workflow: nel caso peggiore la pagina dice che l'elenco non è leggibile.
 """
@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from motore.scioperi import FILE_DATI, GTT_CANALE, MIT_RSS, ROMA, componi, valida  # noqa: E402
+from motore.scioperi import FILE_DATI, GTT_CANALE, MIT_ELENCO, ROMA, componi, leggi_elenco, valida  # noqa: E402
 
 UA = "arrivaTO-site/1.0 (unofficial; +https://arriva-to.it/)"
 PUBBLICATO = "https://arriva-to.it/scioperi/dati.json"
@@ -50,16 +50,16 @@ def main() -> int:
             print(f"scioperi: dati del Mac, fonti {dati['fonti']}")
             return 0
         print("scioperi: i dati del Mac non hanno la forma giusta, leggo le fonti da qui", file=sys.stderr)
-    rss = scarica(MIT_RSS)
+    elenco = scarica(MIT_ELENCO)
     canale = scarica(GTT_CANALE)
     precedente = None
-    if rss is None or canale is None:
+    if not leggi_elenco(elenco or "") or canale is None:
         testo = scarica(PUBBLICATO)
         try:
             precedente = json.loads(testo) if testo else None
         except ValueError:
             precedente = None
-    dati = componi(rss, canale, datetime.now(ROMA), precedente)
+    dati = componi(elenco, canale, datetime.now(ROMA), precedente)
     Path(x.out).write_text(json.dumps(dati, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     n = len(dati["scioperi"]) if dati["scioperi"] is not None else "?"
     print(f"scioperi: {n} a Torino, {len(dati['avvisi'])} avvisi GTT; fonti {dati['fonti']}")
