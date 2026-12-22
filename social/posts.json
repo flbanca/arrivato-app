@@ -1789,8 +1789,9 @@
       "alt_text": "Storia chiara con il titolo «Basta bus fantasma.» e una schermata di arrivaTO alla fermata Porta Nuova. Due riquadri: il 67 verso Moncalieri è in orario ma nessun bus lo sta facendo; il 52 verso Val Salice arriva e il GPS lo vede. Testo: «Non tutti i bus annunciati esistono. Noi li controlliamo col GPS.»",
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "skipped",
+      "approved": true,
+      "error": "in ritardo, non pubblicato"
     },
     {
       "id": "2026-12-27-novita-mappa",
