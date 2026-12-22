@@ -1766,8 +1766,19 @@
         "se nel frattempo è uscita Android 1.7, togliere «per iPhone» dalla didascalia"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18029090684958522",
+          "url": "https://www.instagram.com/p/DhQkWxGj9bC/"
+        },
+        "fb": {
+          "id": "1441718615691796_122119007157556033",
+          "url": "https://www.facebook.com/1441718615691796_122119007157556033"
+        }
+      },
+      "published_at": "2026-12-22T17:16:36.819Z"
     },
     {
       "id": "2026-12-22-novita-affidabili-storia",
