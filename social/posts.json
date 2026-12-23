@@ -2057,6 +2057,22 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2026-12-25-storia-star-plus",
+      "type": "story",
+      "publish_at": "2026-12-25T17:00:00+01:00",
+      "image": "img/2026-12-25-storia-star-plus.jpg",
+      "caption": "Domani, sabato 26 dicembre, dalle 23 alle 5 gira Star Plus, la navetta notturna a chiamata di GTT. Scegli la fermata di partenza e quella di arrivo nell'app Wetaxi, e il percorso si adatta a chi ha prenotato. Copre il centro e i quartieri vicini. A dicembre la prenotazione è gratuita per i nuovi utenti alla prima corsa, e c'è il 40% di sconto su tutte le prenotazioni. I biglietti e gli abbonamenti GTT non valgono. Il servizio torna anche giovedì 31 dicembre (fonti: GTT e Wetaxi).\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #mezzipubblici #torinodinotte #starplus",
+      "alt_text": "Storia su fondo blu acceso. Scritte: Star Plus, centro di Torino. Domani, dalle 23 alle 5, il bus che chiami tu. Quando: sabato 26 e giovedì 31 dicembre. Come: scegli la fermata di partenza e quella di arrivo nell'app Wetaxi. Quanto: se è la tua prima corsa, prenoti gratis; per tutti c'è il 40% di sconto. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "24/12: ricontrollare date e sconti su https://www.gtt.to.it/cms/avvisi-e-informazioni-di-servizio/torino-e-cintura/12949-i-servizi-gtt-nelle-festivita-natalizie-e-di-fine-e-inizio-anno-2026"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."
