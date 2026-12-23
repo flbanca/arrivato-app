@@ -53,6 +53,7 @@ def leggi_elenco(pagina: str) -> list[dict]:
             "modalita": campi.get("modalita", ""),
             "sindacati": campi.get("sindacato", ""),
             "categoria": campi.get("categoria", ""),
+            "nota": campi.get("note", ""),
         })
     return voci
 
@@ -60,11 +61,20 @@ def leggi_elenco(pagina: str) -> list[dict]:
 _TPL = re.compile(r"\bTPL\b|TRASPORTO PUBBLICO LOCALE|AUTOFERROTRANVIER|AUTOFILOFERROTRANVI", re.I)
 
 
+def solo_altre_aziende(nota: str) -> bool:
+    """True se la nota elenca le aziende del trasporto locale che scioperano («*PER TPL SOCC. SAD, EAV, …») e GTT
+    non c'è. Con una nota diversa o che parla di esclusioni non decide niente."""
+    return bool(re.search(r"\bPER TPL SOC", nota, re.I)) and not re.search(r"\bGTT\b|TORIN|ESCLUS|TRANNE|ECCETTO", nota, re.I)
+
+
 def riguarda_torino(s: dict) -> bool:
     """Sciopero che può fermare bus, tram e metro a Torino.
     - trasporto pubblico locale nazionale, se non riguarda una sola azienda di un'altra città;
     - trasporto pubblico locale in Piemonte, provincia di Torino o tutte le province, se non è di un'altra azienda;
-    - sciopero generale o plurisettoriale nazionale che nomina il trasporto pubblico locale."""
+    - sciopero generale o plurisettoriale nazionale che nomina il trasporto pubblico locale;
+    - mai se la nota del Ministero elenca le aziende coinvolte e GTT non c'è."""
+    if solo_altre_aziende(s.get("nota", "")):
+        return False
     settore = s["settore"].lower()
     regione = s["regione"].strip().lower()
     provincia = s["provincia"].strip().lower()

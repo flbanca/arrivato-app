@@ -54,6 +54,24 @@ class TestMinistero(unittest.TestCase):
         self.assertTrue(riguarda_torino({**base, "regione": "Piemonte", "provincia": "Torino", "categoria": "PERSONALE SOC. GTT"}))
         self.assertFalse(riguarda_torino({**base, "regione": "Piemonte", "provincia": "Torino", "categoria": "PERSONALE SOC. EXTRA.TO"}))
 
+    def test_la_nota_dice_quali_aziende_del_tpl_scioperano(self):
+        # note vere del Ministero: lo sciopero del 21-22 gennaio 2027 nominava GTT, quello del 19-20 che lo sostituisce no
+        base = {"settore": "Plurisettoriale", "regione": "Italia", "provincia": "Tutte",
+                "modalita": "SETTORE FERROVIARIO 24 ORE; *TPL: INTERA PRESTAZIONE DEL 20/1",
+                "categoria": "PERSONALE IMPRESE CHE SVOLGONO ATTIVITA' FERROVIARIA"}
+        senza = "*PER TPL SOCC. FER. SUD EST, SAD, TRENTINO TRASP., FER. UDINE C., SIST. TERRITORIALI, TFT, EAV, FER. CALABRIA"
+        con = "*PER TPL SOCC. FER. SUD EST, GTT, SAD, TRENTINO TRASP., FER. UDINE C., SIST. TERRITORIALI, TFT, EAV, FER. CALABRIA"
+        self.assertFalse(riguarda_torino({**base, "nota": senza}))
+        self.assertTrue(riguarda_torino({**base, "nota": con}))
+        # nel dubbio lo sciopero resta: nota vuota, di altro genere o con aziende escluse
+        for nota in ("", "ASTENSIONE DAL LAVORO STRAORDINARIO", "PER TPL SOCC. SAD ESCLUSA", "ESCLUSO PER TPL SOC. SAD"):
+            self.assertTrue(riguarda_torino({**base, "nota": nota}), nota)
+
+    def test_legge_la_nota(self):
+        pagina = ELENCO.replace('data-note=""', 'data-note="*PER TPL SOCC. SAD, EAV"')
+        self.assertEqual({s["nota"] for s in leggi_elenco(pagina)}, {"*PER TPL SOCC. SAD, EAV"})
+        self.assertEqual(componi(pagina, CANALE, ADESSO)["scioperi"], [])
+
     def test_il_giorno_dei_mezzi_negli_scioperi_di_piu_settori(self):
         voci = per_id(leggi_elenco(ELENCO))
         self.assertEqual(giorno_mezzi(voci["20270121-091220261134"]), date(2027, 1, 22))  # «*TPL: INTERA PRESTAZIONE DEL 22/1»
