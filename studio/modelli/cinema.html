@@ -46,6 +46,16 @@ body{margin:0;background:#000}
 .chiaro .sig .t{color:rgba(12,18,32,.75)}
 .chiaro .sig .t b{color:#0c1220}
 .chiaro .credit{color:rgba(12,18,32,.65)}
+.acceso{color:#fff;background:#0f4fd0}
+.acceso .glow{background:linear-gradient(180deg,#0f4fd0 0%,#1a6cff 100%)}
+.acceso .grain{opacity:.1}
+.acceso .pin,.acceso .nota,.acceso .credit,.acceso .sig .t,.acceso .sig .t b{color:#fff}
+.acceso .righe,.acceso .righe>div{border-color:rgba(255,255,255,.35)}
+.acceso .righe>div .e,.acceso .righe>div+div .e{color:#b9dcff}
+.acceso .righe>div{grid-template-columns:1fr;gap:14px;padding:38px 0}
+.acceso .righe .e{font-size:40px}
+.acceso .righe .x{font-size:46px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.acceso .sig .div{background:rgba(255,255,255,.5)}
 </style></head><body><div id="root"></div>
 <script>
 {
@@ -54,7 +64,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const br = s => esc(s).replace(/\n/g, '<br>');
 const PIN = '<svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>';
 function pagina(d) {
-  const classi = ['post', d.formato === 'post' ? '' : 'storia', d.tema === 'chiaro' ? 'chiaro' : '', d.luce === 'ambra' ? 'ambra' : '', d.foto ? 'con-foto' : ''].filter(Boolean).join(' ');
+  const classi = ['post', d.formato === 'post' ? '' : 'storia', d.tema === 'chiaro' ? 'chiaro' : '', ['ambra', 'acceso'].includes(d.luce) ? d.luce : '', d.foto ? 'con-foto' : ''].filter(Boolean).join(' ');
   const sfoca = +d.sfocatura > 0 ? `;filter:blur(${+d.sfocatura}px) brightness(.8) saturate(.85) contrast(1.05);transform:scale(1.08)` : '';
   const fondo = d.foto ? `<div class="photo" style="background-image:url('${esc(d.foto)}')${sfoca}"></div><div class="shade"></div>` : '<div class="glow"></div>';
   const righe = (d.righe || []).map(r => `<div><div class="caps e">${br(r[0])}</div><div class="x">${br(r[1])}</div></div>`).join('');

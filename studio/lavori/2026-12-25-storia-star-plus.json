@@ -1,0 +1,23 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luce": "acceso",
+  "luogo": "Star Plus · centro di Torino",
+  "sopra": "Domani, dalle 23 alle 5",
+  "titolo": "Il bus che\nchiami tu",
+  "righe": [
+    [
+      "Quando",
+      "Sabato 26 e giovedì 31 dicembre."
+    ],
+    [
+      "Come",
+      "Scegli la fermata di partenza\ne quella di arrivo nell’app Wetaxi."
+    ],
+    [
+      "Quanto",
+      "Se è la tua prima corsa, prenoti gratis.\nPer tutti c’è il 40% di sconto."
+    ]
+  ]
+}
