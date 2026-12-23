@@ -2,7 +2,7 @@
 # Scioperi dei mezzi a Torino (issue flbanca/arrivato#302): lettura delle due fonti, filtro su Torino,
 # pagina /scioperi/ e avviso in home. Niente rete qui: le fonti le scarica scripts/scioperi.py e le passa
 # come testo; il build legge il risultato da _scioperi.json.
-# Fonti: elenco ufficiale del Ministero dei Trasporti (RSS di scioperi.mit.gov.it) e canale pubblico
+# Fonti: elenco ufficiale del Ministero dei Trasporti (tabella di scioperi.mit.gov.it) e canale pubblico
 # degli avvisi GTT (t.me/s/gttavvisi). Le fasce di garanzia non si scrivono mai a memoria.
 import html
 import json
@@ -14,8 +14,9 @@ from zoneinfo import ZoneInfo
 from .layout import BASE, MESI, briciole_jsonld, con_arrivato, e, head, jsonld, link_esterno, piede, testata
 
 ROMA = ZoneInfo("Europe/Rome")
-MIT_RSS = "https://scioperi.mit.gov.it/mit2/public/scioperi/rss"
-MIT_PAGINA = "https://scioperi.mit.gov.it/mit2/public/scioperi"
+MIT_PAGINA = "https://scioperi.mit.gov.it/scioperi"
+# Dal rifacimento del sito (dicembre 2026) il feed RSS dà solo 20 voci e ne salta altre: si legge la tabella.
+MIT_ELENCO = MIT_PAGINA + "?per_page=100"
 GTT_CANALE = "https://t.me/s/gttavvisi?q=sciopero"
 GTT_AVVISI = "https://www.gtt.to.it/cms/avvisi-e-informazioni-di-servizio"
 GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
@@ -26,43 +27,34 @@ FILE_DATI = "_scioperi.json"
 
 # ---------- Ministero ----------
 
-def _campo(testo: str, nome: str) -> str:
-    m = re.search(re.escape(nome) + r":\s*(.*?)(?:<br\s*/?>|$)", testo, re.S | re.I)
-    return " ".join(html.unescape(m.group(1)).split()) if m else ""
-
-
 def _data(s: str) -> date | None:
     m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", s or "")
     return date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
 
 
-def leggi_rss(xml: str) -> list[dict]:
-    """Ogni <item> del feed del Ministero diventa un dizionario con i campi che ci servono."""
+def leggi_elenco(pagina: str) -> list[dict]:
+    """Ogni riga della tabella del Ministero (attributi data-*) diventa un dizionario con i campi che ci servono.
+    Gli scioperi revocati o già effettuati restano fuori."""
     voci = []
-    for item in re.findall(r"<item>(.*?)</item>", xml, re.S):
-        titolo = html.unescape(re.sub(r"\s+", " ", (re.search(r"<title>(.*?)</title>", item, re.S) or [None, ""])[1]))
-        desc_m = re.search(r"<description>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</description>", item, re.S)
-        desc = desc_m.group(1) if desc_m else ""
-        guid_m = re.search(r"<guid[^>]*>(.*?)</guid>", item, re.S)
-        inizio = _data(re.search(r"Data inizio:\s*([\d/]+)", titolo).group(1)) if "Data inizio" in titolo else None
+    for riga in re.findall(r"<tr\b([^>]*\bdata-inizio=[^>]*)>", pagina):
+        campi = {k: " ".join(html.unescape(v).split()) for k, v in re.findall(r'\bdata-([a-z]+)="([^"]*)"', riga)}
+        inizio = _data(campi["inizio"]) if "inizio" in campi else None
+        if not inizio or campi.get("stato", "").lower().startswith(("revocat", "effettuat")):
+            continue
         voci.append({
-            "id": (guid_m.group(1).rsplit("/", 1)[-1] if guid_m else "").strip(),
+            # la tabella non dà un numero allo sciopero: giorno d'inizio più data e ora di ricezione
+            "id": f"{inizio:%Y%m%d}-{re.sub(r'[^0-9]', '', campi.get('ricezione', ''))}",
             "inizio": inizio,
-            "fine": _data(_campo(desc, "Data fine")) or inizio,
-            "settore": _campo(desc, "Settore") or _da_titolo(titolo, "Settore"),
-            "rilevanza": _campo(desc, "Rilevanza") or _da_titolo(titolo, "Rilevanza"),
-            "regione": _campo(desc, "Regione") or _da_titolo(titolo, "Regione"),
-            "provincia": _campo(desc, "Provincia") or _da_titolo(titolo, "Provincia"),
-            "modalita": _campo(desc, "modalità"),
-            "sindacati": _campo(desc, "Sindacati"),
-            "categoria": _campo(desc, "Categoria interessata"),
+            "fine": _data(campi.get("fine", "")) or inizio,
+            "settore": campi.get("settore", ""),
+            "rilevanza": campi.get("rilevanza", ""),
+            "regione": campi.get("regione", ""),
+            "provincia": campi.get("provincia", ""),
+            "modalita": campi.get("modalita", ""),
+            "sindacati": campi.get("sindacato", ""),
+            "categoria": campi.get("categoria", ""),
         })
-    return [v for v in voci if v["inizio"]]
-
-
-def _da_titolo(titolo: str, nome: str) -> str:
-    m = re.search(re.escape(nome) + r":\s*([^-]+)", titolo)
-    return " ".join(m.group(1).split()) if m else ""
+    return voci
 
 
 _TPL = re.compile(r"\bTPL\b|TRASPORTO PUBBLICO LOCALE|AUTOFERROTRANVIER|AUTOFILOFERROTRANVI", re.I)
@@ -174,15 +166,17 @@ def annunci_gtt(messaggi: list[dict], oggi: date) -> list[dict]:
 
 # ---------- Dati per la pagina ----------
 
-def componi(rss: str | None, canale: str | None, adesso: datetime, precedente: dict | None = None) -> dict:
-    """Mette insieme le due fonti. Una fonte che non ha risposto (None) riusa la lettura buona precedente."""
+def componi(elenco: str | None, canale: str | None, adesso: datetime, precedente: dict | None = None) -> dict:
+    """Mette insieme le due fonti. Una fonte che non ha risposto (None) riusa la lettura buona precedente.
+    Un elenco del Ministero senza nemmeno uno sciopero in tutta Italia vale come una mancata risposta."""
     letto = adesso.isoformat(timespec="minutes")
     precedente = precedente or {}
     fonti = dict(precedente.get("fonti") or {})
-    if rss is not None:
+    lette = leggi_elenco(elenco) if elenco is not None else []
+    if lette:
         oggi = adesso.date()
         voci = []
-        for s in leggi_rss(rss):
+        for s in lette:
             if not riguarda_torino(s):
                 continue
             giorno = giorno_mezzi(s)
