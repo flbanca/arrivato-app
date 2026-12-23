@@ -1199,7 +1199,18 @@
       "check_before": [],
       "publish": "automatica",
       "approved": true,
-      "status": "scheduled"
+      "status": "published",
+      "result": {
+        "ig": {
+          "id": "18024970685967145",
+          "url": "https://www.instagram.com/p/DhTJGw3j9OW/"
+        },
+        "fb": {
+          "id": "1441718615691796_122119343409556033",
+          "url": "https://www.facebook.com/1441718615691796_122119343409556033"
+        }
+      },
+      "published_at": "2026-12-23T17:16:04.345Z"
     },
     {
       "id": "2026-12-28-2027",
