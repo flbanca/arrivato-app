@@ -2055,8 +2055,15 @@
         "22/12: ricontrollare programma, ora dell'ultimo lotto e prenotazione su https://eventi.comune.torino.it/calendario/capodanno-2027/"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18133521559851085",
+          "url": "https://www.instagram.com/stories/arrivato.app/4058378850626470604"
+        }
+      },
+      "published_at": "2026-12-23T09:01:28.987Z"
     },
     {
       "id": "2026-12-25-storia-star-plus",
