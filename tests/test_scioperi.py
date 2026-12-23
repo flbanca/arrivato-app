@@ -47,6 +47,18 @@ class TestMinistero(unittest.TestCase):
         self.assertFalse(riguarda_torino(voci["20261216-241120261623"]))  # AMT di Genova
         self.assertFalse(riguarda_torino(voci["20261214-081020261525"]))  # aereo
 
+    def test_tpl_limitato_dalla_nota_ad_altre_aziende(self):
+        # sciopero del 19-20 gennaio 2027: «*TPL» rimanda a una nota con le sole aziende coinvolte
+        modalita = "modalita=\"SETTORE FERROVIARIO, TRASPORTO MERCI SU ROTAIA 24 ORE: DALLE 21.00 DEL 19/1 ALLE 20.59 DEL 20/1; *TPL: INTERA PRESTAZIONE DEL 20/1\""
+        riga = ('<tr data-inizio="19/01/2027" data-fine="20/01/2027" data-settore="Plurisettoriale" data-regione=" Italia" '
+                f'data-provincia="Tutte" data-{modalita} data-note="%s" data-stato="In Programma">')
+        nota = "*PER TPL SOCC. FER. SUD EST, SAD, TRENTINO TRASP., FERROTRAMVIARIA, EAV, FER. CALABRIA"
+        self.assertFalse(riguarda_torino(leggi_elenco(riga % nota)[0]))
+        self.assertTrue(riguarda_torino(leggi_elenco(riga % (nota + ", GTT"))[0]))
+        self.assertTrue(riguarda_torino(leggi_elenco(riga % (nota + ", GRUPPO TORINESE TRASPORTI"))[0]))
+        self.assertTrue(riguarda_torino(leggi_elenco(riga % "")[0]))  # senza nota resta: nel dubbio avvisiamo
+        self.assertTrue(riguarda_torino(leggi_elenco(riga % "ASTENSIONE DALLO STRAORDINARIO")[0]))
+
     def test_tpl_in_provincia_di_torino_e_nazionale(self):
         base = {"settore": "Trasporto pubblico locale", "modalita": "4 ORE", "categoria": "PERSONALE AUTOFERROTRANVIERI"}
         self.assertTrue(riguarda_torino({**base, "regione": "Piemonte", "provincia": "Torino"}))
