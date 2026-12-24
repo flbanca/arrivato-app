@@ -1472,7 +1472,8 @@
         "ok alla storia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-25-storia-feste-natale",
