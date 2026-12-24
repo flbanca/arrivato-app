@@ -2091,6 +2091,39 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2026-12-26-155-anni-tram",
+      "type": "feed",
+      "publish_at": "2026-12-26T12:30:00+01:00",
+      "image": "img/2026-12-26-155-anni-tram.jpg",
+      "caption": "La sera del 29 dicembre 1871 a Torino partì il primo tram, tirato dai cavalli, da piazza Castello verso la Barriera di Nizza.\n\nDomani, domenica 27 dicembre, l'Associazione Torinese Tram Storici ricorda quella corsa con un giro sul tram 502 del 1924, uno dei più antichi ancora in funzione. Parte ogni 25 minuti circa, dalle 15 alle 17:45, da piazza Castello, al capolinea sul lato del Teatro Regio. Il giro dura circa 25 minuti ed è a offerta libera. Non serve prenotare: vai alla fermata e ti metti in coda (fonte: atts.to.it).\n\nIn piazza Castello arrivi con il 13, il 15, il 55 e il 56.\n\nApp non ufficiale, gratis e senza pubblicità, su App Store e Google Play. Link in bio.\n\n#torino #tramstorico #tramtorino #torinoeventi",
+      "alt_text": "Post su fondo blu notte. Scritte: Piazza Castello, lato Teatro Regio. Domenica 27 dicembre, 155 anni di tram. Un giro sul tram 502 del 1924, dalle 15 alle 17:45. Parte ogni 25 minuti circa, a offerta libera. Non serve prenotare: ci si mette in coda alla fermata. Fermata Castello, linee 13, 15, 55 e 56. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "25/12: ricontrollare data, orari e luogo su https://www.atts.to.it/eventi/20261227-155anni-tram"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2026-12-26-storia-leggere-le-stelle",
+      "type": "story",
+      "publish_at": "2026-12-26T17:00:00+01:00",
+      "image": "img/2026-12-26-storia-leggere-le-stelle.jpg",
+      "caption": "Domani, domenica 27 dicembre, dalle 9 alle 19 la nuova Biblioteca Centrale di corso Massimo d'Azeglio 15 ospita «Leggere le Stelle»: giochi, laboratori e visite guidate per grandi e piccoli, e alle 17 l'oroscopo del 2027. L'ingresso è libero (fonte: Biblioteche civiche torinesi). Il 67 ferma a Biblioteca Centrale, a un minuto a piedi; il 9 ferma a Ormea.\n\nApp non ufficiale, gratis e senza pubblicità, su App Store e Google Play. Link in bio.\n\n#torino #bibliotechetorino #torinoeventi #bambini",
+      "alt_text": "Storia su fondo blu notte. Scritte: Corso Massimo d'Azeglio 15, Torino. Domani, alla Centrale, Leggere le Stelle. Domenica 27 dicembre, dalle 9 alle 19. Giochi, laboratori, visite guidate e alle 17 l'oroscopo del 2027. L'ingresso è libero. Fermata Biblioteca Centrale, 1 minuto a piedi, linea 67. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "25/12: ricontrollare data e orario su https://bct.comune.torino.it/eventi-attivita/leggere-le-stelle"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true,
+      "link_sticker": null
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."

@@ -1,0 +1,13 @@
+{
+  "modello": "cinema",
+  "formato": "post",
+  "tema": "scuro",
+  "luogo": "Piazza Castello, lato Teatro Regio",
+  "sopra": "Domenica 27 dicembre",
+  "titolo": "155 anni\ndi tram",
+  "sotto": "Un giro sul tram 502 del 1924,\ndalle 15 alle 17:45.",
+  "nota": "Parte ogni 25 minuti circa, a offerta libera.\nNon serve prenotare: ci si mette in coda alla fermata.",
+  "fermata": "Fermata Castello",
+  "linee": ["13", "15", "55", "56"],
+  "piede": "App non ufficiale"
+}
