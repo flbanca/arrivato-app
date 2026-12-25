@@ -2098,8 +2098,15 @@
         "24/12: ricontrollare date e sconti su https://www.gtt.to.it/cms/avvisi-e-informazioni-di-servizio/torino-e-cintura/12949-i-servizi-gtt-nelle-festivita-natalizie-e-di-fine-e-inizio-anno-2026"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18008529153002163",
+          "url": "https://www.instagram.com/stories/arrivato.app/4060039764704056744"
+        }
+      },
+      "published_at": "2026-12-25T16:01:27.286Z"
     },
     {
       "id": "2026-12-26-155-anni-tram",
