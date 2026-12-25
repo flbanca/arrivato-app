@@ -1494,7 +1494,8 @@
         "ok alla storia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "skipped",
+      "error": "in ritardo, non pubblicato"
     },
     {
       "id": "2026-12-26-storia-feste-stefano",
