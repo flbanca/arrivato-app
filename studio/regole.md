@@ -13,6 +13,7 @@ Valgono per ogni post, storia e reel di arrivaTO. `render.py` controlla da solo 
 
 ## Grafica
 - La griglia alterna scuro e chiaro: scuro per la città, chiaro per l'app.
+- Gli elenchi di cose da fare (weekend, mostre, gite in tram) sono chiari; un singolo evento è scuro.
 - Città: modello `cinema` (Instrument Serif + Archivo). Consigli dell'app: modello `consigli`.
 - Novità dell'app: modello `novita` (post e storia, fondo chiaro). Mostra sempre una schermata vera (iPhone o Android), scattata nel simulatore degli agenti con dati veri, salvata in `studio/schermate/`. Se la schermata contiene un esempio (per esempio una proposta d'abitudine finta), la didascalia lo dice. `schermata_fino` taglia quello che il giorno del post sarebbe già passato.
 - Gita in tram della domenica: `archivio/gita.html`, sei slide chiare 1080×1350 (copertina, quattro tappe, «Guarda quando passa»). Si cambiano i testi delle sezioni e si scatta ogni slide con Chrome headless aprendo `gita.html#1` … `#6`. Orari e frequenze solo dal GTFS GTT confrontato con i passaggi veri registrati, mai solo da MaTO.
