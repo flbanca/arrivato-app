@@ -11,9 +11,28 @@ Valgono per ogni post, storia e reel di arrivaTO. `render.py` controlla da solo 
 - Mai nomi di enti o aziende come se fossero nostri. Mai «QUINDO SRL». (c)
 - Deciso da Francesca il 2026-12-19: ogni post o reel che parla dell'app dice che è su App Store e Google Play, mai solo uno dei due. La chiusa standard è «App non ufficiale, gratis e senza pubblicità, su App Store e Google Play. Link in bio.». Le novità dicono «su iPhone e Android» quando la funzione c'è su tutte e due; se c'è solo su una, lo dicono chiaramente.
 
+## Rubriche: tema e formato
+Deciso con Francesca il 2026-12-26. Il tema lo decide la rubrica: chiaro se il post spiega, scuro se c'è una foto o un avviso.
+
+| Rubrica | Tema | Formato |
+|---|---|---|
+| L'app: Novità, Come si usa, Lo sapevi | chiaro | schermata vera e una frase; post, storia o reel |
+| Cosa fare: weekend, mostre, consigli | chiaro | elenco con le date grandi; carosello, o post singolo fino a quattro voci |
+| Lungo la linea: gite in tram, Nuovo in città, stelle | chiaro | carosello con i pallini delle fermate |
+| Scendi qui | scuro con foto | post singolo con la foto del locale |
+| Evento con foto | scuro con foto | post singolo, con la sua storia se serve |
+| Evento senza foto | una volta chiaro, una volta scuro blu | di solito una storia il giorno prima |
+| Avvisi: scioperi, feste, strade chiuse, servizi speciali | scuro blu senza foto | data enorme, cosa cambia, linea con i pallini |
+| Parliamone: domande e annunci di arrivaTO | chiaro; blu acceso per gli annunci | una frase sola, grande |
+
+- Alternanza degli eventi senza foto: si guarda il `tema` dell'ultimo in ordine di uscita (`studio/lavori/` e `social/posts.json`) e si usa l'altro. Più storie nello stesso giorno si alternano tra loro; un post e la sua storia hanno lo stesso tema. Gli eventi con foto non contano. Niente luce ambra.
+- Eventi e avvisi scuri si distinguono dalla forma: l'evento ha il carattere da locandina e il nome grande, l'avviso ha il carattere dell'app, la data enorme e i pallini. I pallini non si usano negli eventi.
+- Caratteri: da locandina (Instrument Serif + Archivo) per eventi, elenchi e Scendi qui; quello dell'app per funzioni, percorsi, avvisi e domande.
+- Il blu acceso è solo per gli annunci di arrivaTO: un lancio, i tester, un traguardo.
+- La griglia non alterna per forza scuro e chiaro. Se escono tre scuri di fila, si propone a Francesca di spostare un giorno.
+- Le regole valgono per i post nuovi: quelli già in coda il 2026-12-26 restano come sono.
+
 ## Grafica
-- La griglia alterna scuro e chiaro: scuro per la città, chiaro per l'app.
-- Gli elenchi di cose da fare (weekend, mostre, gite in tram) sono chiari; un singolo evento è scuro.
 - Città: modello `cinema` (Instrument Serif + Archivo). Consigli dell'app: modello `consigli`.
 - Novità dell'app: modello `novita` (post e storia, fondo chiaro). Mostra sempre una schermata vera (iPhone o Android), scattata nel simulatore degli agenti con dati veri, salvata in `studio/schermate/`. Se la schermata contiene un esempio (per esempio una proposta d'abitudine finta), la didascalia lo dice. `schermata_fino` taglia quello che il giorno del post sarebbe già passato.
 - Gita in tram della domenica: `archivio/gita.html`, sei slide chiare 1080×1350 (copertina, quattro tappe, «Guarda quando passa»). Si cambiano i testi delle sezioni e si scatta ogni slide con Chrome headless aprendo `gita.html#1` … `#6`. Orari e frequenze solo dal GTFS GTT confrontato con i passaggi veri registrati, mai solo da MaTO.
