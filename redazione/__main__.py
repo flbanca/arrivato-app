@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from motore.gtfs import Gtfs
-from redazione import atts, biblioteche, case, circolo, comune, museireali, ogr
+from redazione import atts, biblioteche, case, circolo, comune, museireali, ogr, scena
 from redazione.fermate import migliori
 from redazione.filtro import classifica
 from redazione.modello import Proposta, proposta_in_json
@@ -21,10 +21,13 @@ ROMA = ZoneInfo("Europe/Rome")
 STATO = Path.home() / "Library/Application Support/arrivaTO/redazione"
 FONTI = {"comune": comune.leggi, "atts": atts.leggi, "circolo": circolo.leggi, "ogr": ogr.leggi,
          "museireali": museireali.leggi, "biblioteche": biblioteche.leggi,
-         "roccafranca": case.lettore("roccafranca"), "cecchipoint": case.lettore("cecchipoint")}
+         "roccafranca": case.lettore("roccafranca"), "cecchipoint": case.lettore("cecchipoint"),
+         "gallerie": scena.leggi_gallerie, "magazzino": scena.leggi_magazzino, "offtopic": scena.leggi_off_topic,
+         "mau": scena.leggi_mau, "mao": scena.leggi_mao}
 # Fonti con tanti eventi: al massimo questi per mattina, i più vicini; gli altri arrivano nei giorni dopo.
 # Il Circolo ne dà uno solo (dal 18/12/2026), così non riempie la lista da solo; le Case contano insieme.
-LIMITE = {"circolo": 1, "bct": 3, "case": 3}
+# Le fonti piccole («scena-») contano insieme anche loro; i loro avvisi hanno un limite a parte.
+LIMITE = {"circolo": 1, "bct": 3, "case": 3, "scena": 3, "scena-avviso": 3}
 ORDINE = {"entra": 0, "dubbio": 1, "avviso": 2}
 
 
@@ -44,7 +47,9 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
     proposte = []
     titoli = set()
     usati: dict[str, int] = {}
-    for c in sorted(candidati, key=lambda c: (c.inizio, c.id)):
+    def gia_aperta(c):                   # mostre piccole già aperte: dopo le novità, e una sola per mattina
+        return c.id.startswith("scena-") and c.inizio < oggi
+    for c in sorted(candidati, key=lambda c: (gia_aperta(c), c.inizio, c.id)):
         chiave = " ".join(c.titolo.lower().split())
         if c.id in visti or chiave in titoli:
             continue                     # stesso spettacolo in più date: basta la prima
@@ -53,6 +58,12 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
             titoli.add(chiave)
             continue
         fonte = c.id.split("-", 1)[0]
+        if fonte == "scena" and s == "avviso":
+            fonte = "scena-avviso"       # le serate a pagamento non tolgono il posto a quelle da valutare
+        if fonte == "scena" and gia_aperta(c):
+            if usati.get("scena-aperta"):
+                continue
+            usati["scena-aperta"] = usati.get(fonte, 0) < LIMITE[fonte]
         if fonte in LIMITE and usati.get(fonte, 0) >= LIMITE[fonte]:
             continue                     # resta fuori dai visti: torna domani
         usati[fonte] = usati.get(fonte, 0) + 1
