@@ -1,0 +1,29 @@
+{
+  "modello": "cinema",
+  "formato": "post",
+  "tema": "scuro",
+  "luogo": "Sabato 9 gennaio, 16-19: tutte aperte",
+  "sopra": "Con il 15 vai a vedere",
+  "titolo": "4 mostre piccole",
+  "titolo_px": 82,
+  "righe": [
+    [
+      "Fino\nal 16",
+      "Weber & Weber, via San Tommaso 7\nPatera e Sbra Perego. Scendi a Bertola."
+    ],
+    [
+      "Fino\nal 16",
+      "Roccatre, via della Rocca 3/B\n«I 4 Soli». Scendi a Vittorio Veneto."
+    ],
+    [
+      "Fino\nal 30",
+      "Metroquadro, corso San Maurizio 73/F\nShinya Sakurai. Scendi a San Maurizio."
+    ],
+    [
+      "Fino\nal 30",
+      "Febo e Dafne, via Vanchiglia 16\nTre artisti. Scendi a San Maurizio."
+    ]
+  ],
+  "fermata": "Bus e tram a Torino",
+  "piede": "App non ufficiale"
+}
