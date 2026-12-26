@@ -2150,9 +2150,16 @@
         "25/12: ricontrollare data e orario su https://bct.comune.torino.it/eventi-attivita/leggere-le-stelle"
       ],
       "publish": "automatica",
-      "status": "scheduled",
+      "status": "published",
       "approved": true,
-      "link_sticker": null
+      "link_sticker": null,
+      "result": {
+        "ig": {
+          "id": "18069901817795731",
+          "url": "https://www.instagram.com/stories/arrivato.app/4060764556380409055"
+        }
+      },
+      "published_at": "2026-12-26T16:01:29.877Z"
     },
     {
       "id": "2027-01-07-mostre-piccole",
