@@ -1,0 +1,24 @@
+{
+  "modello": "avviso",
+  "formato": "post",
+  "sopra": "Capodanno in città",
+  "numero": "31",
+  "mese": "dic",
+  "titolo": "La metro va\nfino alle 2:30.",
+  "titolo_blu": "Bus e tram, non tutti.",
+  "pallino": 4,
+  "decoro": "fuochi",
+  "ora_da_fonte": true,
+  "righe": [
+    [
+      "Metro",
+      "Le ultime corse partono\ndai capolinea *alle 2:30*."
+    ],
+    [
+      "Bus e tram",
+      "Alcune linee fanno l'ultima\npartenza *alle 20*. Le altre continuano."
+    ]
+  ],
+  "nota": "Guarda la tua linea in arrivaTO prima di uscire.",
+  "piede": "App non ufficiale · Fonte: GTT"
+}

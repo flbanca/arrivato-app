@@ -34,6 +34,7 @@ Deciso con Francesca il 2026-12-26. Il tema lo decide la rubrica: chiaro se il p
 
 ## Grafica
 - Città: modello `cinema` (Instrument Serif + Archivo). Consigli dell'app: modello `consigli`.
+- Avvisi: modello `avviso` (post e storia, scuro blu). Campi: `sopra`, `numero`, `mese`, `titolo`, `titolo_blu`, `pallino` da 0 a 4, poi `righe` (due nel post, tre nella storia) oppure `testo`. `decoro: "fuochi"` solo per Capodanno e San Giovanni. Esempio in `studio/esempi/avviso-vigilia.json`.
 - Novità dell'app: modello `novita` (post e storia, fondo chiaro). Mostra sempre una schermata vera (iPhone o Android), scattata nel simulatore degli agenti con dati veri, salvata in `studio/schermate/`. Se la schermata contiene un esempio (per esempio una proposta d'abitudine finta), la didascalia lo dice. `schermata_fino` taglia quello che il giorno del post sarebbe già passato.
 - Gita in tram della domenica: `archivio/gita.html`, sei slide chiare 1080×1350 (copertina, quattro tappe, «Guarda quando passa»). Si cambiano i testi delle sezioni e si scatta ogni slide con Chrome headless aprendo `gita.html#1` … `#6`. Orari e frequenze solo dal GTFS GTT confrontato con i passaggi veri registrati, mai solo da MaTO.
 - La firma delle storie sta a 190 px dal fondo, la riga del credito a 140 px.

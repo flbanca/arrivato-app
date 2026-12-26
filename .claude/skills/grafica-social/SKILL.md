@@ -8,7 +8,8 @@ description: Fa una grafica social di arrivaTO (post, storia o reel) con lo stud
 1. Leggi `studio/regole.md`. Valgono sempre.
 2. Scegli il modello:
    - città, evento, posto, elenco di cose da fare: `cinema`;
-   - Consigli dell'app: `consigli`.
+   - Consigli dell'app: `consigli`;
+   - scioperi, feste, strade chiuse e servizi speciali: `avviso`.
 
    Il `tema` lo decide la rubrica: tabella «Rubriche» in `studio/regole.md`. Per un evento senza foto guarda il `tema` dell'ultimo e usa l'altro.
 3. Parti da un esempio in `studio/esempi/` e scrivi il JSON della nuova grafica in `studio/lavori/<AAAA-MM-GG>-<slug>.json`:
