@@ -47,7 +47,9 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
     proposte = []
     titoli = set()
     usati: dict[str, int] = {}
-    for c in sorted(candidati, key=lambda c: (c.inizio, c.id)):
+    def gia_aperta(c):                   # mostre piccole già aperte: dopo le novità, e una sola per mattina
+        return c.id.startswith("scena-") and c.inizio < oggi
+    for c in sorted(candidati, key=lambda c: (gia_aperta(c), c.inizio, c.id)):
         chiave = " ".join(c.titolo.lower().split())
         if c.id in visti or chiave in titoli:
             continue                     # stesso spettacolo in più date: basta la prima
@@ -58,6 +60,10 @@ def giro(oggi: date, radice: Path, stato: Path, scarica, giorni: int = 10) -> di
         fonte = c.id.split("-", 1)[0]
         if fonte == "scena" and s == "avviso":
             fonte = "scena-avviso"       # le serate a pagamento non tolgono il posto a quelle da valutare
+        if fonte == "scena" and gia_aperta(c):
+            if usati.get("scena-aperta"):
+                continue
+            usati["scena-aperta"] = usati.get(fonte, 0) < LIMITE[fonte]
         if fonte in LIMITE and usati.get(fonte, 0) >= LIMITE[fonte]:
             continue                     # resta fuori dai visti: torna domani
         usati[fonte] = usati.get(fonte, 0) + 1

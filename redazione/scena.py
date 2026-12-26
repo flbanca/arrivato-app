@@ -12,7 +12,7 @@ from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 from redazione.comune import prezzo
-from redazione.luoghi_fissi import GALLERIE, MAGAZZINO_SUL_PO, MAO, MAU, OFF_TOPIC
+from redazione.luoghi_fissi import ALTRE_SEDI, GALLERIE, MAGAZZINO_SUL_PO, MAO, MAU, OFF_TOPIC
 from redazione.modello import Candidato
 from redazione.rete import ErroreFonte
 
@@ -20,7 +20,7 @@ ROMA = ZoneInfo("Europe/Rome")
 MESI = {m: i for i, m in enumerate(["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
                                     "settembre", "ottobre", "novembre", "dicembre"], 1)}
 MESE = "(" + "|".join(MESI) + ")"
-GIORNI_MOSTRA = 14            # una mostra aperta da poco si propone ancora per due settimane
+GIORNI_RIMASTI = 7            # una mostra già aperta si propone se resta almeno una settimana per vederla
 
 URL_GALLERIE = "https://www.torinoartgalleries.it/"
 URL_MAGAZZINO = "https://www.magazzinosulpo.com/eventi/"
@@ -29,6 +29,8 @@ URL_MAU = ("https://www.museoarteurbana.it/category/events/feed/", "https://www.
 URL_MAO = "https://www.maotorino.it/it/mostre-eventi/in-programma/"
 
 FUORI_CITTA = re.compile(r"sansicario|cesana|sestriere|bardonecchia|torre pellice", re.I)
+SEDE_SCRITTA = re.compile(r"\b((?:via|corso|piazza|largo)\s+[A-ZÀ-Ù][\w’' ]{2,30}?,?\s*\d+)(?:/\w)?\s*[–,-]\s*(?:\d{5}\s*)?Torino",
+                          re.I)
 CONTENUTO = "{http://purl.org/rss/1.0/modules/content/}encoded"
 
 
@@ -38,6 +40,11 @@ def _testo(s: str) -> str:
 
 def _righe(s: str) -> list[str]:
     return [r for r in (_testo(p) for p in re.split(r"<br\s*/?>", s or "")) if r]
+
+
+def _via(indirizzo: str | None) -> str:
+    """«Via Menabrea, 1» e «via Menabrea 1» sono lo stesso posto."""
+    return re.sub(r"[^\w]+", " ", (indirizzo or "").split("/")[0]).strip().lower()
 
 
 def _punti(s: str) -> date:
@@ -85,7 +92,7 @@ def leggi_gallerie(scarica, oggi: date, giorni: int = 10) -> list[Candidato]:
         inizio = apre
         if vernice and timedelta(0) <= apre - _punti(vernice[1]) <= timedelta(days=7):
             inizio = _punti(vernice[1])
-        if not (oggi - timedelta(days=GIORNI_MOSTRA) <= inizio <= oggi + timedelta(days=giorni)) or fine < oggi:
+        if inizio > oggi + timedelta(days=giorni) or fine < max(inizio, oggi + timedelta(days=GIORNI_RIMASTI)):
             continue
         righe = _righe(titolo[1])
         if not righe:
@@ -99,6 +106,10 @@ def leggi_gallerie(scarica, oggi: date, giorni: int = 10) -> list[Candidato]:
             continue
         slug = nome[1].rstrip("/").rsplit("/", 1)[-1]
         indirizzo, coordinate = GALLERIE.get(slug, (None, None))
+        altrove = SEDE_SCRITTA.search(testo[:400])
+        if altrove and _via(altrove[1]) != _via(indirizzo):
+            indirizzo = altrove[1][0].lower() + altrove[1][1:].replace(",", "")
+            coordinate = ALTRE_SEDI.get(indirizzo.lower())     # sede mai vista: niente fermate, non quelle sbagliate
         galleria = _testo(nome[2])
         intero = " – ".join(righe[:2])
         out.append(Candidato(

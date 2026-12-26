@@ -33,8 +33,10 @@ def _regola_scena(c: Candidato, oggi: date) -> tuple[str, str]:
     cat = set(c.categorie)
     if SCARTO_SCENA.search(c.titolo) or cat & {"Visita guidata", "Laboratorio"} or cat == {"Attività"}:
         return "scarta", "corso, laboratorio o visita guidata"
+    if cat & MOSTRE and c.inizio < oggi:
+        return "dubbio", f"mostra già aperta, si vede fino al {c.fine.day}/{c.fine.month}"
     if c.inizio < oggi and (oggi - c.inizio).days > 14:
-        return "scarta", "mostra già aperta" if cat & MOSTRE else "in corso da più di due settimane"
+        return "scarta", "in corso da più di due settimane"
     if cat & MOSTRE:
         return "dubbio", "mostra in uno spazio piccolo" if c.fonte_nome != "MAO" else "mostra al MAO"
     if c.prezzo == "pagamento":

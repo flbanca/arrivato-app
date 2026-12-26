@@ -103,3 +103,12 @@ class LimiteScena(unittest.TestCase):
             self.assertEqual(len(chiedere), 3)
             self.assertTrue(1 <= len(avvisi) <= 3)
             self.assertTrue(all(p["stato"] == "dubbio" and p["fermate"] for p in chiedere))
+
+    def test_una_sola_mostra_gia_aperta_per_mattina(self):
+        with tempfile.TemporaryDirectory() as t:
+            aperte = []
+            for g in (26, 27):
+                out = giro(date(2026, 12, g), RADICE, Path(t), scarica)
+                aperte.append([p["id"] for p in out["proposte"] if p["id"].startswith("scena-gallerie")])
+            self.assertEqual([len(a) for a in aperte], [1, 1])
+            self.assertNotEqual(aperte[0], aperte[1])

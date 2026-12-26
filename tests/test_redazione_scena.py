@@ -5,7 +5,7 @@ from pathlib import Path
 
 from redazione import scena
 from redazione.filtro import classifica
-from redazione.luoghi_fissi import GALLERIE, MAO, MAU, OFF_TOPIC
+from redazione.luoghi_fissi import ALTRE_SEDI, GALLERIE, MAO, MAU, OFF_TOPIC
 from redazione.rete import ErroreFonte
 
 DATI = Path(__file__).resolve().parent / "redazione_dati"
@@ -42,15 +42,28 @@ class Gallerie(unittest.TestCase):
         m = c["scena-gallerie-riccardo-costantini-2026-12-11"]
         self.assertEqual((m.titolo, m.inizio, m.fine), ("Elisa Ripa – Vorrei una casa con giardino",
                                                         date(2026, 12, 10), date(2027, 1, 30)))
-        self.assertEqual(m.coordinate, GALLERIE["riccardo-costantini"][1])
+        # La mostra è nell'altra sede della galleria: vale l'indirizzo scritto nella scheda.
+        self.assertEqual(m.luogo, "SECONDA SOLUZIONE, via Menabrea 1")
+        self.assertEqual(m.coordinate, ALTRE_SEDI["via menabrea 1"])
         self.assertEqual(classifica(m, date(2026, 12, 8))[0], "dubbio")
 
     def test_mostra_fuori_citta(self):
         titoli = [x.titolo for x in scena.leggi_gallerie(scarica, date(2026, 12, 3))]
         self.assertFalse([t for t in titoli if t.startswith("SOGLIA")])
 
-    def test_mostra_aperta_da_tempo(self):
-        self.assertEqual(scena.leggi_gallerie(scarica, date(2027, 1, 10)), [])
+    def test_mostra_gia_aperta_si_propone(self):
+        oggi = date(2026, 12, 26)
+        c = {x.titolo: x for x in scena.leggi_gallerie(scarica, oggi)}
+        self.assertEqual(classifica(c["Elisa Ripa – Vorrei una casa con giardino"], oggi),
+                         ("dubbio", "mostra già aperta, si vede fino al 30/1"))
+
+    def test_mostra_nella_sede_della_galleria(self):
+        c = {x.titolo: x for x in scena.leggi_gallerie(scarica, date(2026, 12, 26))}
+        m = c["Shinya Sakurai – Libertà"]
+        self.assertEqual((m.luogo, m.coordinate), ("METROQUADRO, corso San Maurizio 73/F", GALLERIE["metroquadro"][1]))
+
+    def test_mostra_quasi_finita_no(self):
+        self.assertEqual(scena.leggi_gallerie(scarica, date(2027, 1, 26)), [])
 
 
 class Magazzino(unittest.TestCase):

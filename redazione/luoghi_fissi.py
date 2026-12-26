@@ -32,3 +32,7 @@ GALLERIE = {
     "weber-weber": ("via San Tommaso 7", (45.071405, 7.682197)),
     "tucci-russo": ("via Davide Bertolotti 2", (45.068639, 7.676040)),
 }
+# Seconde sedi delle gallerie, scritte nella scheda della mostra. Una sede che manca qui resta senza fermate.
+ALTRE_SEDI = {
+    "via menabrea 1": (45.043182, 7.673132),   # Seconda Soluzione Project
+}

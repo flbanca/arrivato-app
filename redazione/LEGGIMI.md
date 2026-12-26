@@ -9,7 +9,8 @@ due Case del quartiere, Cascina Roccafranca e Cecchi Point (al massimo tre per m
 fonti arrivano sempre da valutare. Dal 26/12/2026 legge anche cinque fonti
 più piccole (`scena.py`): le gallerie di Torino Art Galleries, il Magazzino sul Po, Off Topic, il MAU e il MAO. Insieme
 danno al massimo tre proposte per mattina, sempre da valutare, più al massimo tre avvisi per le serate a pagamento;
-corsi, visite guidate e mostre fuori Torino si scartano. Il Magazzino è un circolo Arci: «entrata libera» vale solo con
+una delle tre può essere una
+mostra già aperta, se resta almeno una settimana per vederla; corsi, visite guidate e mostre fuori Torino si scartano. Il Magazzino è un circolo Arci: «entrata libera» vale solo con
 la tessera, e il motivo della proposta lo dice. Bunker (il suo calendario ha solo corsi) e Sodo (nessun calendario) si
 segnalano a mano. Se una di queste pagine cambia forma, la fonte risulta in errore e il messaggio
 del mattino dice che «non ha risposto». Il motore scarta quello che non serve (laboratori, assemblee, stagioni teatrali,
