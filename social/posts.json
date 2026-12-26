@@ -2122,8 +2122,19 @@
         "25/12: ricontrollare data, orari e luogo su https://www.atts.to.it/eventi/20261227-155anni-tram"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18033263633873016",
+          "url": "https://www.instagram.com/p/DhaQCuEjgim/"
+        },
+        "fb": {
+          "id": "1441718615691796_122120289585556033",
+          "url": "https://www.facebook.com/1441718615691796_122120289585556033"
+        }
+      },
+      "published_at": "2026-12-26T11:31:24.860Z"
     },
     {
       "id": "2026-12-26-storia-leggere-le-stelle",
