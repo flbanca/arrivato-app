@@ -6,7 +6,12 @@ lettori (pagina /eventi/, uno per mattina dal 18/12/2026), gli eventi in evidenz
 /eventi/) e il calendario iCal dei Musei Reali. Dal 18/12/2026 legge anche gli eventi delle Biblioteche civiche
 (pagina /eventi-attivita del sito BCT, solo eventi di al massimo tre giorni, al massimo tre per mattina) e i feed RSS di
 due Case del quartiere, Cascina Roccafranca e Cecchi Point (al massimo tre per mattina, insieme). Le proposte di queste
-fonti arrivano sempre da valutare. Se una di queste pagine cambia forma, la fonte risulta in errore e il messaggio
+fonti arrivano sempre da valutare. Dal 26/12/2026 legge anche cinque fonti
+più piccole (`scena.py`): le gallerie di Torino Art Galleries, il Magazzino sul Po, Off Topic, il MAU e il MAO. Insieme
+danno al massimo tre proposte per mattina, sempre da valutare, più al massimo tre avvisi per le serate a pagamento;
+corsi, visite guidate e mostre fuori Torino si scartano. Il Magazzino è un circolo Arci: «entrata libera» vale solo con
+la tessera, e il motivo della proposta lo dice. Bunker (il suo calendario ha solo corsi) e Sodo (nessun calendario) si
+segnalano a mano. Se una di queste pagine cambia forma, la fonte risulta in errore e il messaggio
 del mattino dice che «non ha risposto». Il motore scarta quello che non serve (laboratori, assemblee, stagioni teatrali,
 mostre già aperte), sceglie le fermate e le linee migliori vicino all'evento, trova i giorni liberi nella coda di
 Instagram (`social/posts.json`) e scrive le proposte del giorno in un file JSON. Il passo successivo (la notifica

@@ -23,8 +23,33 @@ SCARTO_BIBLIOTECHE = re.compile(r"convers|english|talk|aiuto per lo studio|grupp
                                 r"|\bcors[oi]\b|wikipedia|sportello|digitale", re.I)
 
 
+# Gallerie, Magazzino sul Po, Off Topic, MAU e MAO: sempre da valutare, a pagamento solo avvisi (26/12/2026).
+SCENA = {"Torino Art Galleries", "Magazzino sul Po", "Off Topic", "MAU", "MAO"}
+SCARTO_SCENA = re.compile(r"\bcors[oi]\b|laborator|atelier|formazione|chiusur|\borari\b|5\s*[×x]\s*1000", re.I)
+TESSERA_ARCI = re.compile(r"con (?:la )?tessera arci", re.I)
+
+
+def _regola_scena(c: Candidato, oggi: date) -> tuple[str, str]:
+    cat = set(c.categorie)
+    if SCARTO_SCENA.search(c.titolo) or cat & {"Visita guidata", "Laboratorio"} or cat == {"Attività"}:
+        return "scarta", "corso, laboratorio o visita guidata"
+    if c.inizio < oggi and (oggi - c.inizio).days > 14:
+        return "scarta", "mostra già aperta" if cat & MOSTRE else "in corso da più di due settimane"
+    if cat & MOSTRE:
+        return "dubbio", "mostra in uno spazio piccolo" if c.fonte_nome != "MAO" else "mostra al MAO"
+    if c.prezzo == "pagamento":
+        return "avviso", "spettacolo a pagamento"
+    if TESSERA_ARCI.search(c.testo):
+        return "dubbio", "ingresso gratuito, ma solo con la tessera Arci"
+    if c.prezzo == "?":
+        return "dubbio", "la fonte non dice il prezzo"
+    return "dubbio", f"evento gratuito, {c.fonte_nome}"
+
+
 def _regola(c: Candidato, oggi: date) -> tuple[str, str]:
     cat = set(c.categorie)
+    if c.fonte_nome in SCENA:
+        return _regola_scena(c, oggi)
     if c.fonte_nome in CASE_DEL_QUARTIERE:
         if SCARTO_CASE.search(c.titolo) or SCARTO_CASE.search(" ".join(c.categorie)):
             return "scarta", "corso o servizio della Casa"

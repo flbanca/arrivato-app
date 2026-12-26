@@ -6,6 +6,7 @@ from pathlib import Path
 
 from redazione.__main__ import giro
 from redazione.rete import ErroreFonte
+from tests.test_redazione_scena import scarica as scarica_scena
 
 RADICE = Path(__file__).resolve().parent.parent
 DATI = Path(__file__).resolve().parent / "redazione_dati"
@@ -39,6 +40,9 @@ def scarica(url):
         return (DATI / "case-roccafranca.xml").read_bytes()
     if "cecchipoint.it" in url:
         return (DATI / "case-cecchipoint.xml").read_bytes()
+    if any(s in url for s in ("torinoartgalleries.it", "magazzinosulpo.com", "offtopictorino.it", "museoarteurbana.it",
+                              "maotorino.it")):
+        return scarica_scena(url)
     raise AssertionError(url)
 
 
@@ -50,7 +54,8 @@ class Giro(unittest.TestCase):
             self.assertEqual(out["fonti"]["comune"], "ok")
             self.assertTrue(out["fonti"]["atts"].startswith("errore"))
             self.assertEqual([out["fonti"][k] for k in ("circolo", "ogr", "museireali", "biblioteche", "roccafranca",
-                                                        "cecchipoint")], ["ok"] * 6)
+                                                        "cecchipoint", "gallerie", "magazzino", "offtopic", "mau",
+                                                        "mao")], ["ok"] * 11)
             trex = [p for p in out["proposte"] if p["id"] == "comune-9"][0]
             self.assertEqual(trex["stato"], "entra")
             self.assertTrue(trex["fermate"])
@@ -86,3 +91,15 @@ class FonteRotta(unittest.TestCase):
             self.assertTrue(out["fonti"]["ogr"].startswith("errore"))
             self.assertEqual(out["fonti"]["comune"], "ok")
             self.assertTrue((Path(t) / "proposte" / "2026-12-11.json").exists())
+
+
+class LimiteScena(unittest.TestCase):
+    def test_al_massimo_tre_e_gli_avvisi_a_parte(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = giro(date(2027, 1, 6), RADICE, Path(t), scarica)
+            scena = [p for p in out["proposte"] if p["id"].startswith("scena-")]
+            chiedere = [p for p in scena if p["stato"] != "avviso"]
+            avvisi = [p for p in scena if p["stato"] == "avviso"]
+            self.assertEqual(len(chiedere), 3)
+            self.assertTrue(1 <= len(avvisi) <= 3)
+            self.assertTrue(all(p["stato"] == "dubbio" and p["fermate"] for p in chiedere))
