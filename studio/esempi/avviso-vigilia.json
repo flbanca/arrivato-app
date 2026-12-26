@@ -1,0 +1,12 @@
+{
+  "modello": "avviso",
+  "formato": "storia",
+  "sopra": "Vigilia di Natale",
+  "numero": "24",
+  "mese": "dic",
+  "titolo": "Stasera le corse\npossono finire prima.",
+  "titolo_blu": "Guarda prima di uscire.",
+  "pallino": 3,
+  "ora_da_fonte": true,
+  "testo": "In arrivaTO vedi *quando passa il prossimo* e gli *avvisi GTT* sulle linee che usi."
+}

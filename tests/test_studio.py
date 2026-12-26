@@ -137,3 +137,39 @@ class ModelloNovita(unittest.TestCase):
     def test_niente_html_dai_dati(self):
         pagina = componi(self.html, {**self.DATI, "titolo": "<b>x</b>"})
         self.assertIn("const esc", pagina)
+
+
+class Avviso(unittest.TestCase):
+    DATI = {"modello": "avviso", "formato": "storia", "sopra": "Capodanno in città", "numero": "31", "mese": "dic",
+            "titolo": "La metro va\nfino alle 2:30.", "righe": [["Metro", "Ultime corse *alle 2:30*."]]}
+
+    def setUp(self):
+        self.html = (RADICE / "studio/modelli/avviso.html").read_text(encoding="utf-8")
+
+    def test_post_e_storia(self):
+        self.assertEqual(controlla(self.DATI), [])
+        self.assertEqual(controlla({**self.DATI, "formato": "post"}), [])
+
+    def test_servono_data_e_titolo(self):
+        for campo in ("numero", "mese", "titolo"):
+            with self.subTest(campo):
+                self.assertTrue(controlla({**self.DATI, campo: ""}))
+
+    def test_righe_al_massimo(self):
+        riga = self.DATI["righe"][0]
+        self.assertEqual(controlla({**self.DATI, "righe": [riga] * 3}), [])
+        self.assertTrue(controlla({**self.DATI, "righe": [riga] * 4}))
+        self.assertTrue(controlla({**self.DATI, "formato": "post", "righe": [riga] * 3}))
+
+    def test_senza_foto(self):
+        self.assertTrue(controlla({**self.DATI, "foto": "foto/mole-notte-zairon.jpg", "credito": "Foto: Zairon"}))
+
+    def test_segnaposto_firma_e_non_ufficiale(self):
+        self.assertIn("/*DATI*/null", self.html)
+        self.assertIn("App non ufficiale", self.html)
+        self.assertIn("bottom:190px", self.html)
+
+    def test_esempi_validi(self):
+        for nome in ("avviso-vigilia", "avviso-capodanno-post"):
+            with self.subTest(nome):
+                self.assertEqual(controlla(json.loads((RADICE / f"studio/esempi/{nome}.json").read_text(encoding="utf-8"))), [])

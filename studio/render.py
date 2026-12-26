@@ -7,7 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-MODELLI = {"cinema": {"post", "storia"}, "consigli": {"storia"}, "novita": {"post", "storia"}}
+MODELLI = {"cinema": {"post", "storia"}, "consigli": {"storia"}, "novita": {"post", "storia"},
+           "avviso": {"post", "storia"}}
 TEMI = {"scuro", "chiaro"}
 DIMENSIONI = {"post": (1080, 1350), "storia": (1080, 1920)}
 SEGNAPOSTO = "/*DATI*/null"
@@ -50,6 +51,14 @@ def controlla(dati: dict) -> list[str]:
         errori.append(f"Al massimo {MAX_LINEE} linee per fermata o per voce.")
     if modello == "novita" and not dati.get("schermata"):
         errori.append("Il modello novita mostra una schermata vera dell'app: serve «schermata».")
+    if modello == "avviso":
+        if not (dati.get("numero") and dati.get("mese") and dati.get("titolo")):
+            errori.append("Un avviso ha sempre «numero», «mese» e «titolo».")
+        massimo = 2 if formato == "post" else 3
+        if len(dati.get("righe", [])) > massimo:
+            errori.append(f"Al massimo {massimo} righe in un avviso in formato {formato}.")
+        if dati.get("foto"):
+            errori.append("Gli avvisi sono senza foto: è quello che li fa riconoscere.")
     if dati.get("foto") and not dati.get("credito"):
         errori.append("Una foto ha sempre il suo credito (autore e licenza).")
     if not dati.get("ora_da_fonte") and any("stasera" in t.lower() for t in testi):

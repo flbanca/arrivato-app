@@ -1515,15 +1515,16 @@
       "id": "2026-12-31-storia-feste-capodanno",
       "type": "story",
       "publish_at": "2026-12-31T17:00:00+01:00",
-      "image": "img/storia-feste-capodanno.jpg",
-      "alt_text": "Storia con fuochi d’artificio sullo sfondo: Capodanno in città, 31 dicembre. Strade chiuse e linee deviate: controlla gli avvisi GTT prima di uscire e prima di tornare.",
+      "image": "img/2026-12-31-storia-feste-capodanno.jpg",
+      "alt_text": "Storia su fondo blu notte con fuochi d'artificio. Scritte: Capodanno in città, 31 dicembre. La metro va fino alle 2:30. Bus e tram, non tutti. Metro: le ultime corse partono dai capolinea alle 2:30. Bus e tram: alcune linee fanno l'ultima partenza alle 20, le altre continuano. Guarda la tua linea in arrivaTO prima di uscire. App non ufficiale, fonte GTT.",
       "link_sticker": null,
       "check_before": [
-        "confermare con il comunicato GTT le deviazioni di Capodanno",
-        "ok alla storia"
+        "ok al post",
+        "30/12: ricontrollare gli orari del 31 ed eventuali deviazioni su https://www.gtt.to.it/cms/avvisi-e-informazioni-di-servizio/torino-e-cintura/12949-i-servizi-gtt-nelle-festivita-natalizie-e-di-fine-e-inizio-anno-2026"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2027-01-01-storia-feste-anno",
