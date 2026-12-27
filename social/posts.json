@@ -1223,7 +1223,8 @@
       "location": null,
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "skipped",
+      "note": "fermato da Francesca il 2026-12-27: domanda aperta, al suo posto il sondaggio del 6 gennaio"
     },
     {
       "id": "2026-12-30-capodanno",
