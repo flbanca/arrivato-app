@@ -9,7 +9,7 @@ from pathlib import Path
 
 MODELLI = {"cinema": {"post", "storia"}, "consigli": {"storia"}, "novita": {"post", "storia"},
            "avviso": {"post", "storia"},
-           "tappe": {"post"}}
+           "tappe": {"post"}, "domanda": {"storia"}}
 TEMI = {"scuro", "chiaro"}
 DIMENSIONI = {"post": (1080, 1350), "storia": (1080, 1920)}
 SEGNAPOSTO = "/*DATI*/null"
@@ -62,6 +62,12 @@ def controlla(dati: dict) -> list[str]:
             errori.append("Una tappa ha sempre «fermata», «cammino» e «linee».")
         if dati.get("foto"):
             errori.append("Il carosello «Cosa fare» è tipografico: niente foto.")
+    if modello == "domanda":
+        scelte = dati.get("scelte", [])
+        if not dati.get("titolo"):
+            errori.append("Una domanda ha sempre un «titolo».")
+        if scelte and (len(scelte) != 2 or not all(s.get("linea") and s.get("testo") for s in scelte)):
+            errori.append("Le scelte sono due, ognuna con «linea» e «testo».")
     if modello == "avviso":
         if not (dati.get("numero") and dati.get("mese") and dati.get("titolo")):
             errori.append("Un avviso ha sempre «numero», «mese» e «titolo».")

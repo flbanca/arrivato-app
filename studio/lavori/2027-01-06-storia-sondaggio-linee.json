@@ -1,0 +1,18 @@
+{
+  "modello": "domanda",
+  "formato": "storia",
+  "sopra": "Vota la tua",
+  "titolo": "Qual è la linea",
+  "titolo_blu": "più bella?",
+  "titolo_px": 116,
+  "scelte": [
+    {
+      "linea": "15",
+      "testo": "lungo il Po,\nverso Sassi"
+    },
+    {
+      "linea": "13",
+      "testo": "fino alla\nGran Madre"
+    }
+  ]
+}
