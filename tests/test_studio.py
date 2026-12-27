@@ -193,3 +193,14 @@ class Tappe(unittest.TestCase):
         self.assertEqual([s["tipo"] for s in slide], ["copertina", "tappa", "tappa", "tappa", "fine"])
         self.assertEqual([e for s in slide for e in controlla(s)], [])
 
+
+class Domanda(unittest.TestCase):
+    DATI = {"modello": "domanda", "formato": "storia", "titolo": "Qual è la linea",
+            "scelte": [{"linea": "15", "testo": "lungo il Po"}, {"linea": "13", "testo": "alla Gran Madre"}]}
+
+    def test_due_scelte_o_nessuna(self):
+        self.assertEqual(controlla(self.DATI), [])
+        self.assertEqual(controlla({**self.DATI, "scelte": []}), [])
+        self.assertTrue(controlla({**self.DATI, "scelte": self.DATI["scelte"][:1]}))
+        self.assertTrue(controlla({**self.DATI, "scelte": [{"linea": "15"}, {"linea": "13", "testo": "x"}]}))
+        self.assertTrue(controlla({**self.DATI, "titolo": ""}))

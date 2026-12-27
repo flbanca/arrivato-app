@@ -2204,6 +2204,36 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2027-01-06-storia-sondaggio-linee",
+      "type": "story",
+      "publish_at": "2027-01-06T18:30:00+01:00",
+      "image": "img/2027-01-06-storia-sondaggio-linee.jpg",
+      "alt_text": "Storia su sfondo chiaro. Scritte: Vota la tua. Qual è la linea più bella? 15, lungo il Po, verso Sassi. 13, fino alla Gran Madre.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "6/1: ricordare a Francesca di pubblicarla a mano verso le 18:30 con l'adesivo Sondaggio (opzioni «Il 15» e «Il 13»); nessuna fonte da ricontrollare"
+      ],
+      "publish": "manuale",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2027-01-06-storia-linea-del-cuore",
+      "type": "story",
+      "publish_at": "2027-01-06T18:32:00+01:00",
+      "image": "img/2027-01-06-storia-linea-del-cuore.jpg",
+      "alt_text": "Storia su sfondo chiaro. Scritte: Né il 15 né il 13? Qual è la tua linea del cuore? Scrivici il numero e il perché.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "6/1: ricordare a Francesca di pubblicarla a mano subito dopo il sondaggio con l'adesivo Domande («La mia linea del cuore è…»); poi chiederle i voti per il post di domenica 10 gennaio"
+      ],
+      "publish": "manuale",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."

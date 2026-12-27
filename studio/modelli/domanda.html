@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Rubrica «Parliamone»: una domanda sola, chiara. Nella storia la fascia tra le scelte e la firma resta vuota per l'adesivo di Instagram. */
+body{margin:0}
+.st{position:relative;width:1080px;height:1920px;overflow:hidden;color:#0b1020;font-family:Manrope,sans-serif;background:radial-gradient(circle 760px at 60px 260px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 720px at 1080px 1150px,rgba(199,179,255,.7),rgba(199,179,255,0)),linear-gradient(180deg,#e8efff,#cbdaf6)}
+.testo{position:absolute;left:84px;right:70px;top:270px}
+.k{font-family:Sora,sans-serif;font-weight:700;font-size:38px;letter-spacing:.06em;text-transform:uppercase;color:#1f4fc9}
+.t{font-family:Sora,sans-serif;font-weight:800;letter-spacing:-.05em;line-height:1.02;margin-top:26px}
+.t i{font-style:normal;color:#1f5bea}
+.x{font-size:52px;font-weight:700;line-height:1.3;margin-top:36px;color:#26304b}
+.scelte{position:absolute;left:84px;right:84px;top:700px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.scelte div{background:#fff;border-radius:44px;padding:38px 20px 40px;text-align:center;box-shadow:0 14px 40px rgba(24,50,130,.14)}
+.scelte b{display:block;font-family:Sora,sans-serif;font-weight:800;font-size:216px;line-height:.95;letter-spacing:-.07em;color:#1f5bea}
+.scelte span{display:block;font-size:46px;font-weight:800;line-height:1.16;letter-spacing:-.02em;margin-top:22px}
+.firma{position:absolute;left:84px;right:84px;bottom:190px;display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:700;color:#3d4866}
+.firma div{display:flex;align-items:center;gap:18px;font-size:36px;font-weight:800;color:#0b1020}
+.firma img{width:72px;height:72px;border-radius:17px}
+</style></head>
+<body><div id="root"></div>
+<script>
+{
+const DATI = /*DATI*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = s => esc(s).replace(/\n/g, '<br>');
+function pagina(d) {
+  const scelte = (d.scelte || []).map(s => `<div><b>${esc(s.linea)}</b><span>${br(s.testo)}</span></div>`).join('');
+  return `<div class="st"><div class="testo">${d.sopra ? `<div class="k">${esc(d.sopra)}</div>` : ''}
+  <div class="t" style="font-size:${+d.titolo_px || 118}px">${br(d.titolo)}${d.titolo_blu ? `<br><i>${br(d.titolo_blu)}</i>` : ''}</div>${d.testo ? `<div class="x">${br(d.testo)}</div>` : ''}</div>
+  ${scelte ? `<div class="scelte">${scelte}</div>` : ''}
+  <div class="firma"><div><img src="icon.png" alt="">arrivaTO</div>${esc(d.piede ?? 'App non ufficiale')}</div></div>`;
+}
+if (DATI) document.getElementById('root').innerHTML = pagina(DATI);
+}
+</script></body></html>
