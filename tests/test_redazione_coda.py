@@ -56,7 +56,7 @@ class Coda(unittest.TestCase):
 
     def test_regole(self):
         casi = {
-            "type deve essere feed o story": post(type="reel"),
+            "type deve essere feed, story o carousel": post(type="reel"),
             "ora di Torino": post(publish_at="2026-12-19T12:30:00+02:00"),
             "cominciare con la data": post(id="cabaret-19"),
             "già un post con questo id": post(id="2026-12-17-trex-museo-cinema", publish_at="2026-12-17T12:30:00+01:00"),
@@ -80,3 +80,26 @@ class Coda(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Carosello(Coda):
+    def carosello(self, **kw):
+        base = post(id="2026-12-19-weekend", type="carousel", images=["img/19-cabaret.jpg"] * 3, alt_texts=["Una slide."] * 3)
+        del base["image"], base["alt_text"]
+        return base | kw
+
+    def test_entra_con_immagini_e_testi(self):
+        aggiungi(self.percorso, self.carosello())
+        ultimo = self.coda()["posts"][-1]
+        self.assertEqual((len(ultimo["images"]), len(ultimo["alt_texts"]), ultimo["approved"]), (3, 3, True))
+        self.assertNotIn("image", ultimo)
+
+    def test_regole_del_carosello(self):
+        casi = {"ogni immagine vuole": self.carosello(alt_texts=["Una sola."]),
+                "da 2 a 10": self.carosello(images=["img/19-cabaret.jpg"], alt_texts=["Una."]),
+                "immagine assente": self.carosello(images=["img/19-cabaret.jpg", "img/manca.jpg"], alt_texts=["a", "b"]),
+                "mancano: images": self.carosello(images=[]),
+                "quel giorno": self.carosello(id="2026-12-17-weekend", publish_at="2026-12-17T18:15:00+01:00")}
+        for messaggio, dati in casi.items():
+            with self.subTest(messaggio), self.assertRaisesRegex(ErroreCoda, messaggio):
+                aggiungi(self.percorso, dati)

@@ -8,7 +8,8 @@ import tempfile
 from pathlib import Path
 
 MODELLI = {"cinema": {"post", "storia"}, "consigli": {"storia"}, "novita": {"post", "storia"},
-           "avviso": {"post", "storia"}}
+           "avviso": {"post", "storia"},
+           "tappe": {"post"}}
 TEMI = {"scuro", "chiaro"}
 DIMENSIONI = {"post": (1080, 1350), "storia": (1080, 1920)}
 SEGNAPOSTO = "/*DATI*/null"
@@ -51,6 +52,16 @@ def controlla(dati: dict) -> list[str]:
         errori.append(f"Al massimo {MAX_LINEE} linee per fermata o per voce.")
     if modello == "novita" and not dati.get("schermata"):
         errori.append("Il modello novita mostra una schermata vera dell'app: serve «schermata».")
+    if modello == "tappe":
+        tipo = dati.get("tipo")
+        if tipo not in ("copertina", "tappa", "fine"):
+            errori.append("Una slide è «copertina», «tappa» o «fine».")
+        if not dati.get("titolo"):
+            errori.append("Ogni slide ha un «titolo».")
+        if tipo == "tappa" and not (dati.get("fermata") and dati.get("cammino") and dati.get("linee")):
+            errori.append("Una tappa ha sempre «fermata», «cammino» e «linee».")
+        if dati.get("foto"):
+            errori.append("Il carosello «Cosa fare» è tipografico: niente foto.")
     if modello == "avviso":
         if not (dati.get("numero") and dati.get("mese") and dati.get("titolo")):
             errori.append("Un avviso ha sempre «numero», «mese» e «titolo».")
@@ -104,6 +115,23 @@ def rendi_immagine(dati: dict, uscita: Path, base: Path = STUDIO) -> Path:
         uscita.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "90", str(png), "--out", str(uscita)], check=True, capture_output=True)
     return uscita
+
+
+def slide_del_carosello(dati: dict) -> list[dict]:
+    """I dati di ogni slide: quelli comuni del carosello più i suoi."""
+    comuni = {k: v for k, v in dati.items() if k != "slide"}
+    return [{**comuni, **s} for s in dati.get("slide", [])]
+
+
+def rendi_carosello(dati: dict, prefisso: Path) -> list[Path]:
+    """Disegna tutte le slide: <prefisso>-01.jpg, <prefisso>-02.jpg… Controlla tutto prima di cominciare."""
+    slide = slide_del_carosello(dati)
+    if not 2 <= len(slide) <= 10:
+        raise ValueError("Un carosello ha da 2 a 10 slide.")
+    errori = [f"Slide {n}: {e}" for n, s in enumerate(slide, 1) for e in controlla(s)]
+    if errori:
+        raise ValueError("\n".join(errori))
+    return [rendi_immagine(s, prefisso.with_name(f"{prefisso.name}-{n:02d}.jpg")) for n, s in enumerate(slide, 1)]
 
 
 def rendi_reel(pagina: Path, uscita: Path, secondi: float, fps: int = 30) -> Path:

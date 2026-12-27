@@ -1,0 +1,25 @@
+{
+  "id": "2027-01-01-weekend",
+  "type": "carousel",
+  "publish_at": "2027-01-01T18:15:00+01:00",
+  "images": [
+    "img/2027-01-01-weekend-01.jpg",
+    "img/2027-01-01-weekend-02.jpg",
+    "img/2027-01-01-weekend-03.jpg",
+    "img/2027-01-01-weekend-04.jpg",
+    "img/2027-01-01-weekend-05.jpg"
+  ],
+  "caption": "Tre idee gratis per il primo weekend dell'anno, e la fermata per arrivarci.\n\nSabato 2 gennaio, il Balon a Borgo Dora, dalle 7 alle 18. Fermata Borgo Dora con il 4, l'11 e il 51.\n\nDomenica 3, Il Libro Ritrovato @illibroritrovatomercato in piazza Carlo Felice, dalle 8 alle 18. Fermata Porta Nuova con la metro, il 6, il 9, il 67 e il 68.\n\nDomenica 3, i Musei Reali @museirealitorino sono gratis dalle 9 alle 19. Fermata Duomo - Musei Reali con il 4, l'8, l'11, il 19 e il 27.\n\nSalvalo: domani ti serve.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #weekendtorino #eventitorino #tramtorino",
+  "alt_texts": [
+    "Copertina su sfondo chiaro azzurro e lilla. Scritte: Weekend a Torino, 2-3 gennaio. Tre cose da fare, weekend gratis. Sabato 2 il Balon, domenica 3 Libro Ritrovato, domenica 3 Musei Reali.",
+    "Sfondo chiaro. Scritte: Sabato, dalle 7 alle 18, il Balon, il mercato delle pulci di Borgo Dora. Fermata Borgo Dora, 3 minuti a piedi, linee 4, 11 e 51.",
+    "Sfondo chiaro. Scritte: Domenica, dalle 8 alle 18, Libro Ritrovato, libri antichi e usati in piazza Carlo Felice. Fermata Porta Nuova, 1 minuto a piedi, metro M1 e linee 6, 9, 67 e 68.",
+    "Sfondo chiaro. Scritte: Domenica, dalle 9 alle 19, Musei Reali. Ingresso gratis: ritiri il biglietto lì, entro le 18. Fermata Duomo - Musei Reali, 3 minuti a piedi, linee 4, 8, 11, 19 e 27.",
+    "Sfondo chiaro. Scritte: Domani ti serve. Salva questo post. E prima di uscire cerca la fermata in arrivaTO."
+  ],
+  "location": null,
+  "check_before": [
+    "ok al post",
+    "31/12: ricontrollare il Libro Ritrovato del 3 gennaio su https://www.casamalta.it/, il Balon del 2 su https://www.balon.it/balon-del-sabato/ e i Musei Reali su https://museireali.cultura.gov.it/festivita-invernali-2026-aperture-e-orari/"
+  ]
+}
