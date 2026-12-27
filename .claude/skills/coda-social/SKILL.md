@@ -12,7 +12,7 @@ La coda è `social/posts.json`. Il workflow `social-publish` pubblica da solo i 
    - `type`: `feed` o `story`;
    - `publish_at`: ora di Torino con il fuso, di solito `12:30:00+01:00` d'inverno e `+02:00` d'estate;
    - `image`: `img/<file>.jpg`, già in `social/img/`;
-   - `caption`: italiano parlato, data e luogo dalla fonte, le linee, la fonte citata, poi «App non ufficiale, gratis e senza pubblicità. Link in bio.» e al massimo 5 hashtag;
+   - `caption`: italiano parlato, data e luogo dalla fonte, le linee, la fonte citata, poi una sola richiesta legata al post e «App non ufficiale, gratis e senza pubblicità.», al massimo 5 hashtag. «Link in bio» solo nei post sull'app;
    - `alt_text`: descrive l'immagine e ripete i testi scritti sopra;
    - `check_before`: `["ok al post", "<giorno prima>: ricontrollare <cosa> su <fonte>"]`;
    - `location`: di solito `null`.
