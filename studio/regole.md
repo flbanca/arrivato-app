@@ -9,7 +9,12 @@ Valgono per ogni post, storia e reel di arrivaTO. `render.py` controlla da solo 
 - Niente emoji, né nell'immagine né nella didascalia. (c)
 - Italiano parlato, frasi intere con soggetto e verbo. Niente frasi tronche da tabella.
 - Mai nomi di enti o aziende come se fossero nostri. Mai «QUINDO SRL». (c)
-- Deciso da Francesca il 2026-12-19: ogni post o reel che parla dell'app dice che è su App Store e Google Play, mai solo uno dei due. La chiusa standard è «App non ufficiale, gratis e senza pubblicità, su App Store e Google Play. Link in bio.». Le novità dicono «su iPhone e Android» quando la funzione c'è su tutte e due; se c'è solo su una, lo dicono chiaramente.
+- Deciso da Francesca il 2026-12-19: ogni post o reel che parla dell'app dice che è su App Store e Google Play, mai solo uno dei due. Nei post sull'app la chiusa è «App non ufficiale, gratis e senza pubblicità, su App Store e Google Play. Link in bio.». Le novità dicono «su iPhone e Android» quando la funzione c'è su tutte e due; se c'è solo su una, lo dicono chiaramente.
+
+- Deciso da Francesca il 2026-12-27: «Link in bio» solo nei post sull'app. Eventi, weekend e mostre chiudono con «App non ufficiale, gratis e senza pubblicità.» e una sola richiesta legata al post (salvare, rispondere, guardare la fermata).
+
+## Cadenza
+Deciso da Francesca il 2026-12-27, come obiettivo e non come obbligo: tre post a settimana nel feed. Venerdì il weekend, domenica una gita o una domanda, martedì un posto da salvare. Il reel sull'app quando c'è. Le storie non contano. Niente promesse di cadenza nelle didascalie.
 
 ## Rubriche: tema e formato
 Deciso con Francesca il 2026-12-26. Il tema lo decide la rubrica: chiaro se il post spiega, scuro se c'è una foto o un avviso.

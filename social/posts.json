@@ -2061,9 +2061,11 @@
         "ok al post",
         "30/12: ricontrollare orario, prezzi e registrazione su https://www.cecchipoint.it/capodanno-cenone-tombola-e-festa-al-ristoro/"
       ],
-      "publish": "automatica",
+      "publish": "manuale",
       "status": "scheduled",
-      "approved": true
+      "approved": true,
+      "link_sticker": "https://arriva-to.it/eventi/capodanno-cecchi-point-2027.html",
+      "note": "prova del link con Muse, decisa da Francesca il 2026-12-27: la pubblica Muse dopo il «Pubblica» di Francesca nella sua chat; se non riesce, la pubblica Francesca dal telefono"
     },
     {
       "id": "2026-12-23-storia-capodanno-inalpi-arena",
