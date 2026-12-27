@@ -1849,8 +1849,15 @@
       "alt_text": "Storia chiara con il titolo «Dov'è il tuo bus?» e una schermata di arrivaTO con la mappa della linea 68 inclinata tra i palazzi, il bus sulla via e l'elenco dei mezzi sotto. Testo: «I minuti non bastano: guarda dove sono i mezzi.»",
       "check_before": [],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18111487960983239",
+          "url": "https://www.instagram.com/stories/arrivato.app/4061315461795284256"
+        }
+      },
+      "published_at": "2026-12-27T10:15:59.873Z"
     },
     {
       "id": "2026-12-29-novita-citta",
