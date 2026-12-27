@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Archivo:wght@500;600;700;800;900&display=swap">
+<style>
+/* Carosello «Cosa fare»: copertina con le voci, una tappa per slide, chiusura. Tipografico, chiaro, senza foto.
+   Testi utili mai sotto i 40 px (14 px sul telefono). */
+body{margin:0}
+.st{position:relative;width:1080px;height:1350px;overflow:hidden;color:#0c1220;font-family:Archivo,sans-serif;background:radial-gradient(circle 720px at 54px 230px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 670px at 1080px 960px,rgba(199,179,255,.75),rgba(199,179,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
+.grain{position:absolute;inset:0;opacity:.14;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.pin{position:absolute;left:80px;right:80px;top:78px;display:flex;justify-content:space-between;font-size:30px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2a3450}
+.testo{position:absolute;left:80px;right:70px;top:190px}
+.serif{font-family:"Instrument Serif",serif;font-size:104px;line-height:.98;letter-spacing:-.015em}
+.caps{font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.88;margin-top:14px}
+.info{font-size:54px;font-weight:600;line-height:1.2;letter-spacing:-.015em;margin-top:40px}
+.info b{font-weight:800;color:#1442b0}
+.voci{position:absolute;left:80px;right:80px;bottom:170px;border-bottom:3px solid rgba(12,18,32,.2)}
+.voci>div{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:24px;border-top:3px solid rgba(12,18,32,.2);padding:32px 0}
+.voci .g{font-size:74px;font-weight:900;letter-spacing:-.045em;line-height:1;color:#1442b0}
+.voci .n{font-size:60px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.fer{position:absolute;left:80px;right:80px;bottom:170px;border-top:3px solid rgba(12,18,32,.2);padding-top:40px}
+.fer .f{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.fer .c{font-size:44px;font-weight:600;color:#2a3450;margin-top:8px}
+.linee{display:flex;gap:18px;margin-top:32px}
+.linee i{font-style:normal;min-width:150px;height:118px;padding:0 24px;box-sizing:border-box;border-radius:28px;background:linear-gradient(#2464f2,#1750d8);color:#fff;font-size:76px;font-weight:900;letter-spacing:-.04em;display:flex;align-items:center;justify-content:center}
+.piede{position:absolute;left:80px;right:80px;bottom:66px;display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:600;color:#36415c}
+.piede div{display:flex;align-items:center;gap:16px;font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0c1220}
+.piede img{width:60px;height:60px;border-radius:15px}
+</style></head>
+<body><div id="root"></div>
+<script>
+{
+const DATI = /*DATI*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = s => esc(s).replace(/\n/g, '<br>').replace(/\*([^*]+)\*/g, '<b>$1</b>');
+function pagina(d) {
+  const voci = (d.voci || []).map(v => `<div><div class="g">${esc(v.giorno)}</div><div class="n">${br(v.titolo)}</div></div>`).join('');
+  const fermata = d.fermata ? `<div class="fer"><div class="f">${esc(d.fermata)}</div><div class="c">${esc(d.cammino)}</div><div class="linee">${(d.linee || []).map(l => `<i>${esc(l)}</i>`).join('')}</div></div>` : '';
+  return `<div class="st"><div class="grain"></div><div class="pin"><span>${esc(d.rubrica)}</span><span>${esc(d.conto)}</span></div>
+  <div class="testo">${d.sopra ? `<div class="serif">${br(d.sopra)}</div>` : ''}<div class="caps" style="font-size:${+d.titolo_px || 150}px">${br(d.titolo)}</div>${d.info ? `<div class="info">${br(d.info)}</div>` : ''}</div>
+  ${voci ? `<div class="voci">${voci}</div>` : ''}${fermata}
+  <div class="piede"><div><img src="icon.png" alt="">arrivaTO</div>${esc(d.piede ?? 'App non ufficiale')}</div></div>`;
+}
+if (DATI) document.getElementById('root').innerHTML = pagina(DATI);
+}
+</script></body></html>

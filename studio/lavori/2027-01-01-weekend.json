@@ -1,0 +1,16 @@
+{
+  "modello": "tappe",
+  "formato": "post",
+  "rubrica": "Weekend a Torino",
+  "slide": [
+    {"tipo": "copertina", "conto": "2-3 gennaio", "sopra": "Tre cose da fare", "titolo": "Weekend\ngratis", "titolo_px": 172,
+     "voci": [{"giorno": "Sab 2", "titolo": "Il Balon"}, {"giorno": "Dom 3", "titolo": "Libro Ritrovato"}, {"giorno": "Dom 3", "titolo": "Musei Reali"}]},
+    {"tipo": "tappa", "conto": "1 di 3", "sopra": "Sabato, dalle 7 alle 18", "titolo": "Il\nBalon", "titolo_px": 200, "info": "Il mercato delle pulci\ndi Borgo Dora.",
+     "fermata": "Fermata Borgo Dora", "cammino": "3 minuti a piedi", "linee": ["4", "11", "51"]},
+    {"tipo": "tappa", "conto": "2 di 3", "sopra": "Domenica, dalle 8 alle 18", "titolo": "Libro\nRitrovato", "titolo_px": 150, "info": "Libri antichi e usati\nin piazza Carlo Felice.",
+     "fermata": "Fermata Porta Nuova", "cammino": "1 minuto a piedi", "linee": ["M1", "6", "9", "67", "68"]},
+    {"tipo": "tappa", "conto": "3 di 3", "sopra": "Domenica, dalle 9 alle 19", "titolo": "Musei\nReali", "titolo_px": 200, "info": "Ingresso gratis. Ritiri il\nbiglietto lì, *entro le 18*.",
+     "fermata": "Fermata Duomo - Musei Reali", "cammino": "3 minuti a piedi", "linee": ["4", "8", "11", "19", "27"]},
+    {"tipo": "fine", "conto": "2-3 gennaio", "sopra": "Domani ti serve.", "titolo": "Salva\nquesto\npost", "titolo_px": 198, "info": "E prima di uscire cerca\nla fermata in arrivaTO."}
+  ]
+}

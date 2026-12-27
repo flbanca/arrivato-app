@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from studio.render import DIMENSIONI, componi, controlla
+from studio.render import DIMENSIONI, componi, controlla, slide_del_carosello
 
 RADICE = Path(__file__).resolve().parent.parent
 
@@ -173,3 +173,23 @@ class Avviso(unittest.TestCase):
         for nome in ("avviso-vigilia", "avviso-capodanno-post"):
             with self.subTest(nome):
                 self.assertEqual(controlla(json.loads((RADICE / f"studio/esempi/{nome}.json").read_text(encoding="utf-8"))), [])
+
+
+class Tappe(unittest.TestCase):
+    TAPPA = {"modello": "tappe", "formato": "post", "tipo": "tappa", "titolo": "Il Balon",
+             "fermata": "Borgo Dora", "cammino": "3 minuti a piedi", "linee": ["4"]}
+
+    def test_tappa_completa(self):
+        self.assertEqual(controlla(self.TAPPA), [])
+        for campo in ("titolo", "fermata", "cammino", "linee"):
+            with self.subTest(campo):
+                self.assertTrue(controlla({**self.TAPPA, campo: ""}))
+        self.assertTrue(controlla({**self.TAPPA, "tipo": "altro"}))
+        self.assertTrue(controlla({**self.TAPPA, "foto": "foto/x.jpg", "credito": "Foto: Nome"}))
+
+    def test_slide_del_carosello(self):
+        dati = json.loads((RADICE / "studio/lavori/2027-01-01-weekend.json").read_text(encoding="utf-8"))
+        slide = slide_del_carosello(dati)
+        self.assertEqual([s["tipo"] for s in slide], ["copertina", "tappa", "tappa", "tappa", "fine"])
+        self.assertEqual([e for s in slide for e in controlla(s)], [])
+
