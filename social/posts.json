@@ -1865,7 +1865,7 @@
       "publish_at": "2026-12-29T18:15:00+01:00",
       "image": "img/2026-12-29-novita-citta.jpg",
       "caption": "Novità di arrivaTO 1.7, su iPhone e Android: cosa c'è in città, e come ci arrivi.\n\nLe cose da fare a Torino non mancano, ma le informazioni sono sparse: il sito della mostra ti dice gli orari, non quale bus prendere. E spesso scopri un evento quando è già finito.\n\nAdesso in Home trovi gli eventi aperti a tutti, scelti dalle fonti ufficiali del Comune, come le Luci d'Artista, la mostra sui T. rex alla Mole e il Villaggio di Natale. Per ognuno vedi le linee e la fermata per arrivarci, e «Come arrivare» ti prepara il percorso. «Vedi tutti» apre quelli di questa settimana. In Info scegli se vederli per tutta la città, solo per i tuoi posti o mai.\n\nAggiorna l'app da App Store o Google Play. App non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #eventitorino #bustorino #mezzipubblici",
-      "alt_text": "Grafica chiara con il titolo «Che si fa, e come ci vai?» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
+      "alt_text": "Grafica chiara con il titolo «Che si fa, e come ci vai?» e due eventi con la linea per arrivarci: Pessoli alla GAM fino al 31 dicembre 2027 con il 9, il Villaggio di Natale fino al 6 gennaio con il 67. Sotto, «Gli eventi aperti a tutti, con il bus che ti ci porta.» e l'inizio della pagina In città di arrivaTO, app non ufficiale.",
       "location": null,
       "check_before": [
         "28/12: Pessoli alla GAM e Villaggio di Natale ancora in corso"
@@ -1880,7 +1880,7 @@
       "publish_at": "2026-12-29T12:30:00+01:00",
       "image": "img/2026-12-29-novita-citta-storia.jpg",
       "link_sticker": null,
-      "alt_text": "Storia chiara con il titolo «Che si fa, e come ci vai?» e la pagina In città di arrivaTO: Pessoli alla GAM fino al 31 dicembre e il Villaggio di Natale fino al 6 gennaio, con le linee per arrivarci.",
+      "alt_text": "Storia chiara con il titolo «Che si fa, e come ci vai?» e due eventi con la linea per arrivarci: Pessoli alla GAM fino al 31 dicembre 2027 con il 9, il Villaggio di Natale fino al 6 gennaio con il 67. Sotto, «Gli eventi aperti a tutti, con il bus che ti ci porta.» e l'inizio della pagina In città di arrivaTO, app non ufficiale.",
       "check_before": [],
       "publish": "automatica",
       "status": "scheduled",
