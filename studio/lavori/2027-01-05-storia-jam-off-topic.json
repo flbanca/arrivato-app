@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "chiaro",
+  "luogo": "Off Topic · Via Pallavicino 35",
+  "sopra": "Domani alle 17",
+  "titolo": "Jam session\ne merenda sinoira",
+  "sotto": "LaPopolare Jam, il giorno\ndell'Epifania.",
+  "nota": "Il 68, il 6, il 75 e la STAR 1 fermano\na Stabilimento Gtt Tortona.",
+  "fermata": "Stabilimento Gtt Tortona · 3′ a piedi",
+  "linee": ["68", "6", "75", "STAR 1"]
+}
