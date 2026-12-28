@@ -1,0 +1,12 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "chiaro",
+  "luogo": "Piazza Carlina · Capolinea lato nord",
+  "sopra": "Giovedì 7 gennaio, gratis",
+  "titolo": "Luci d'Artista\nin tram storico",
+  "sotto": "Le prenotazioni\naprono domani.",
+  "nota": "Si parte alle 20:30, 21:30 e 22:30.\nTi prenoti dal 1° gennaio su\ntram7gennaio.eventbrite.it",
+  "fermata": "Giolitti · 2′ a piedi",
+  "linee": ["18", "61", "68"]
+}
