@@ -36,6 +36,10 @@ const storia = D.formato === 'storia';
 const L = storia
   ? {k: 250, t: 320, tpx: 124, phoneL: 470, phoneT: 690, phoneW: 660, phoneH: 1330, chip0: 880, chipGap: 190, testo: 1330, firma: 1666}
   : {k: 96, t: 160, tpx: 112, phoneL: 480, phoneT: 400, phoneW: 640, phoneH: 1120, chip0: 560, chipGap: 180, testo: 930, firma: 1220};
+// telefono «basso»: spunta dal fondo e mostra solo la cima della schermata, sotto le etichette.
+if (D.telefono === 'basso') Object.assign(L, storia
+  ? {phoneT: 1545, phoneH: 1100, chip0: 700, testo: 1130}
+  : {phoneT: 985, phoneH: 1100, chip0: 436, testo: 836});
 const chips = `<div class="chips" style="top:${L.chip0}px">` + (D.chip || []).map(c => `<div class="chip">
   <div class="badge">${esc(c.badge)}</div><div><b>${esc(c.titolo)}</b><span>${accento(c.sotto)}</span></div></div>`).join('') + '</div>';
 const sy = D.schermata_y || 0;
@@ -48,7 +52,7 @@ document.getElementById('root').innerHTML = `<div class="st ${storia ? 'storia' 
   <div class="phone" style="left:${L.phoneL}px;top:${L.phoneT}px;width:${L.phoneW}px;height:${L.phoneH}px">
     <div class="scr" style="height:${L.phoneH}px"><div style="position:absolute;inset:0;bottom:auto;height:${altezzaScr}px;overflow:hidden"><img src="${esc(D.schermata)}" style="top:${-sy}px" alt=""></div></div></div>
   ${chips}
-  <div class="testo" style="top:${L.testo}px;width:${storia ? 360 : 360}px">${esc(D.testo)}</div>
+  <div class="testo" style="top:${L.testo}px;width:${D.telefono === 'basso' ? 600 : 360}px">${esc(D.testo)}</div>
   <div class="firma" style="top:${L.firma}px"><img src="icon.png" alt=""><div><b>arrivaTO</b>app non ufficiale</div></div>
 </div>`;
 </script></body></html>

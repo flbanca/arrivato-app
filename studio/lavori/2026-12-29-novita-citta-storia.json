@@ -4,12 +4,12 @@
   "titolo": "Che si fa,",
   "titolo_blu": "e come ci vai?",
   "schermata": "schermate/17-in-citta.jpg",
-  "schermata_fino": 2000,
+  "schermata_fino": 750,
   "chip": [
     {
       "badge": "9",
       "titolo": "Pessoli alla GAM",
-      "sotto": "fino al *31 dicembre*"
+      "sotto": "fino al *31 dicembre 2027*"
     },
     {
       "badge": "67",
@@ -18,5 +18,6 @@
     }
   ],
   "testo": "Gli eventi aperti a tutti, con il bus che ti ci porta.",
-  "formato": "storia"
+  "formato": "storia",
+  "telefono": "basso"
 }
