@@ -2087,8 +2087,15 @@
         "30/12: ricontrollare orari e ingresso su https://eventi.comune.torino.it/calendario/capodanno-al-pala-gianni-asti-una-notte-di-musica-e-ballo/"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18087234878367959",
+          "url": "https://www.instagram.com/stories/arrivato.app/4063663663021428319"
+        }
+      },
+      "published_at": "2026-12-30T16:01:29.393Z"
     },
     {
       "id": "2026-12-30-storia-capodanno-cecchi-point",
