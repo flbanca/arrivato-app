@@ -2333,6 +2333,70 @@
       "publish": "automatica",
       "status": "scheduled",
       "approved": true
+    },
+    {
+      "id": "2027-01-06-storia-mindfulness-don-milani",
+      "type": "story",
+      "publish_at": "2027-01-06T12:30:00+01:00",
+      "image": "img/2027-01-06-storia-mindfulness-don-milani.jpg",
+      "caption": "Domani, giovedì 7 gennaio, dalle 16:30 alle 17:30 la biblioteca civica don Lorenzo Milani di via dei Pioppi 43 ospita un incontro di mindfulness per adulti. Lo curano due insegnanti, Giuliana Irenze e Silvana Mossio (fonte: @bibliotechecivichetorinesi). Il tram 4 e il 50 fermano a Ulivi, a tre minuti a piedi.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #bibliotechetorino #mindfulness #falchera",
+      "alt_text": "Storia su fondo blu notte. Scritte: Biblioteca don Milani, Via dei Pioppi 43. Giovedì 7 alle 16:30, Mindfulness: oltre il rumore. Un incontro per adulti, fino alle 17:30. Il tram 4 e il 50 fermano a Ulivi, tutti e due a tre minuti a piedi. Fermata Ulivi, 3 minuti a piedi, linee 4 e 50. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "5/1: ricontrollare data, ora e luogo su https://bct.comune.torino.it/eventi-attivita/mindfulness-oltre-il-rumore"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2027-01-06-storia-padellino-roccafranca",
+      "type": "story",
+      "publish_at": "2027-01-06T17:00:00+01:00",
+      "image": "img/2027-01-06-storia-padellino-roccafranca.jpg",
+      "caption": "Da domani, giovedì 7 gennaio, alla Cascina Roccafranca @cascinaroccafranca, in via Rubino 45, si cena con la pizza al padellino. La caffetteria ha un nome nuovo, Andirivieni Padellino e Caffè, e la sera la pizza c'è dal mercoledì al sabato, dalle 19 (fonte: cascinaroccafranca.it). Il 40 e il 58 fermano a Gaidano, a due minuti a piedi; a Rubino passa il 55.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #cascinaroccafranca #casedelquartiere #mirafiorinord",
+      "alt_text": "Storia su sfondo chiaro. Scritte: Cascina Roccafranca, Via Rubino 45. Da giovedì 7, dalle 19, La pizza al padellino. La caffetteria della Cascina ora fa anche cena, dal mercoledì al sabato. Il 40 e il 58 fermano a Gaidano. A Rubino passa il 55. Fermata Gaidano, 2 minuti a piedi, linee 40 e 58. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "5/1: ricontrollare apertura, giorni e orari su https://www.cascinaroccafranca.it/andirivieni-padellino-e-caffe/"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2027-01-08-storia-befana-villa-amoretti",
+      "type": "story",
+      "publish_at": "2027-01-08T12:30:00+01:00",
+      "image": "img/2027-01-08-storia-befana-villa-amoretti.jpg",
+      "caption": "Domani, sabato 9 gennaio, dalle 11 alle 12 la Befana scende dal camino della biblioteca civica Villa Amoretti, in corso Orbassano 200: ci sono letture ad alta voce per i bambini e le calze da cercare. L'ingresso è libero fino a esaurimento posti; per informazioni e prenotazioni c'è il 392 821 2667 (fonte: @bibliotechecivichetorinesi). Il 5 e il 2 fermano a Boston, a tre minuti a piedi; a Centrale del Latte passa il 58/.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #bibliotechetorino #befana #bambini",
+      "alt_text": "Storia su fondo blu notte. Scritte: Biblioteca Villa Amoretti, Corso Orbassano 200. Sabato 9 alle 11, La Befana nel camino. Letture per bambini e calze da cercare. È gratis, finché ci sono posti. Il 5 e il 2 fermano a Boston. A Centrale del Latte passa il 58/. Fermata Boston, 3 minuti a piedi, linee 5 e 2. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "7/1: ricontrollare data, ora e luogo su https://bct.comune.torino.it/eventi-attivita/la-befana-nel-camino"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
+    },
+    {
+      "id": "2027-01-08-storia-era-meglio-il-libro",
+      "type": "story",
+      "publish_at": "2027-01-08T17:00:00+01:00",
+      "image": "img/2027-01-08-storia-era-meglio-il-libro.jpg",
+      "caption": "Domani, sabato 9 gennaio, dalle 10:30 alle 12 alla biblioteca civica Alberto Geisser di corso Casale 5 si mettono a confronto i libri e i loro film. È una rassegna mensile per adulti e ragazzi, curata dall'associazione Circolarte/Pagina37 (fonte: @bibliotechecivichetorinesi). Il 61 ferma a Cardinal Maurizio, a due minuti a piedi; a Santa Giulia passano il 15, il 30 e il 55.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #bibliotechetorino #libri #cinema",
+      "alt_text": "Storia su sfondo chiaro. Scritte: Biblioteca Geisser, Corso Casale 5. Sabato 9 alle 10:30, Era meglio il libro…. Oppure il film? Se ne parla in biblioteca, fino alle 12. Il 61 ferma a Cardinal Maurizio. A Santa Giulia passano il 15, il 30 e il 55. Fermata Cardinal Maurizio, 2 minuti a piedi, linea 61. App non ufficiale.",
+      "location": null,
+      "check_before": [
+        "ok al post",
+        "7/1: ricontrollare data, ora e luogo su https://bct.comune.torino.it/eventi-attivita/era-meglio-il-libro"
+      ],
+      "publish": "automatica",
+      "status": "scheduled",
+      "approved": true
     }
   ],
   "_readme": "Coda di pubblicazione Instagram + Pagina Facebook. Il workflow .github/workflows/social-publish.yml pubblica i post con publish='automatica', status='scheduled' e publish_at passato. Se check_before non è vuoto serve approved=true. Le storie (-storia) partono solo dopo il loro post."

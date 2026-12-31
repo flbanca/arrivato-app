@@ -1,0 +1,14 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "chiaro",
+  "luogo": "Biblioteca Geisser · Corso Casale 5",
+  "sopra": "Sabato 9 alle 10:30",
+  "titolo": "Era meglio\nil libro…",
+  "sotto": "Oppure il film? Se ne parla\nin biblioteca, fino alle 12.",
+  "nota": "Il 61 ferma a Cardinal Maurizio.\nA Santa Giulia passano il 15, il 30 e il 55.",
+  "fermata": "Cardinal Maurizio · 2′ a piedi",
+  "linee": [
+    "61"
+  ]
+}
