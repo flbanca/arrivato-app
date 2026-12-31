@@ -1544,14 +1544,15 @@
       "type": "story",
       "publish_at": "2027-01-01T11:00:00+01:00",
       "image": "img/storia-feste-anno.jpg",
-      "alt_text": "Storia: 1 gennaio: orari festivi.",
+      "alt_text": "Storia su fondo blu notte. Scritte: Buon anno, Torino. 1 gennaio. Primo giorno dell'anno, orari festivi. Con calma. Se la tua linea oggi non passa, arrivaTO ti dice quando riparte. App non ufficiale.",
       "link_sticker": null,
       "check_before": [
         "confermare con il comunicato GTT l’orario del 1/1",
         "ok alla storia"
       ],
       "publish": "automatica",
-      "status": "scheduled"
+      "status": "scheduled",
+      "approved": true
     },
     {
       "id": "2026-12-07-avvisa-chi-ti-aspetta",
