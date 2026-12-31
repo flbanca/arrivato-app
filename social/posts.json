@@ -1536,8 +1536,15 @@
         "30/12: ricontrollare gli orari del 31 ed eventuali deviazioni su https://www.gtt.to.it/cms/avvisi-e-informazioni-di-servizio/torino-e-cintura/12949-i-servizi-gtt-nelle-festivita-natalizie-e-di-fine-e-inizio-anno-2026"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18133338847881674",
+          "url": "https://www.instagram.com/stories/arrivato.app/4064388413016580696"
+        }
+      },
+      "published_at": "2026-12-31T16:01:23.403Z"
     },
     {
       "id": "2027-01-01-storia-feste-anno",
