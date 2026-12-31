@@ -2315,8 +2315,15 @@
         "30/12: ricontrollare orari, ritrovo e apertura delle prenotazioni su https://www.atts.to.it/eventi/20270107-luciartista"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18004365845825292",
+          "url": "https://www.instagram.com/stories/arrivato.app/4064252501184631826"
+        }
+      },
+      "published_at": "2026-12-31T11:31:22.261Z"
     },
     {
       "id": "2027-01-03-epifania-tram-storico",
