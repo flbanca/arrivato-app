@@ -1,0 +1,15 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Biblioteca Villa Amoretti · Corso Orbassano 200",
+  "sopra": "Sabato 9 alle 11",
+  "titolo": "La Befana\nnel camino",
+  "sotto": "Letture per bambini e calze da cercare.\nÈ gratis, finché ci sono posti.",
+  "nota": "Il 5 e il 2 fermano a Boston.\nA Centrale del Latte passa il 58/.",
+  "fermata": "Boston · 3′ a piedi",
+  "linee": [
+    "5",
+    "2"
+  ]
+}

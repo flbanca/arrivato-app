@@ -1,0 +1,16 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "scuro",
+  "luogo": "Biblioteca don Milani · Via dei Pioppi 43",
+  "sopra": "Giovedì 7 alle 16:30",
+  "titolo": "Mindfulness:\noltre il rumore",
+  "sotto": "Un incontro per adulti,\nfino alle 17:30.",
+  "nota": "Il tram 4 e il 50 fermano a Ulivi,\ntutti e due a tre minuti a piedi.",
+  "fermata": "Ulivi · 3′ a piedi",
+  "linee": [
+    "4",
+    "50"
+  ],
+  "titolo_px": 106
+}

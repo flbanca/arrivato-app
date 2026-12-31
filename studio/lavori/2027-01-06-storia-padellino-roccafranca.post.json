@@ -1,0 +1,13 @@
+{
+  "id": "2027-01-06-storia-padellino-roccafranca",
+  "type": "story",
+  "publish_at": "2027-01-06T17:00:00+01:00",
+  "image": "img/2027-01-06-storia-padellino-roccafranca.jpg",
+  "caption": "Da domani, giovedì 7 gennaio, alla Cascina Roccafranca @cascinaroccafranca, in via Rubino 45, si cena con la pizza al padellino. La caffetteria ha un nome nuovo, Andirivieni Padellino e Caffè, e la sera la pizza c'è dal mercoledì al sabato, dalle 19 (fonte: cascinaroccafranca.it). Il 40 e il 58 fermano a Gaidano, a due minuti a piedi; a Rubino passa il 55.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #cascinaroccafranca #casedelquartiere #mirafiorinord",
+  "alt_text": "Storia su sfondo chiaro. Scritte: Cascina Roccafranca, Via Rubino 45. Da giovedì 7, dalle 19, La pizza al padellino. La caffetteria della Cascina ora fa anche cena, dal mercoledì al sabato. Il 40 e il 58 fermano a Gaidano. A Rubino passa il 55. Fermata Gaidano, 2 minuti a piedi, linee 40 e 58. App non ufficiale.",
+  "location": null,
+  "check_before": [
+    "ok al post",
+    "5/1: ricontrollare apertura, giorni e orari su https://www.cascinaroccafranca.it/andirivieni-padellino-e-caffe/"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "modello": "cinema",
+  "formato": "storia",
+  "tema": "chiaro",
+  "luogo": "Cascina Roccafranca · Via Rubino 45",
+  "sopra": "Da giovedì 7, dalle 19",
+  "titolo": "La pizza\nal padellino",
+  "sotto": "La caffetteria della Cascina ora fa\nanche cena, dal mercoledì al sabato.",
+  "nota": "Il 40 e il 58 fermano a Gaidano.\nA Rubino passa il 55.",
+  "fermata": "Gaidano · 2′ a piedi",
+  "linee": [
+    "40",
+    "58"
+  ]
+}
