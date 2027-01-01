@@ -1558,8 +1558,15 @@
         "ok alla storia"
       ],
       "publish": "automatica",
-      "status": "scheduled",
-      "approved": true
+      "status": "published",
+      "approved": true,
+      "result": {
+        "ig": {
+          "id": "18184790974448050",
+          "url": "https://www.instagram.com/stories/arrivato.app/4064931994210739593"
+        }
+      },
+      "published_at": "2027-01-01T10:01:26.519Z"
     },
     {
       "id": "2026-12-07-avvisa-chi-ti-aspetta",
