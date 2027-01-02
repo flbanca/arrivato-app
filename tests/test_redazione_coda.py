@@ -15,7 +15,7 @@ CODA = {"account": "arrivato.app", "timezone": "Europe/Rome", "posts": [
 def post(**kw):
     base = {"id": "2026-12-19-cabaret", "type": "feed", "publish_at": "2026-12-19T12:30:00+01:00",
             "image": "img/19-cabaret.jpg",
-            "caption": "Sabato c'è il Cabaret di Natale.\n\nApp non ufficiale, gratis e senza pubblicità. Link in bio.\n\n#torino #natale",
+            "caption": "Sabato c'è il Cabaret di Natale.\n\n#torino #natale",
             "alt_text": "Grafica scura con il titolo dello spettacolo.", "check_before": ["ok al post"]}
     return base | kw
 
@@ -61,9 +61,9 @@ class Coda(unittest.TestCase):
             "cominciare con la data": post(id="cabaret-19"),
             "già un post con questo id": post(id="2026-12-17-trex-museo-cinema", publish_at="2026-12-17T12:30:00+01:00"),
             "immagine assente": post(image="img/manca.jpg"),
-            "App non ufficiale": post(caption="Sabato c'è il Cabaret."),
-            "più di 5 hashtag": post(caption="App non ufficiale #a #b #c #d #e #f"),
-            "niente emoji": post(caption="App non ufficiale \U0001F68C"),
+            "non ripete": post(caption="Sabato c'è il Cabaret.\n\nApp non ufficiale, gratis e senza pubblicità."),
+            "più di 5 hashtag": post(caption="Sabato c'è il Cabaret. #a #b #c #d #e #f"),
+            "niente emoji": post(caption="Sabato c'è il Cabaret. \U0001F68C"),
             "ok al post": post(check_before=["18/12: ricontrollare la data"]),
             "mancano: alt_text": post(alt_text=""),
             "non è una data ISO": post(publish_at="sabato"),

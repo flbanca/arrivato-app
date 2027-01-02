@@ -1,43 +1,58 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Archivo:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Archivo:wght@500;600;800;900&display=swap">
 <style>
-/* Carosello «Cosa fare»: copertina con le voci, una tappa per slide, chiusura. Tipografico, chiaro, senza foto.
-   Testi utili mai sotto i 40 px (14 px sul telefono). */
+/* Carosello «Cosa fare»: la grafica dei weekend di novembre e dicembre 2026 («Tre cose da fare, e la fermata per arrivarci»),
+   rimessa da Francesca il 2 gennaio 2027. Copertina con le date, una tappa per slide, chiusura. Tipografico, chiaro, senza foto.
+   Il nome dell'evento è maiuscolo ma contenuto: 96 px, non 200. */
 body{margin:0}
-.st{position:relative;width:1080px;height:1350px;overflow:hidden;color:#0c1220;font-family:Archivo,sans-serif;background:radial-gradient(circle 720px at 54px 230px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 670px at 1080px 960px,rgba(199,179,255,.75),rgba(199,179,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
-.grain{position:absolute;inset:0;opacity:.14;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
-.pin{position:absolute;left:80px;right:80px;top:78px;display:flex;justify-content:space-between;font-size:30px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2a3450}
-.testo{position:absolute;left:80px;right:70px;top:190px}
-.serif{font-family:"Instrument Serif",serif;font-size:104px;line-height:.98;letter-spacing:-.015em}
-.caps{font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.88;margin-top:14px}
-.info{font-size:54px;font-weight:600;line-height:1.2;letter-spacing:-.015em;margin-top:40px}
-.info b{font-weight:800;color:#1442b0}
-.voci{position:absolute;left:80px;right:80px;bottom:170px;border-bottom:3px solid rgba(12,18,32,.2)}
-.voci>div{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:24px;border-top:3px solid rgba(12,18,32,.2);padding:32px 0}
-.voci .g{font-size:74px;font-weight:900;letter-spacing:-.045em;line-height:1;color:#1442b0}
-.voci .n{font-size:60px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-.fer{position:absolute;left:80px;right:80px;bottom:170px;border-top:3px solid rgba(12,18,32,.2);padding-top:40px}
-.fer .f{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-.fer .c{font-size:44px;font-weight:600;color:#2a3450;margin-top:8px}
-.linee{display:flex;gap:18px;margin-top:32px}
-.linee i{font-style:normal;min-width:150px;height:118px;padding:0 24px;box-sizing:border-box;border-radius:28px;background:linear-gradient(#2464f2,#1750d8);color:#fff;font-size:76px;font-weight:900;letter-spacing:-.04em;display:flex;align-items:center;justify-content:center}
-.piede{position:absolute;left:80px;right:80px;bottom:66px;display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:600;color:#36415c}
-.piede div{display:flex;align-items:center;gap:16px;font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0c1220}
-.piede img{width:60px;height:60px;border-radius:15px}
+.st{position:relative;width:1080px;height:1350px;overflow:hidden;color:#0c1220;font-family:Archivo,sans-serif;background:radial-gradient(circle 506px at 54px 162px,rgba(157,189,255,.75),rgba(157,189,255,0)),radial-gradient(circle 472px at 1080px 675px,rgba(199,179,255,.75),rgba(199,179,255,0)),radial-gradient(circle 438px at 216px 1282px,rgba(169,219,255,.75),rgba(169,219,255,0)),linear-gradient(180deg,#e6eeff,#c9d9f5)}
+.grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.pin{position:absolute;left:92px;top:86px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(12,18,32,.72)}
+.pin svg{width:20px;height:26px}
+.testo{position:absolute;left:92px;right:92px;top:300px}
+.copertina .testo{top:170px}
+.serif{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:-.01em;font-size:88px;line-height:.98}
+.copertina .serif{font-size:104px}
+.caps{font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.92;font-size:96px;margin-top:14px}
+.acc{color:#1442b0}
+.info{font-family:"Instrument Serif",serif;font-size:60px;line-height:1.08;margin-top:36px}
+.nota{font-size:32px;font-weight:500;line-height:1.42;margin-top:26px;color:rgba(12,18,32,.75);max-width:860px}
+.voci{margin-top:50px;border-top:2px solid rgba(12,18,32,.18)}
+.voci>div{display:grid;grid-template-columns:300px 1fr;align-items:center;gap:30px;padding:30px 0;border-bottom:2px solid rgba(12,18,32,.18)}
+.voci .g{font-weight:900;font-size:104px;letter-spacing:-.035em;line-height:.86}
+.voci>div:nth-child(2) .g{color:#1442b0}
+.voci .n{font-size:33px;font-weight:600;line-height:1.3}
+.voci .n span{display:block;font-weight:500;color:rgba(12,18,32,.65)}
+.scorri{font-size:24px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(12,18,32,.6);margin-top:22px}
+.nonuff{position:absolute;left:92px;bottom:86px;font-size:20px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(12,18,32,.72)}
+.sig{position:absolute;right:86px;bottom:78px;display:flex;align-items:center;gap:22px}
+.sig img{width:66px;height:66px;border-radius:16px}
+.sig .div{width:2px;align-self:stretch;min-height:66px;background:rgba(12,18,32,.25)}
+.sig .t{font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;color:rgba(12,18,32,.75)}
+.sig b{display:block;font-size:30px;letter-spacing:-.01em;text-transform:none;font-weight:800;color:#0c1220}
+.fermata{position:absolute;left:92px;right:92px;bottom:190px;border-top:2px solid rgba(12,18,32,.18);padding-top:30px;display:flex;align-items:center;justify-content:space-between;gap:30px}
+.fermata .n{font-size:33px;font-weight:600;line-height:1.3}
+.fermata .n span{display:block;font-weight:500;color:rgba(12,18,32,.65)}
+.linee{display:flex;gap:10px}
+.linee i{font-style:normal;min-width:68px;height:56px;padding:0 12px;box-sizing:border-box;border-radius:15px;background:linear-gradient(#2b6fff,#1a56e0);color:#fff;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center}
 </style></head>
 <body><div id="root"></div>
 <script>
 {
 const DATI = /*DATI*/null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const br = s => esc(s).replace(/\n/g, '<br>').replace(/\*([^*]+)\*/g, '<b>$1</b>');
+const br = s => esc(s).replace(/\n/g, '<br>');
+const PIN = '<svg viewBox="0 0 20 26"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 26 10 26s10-9 10-16.2C20 4.4 15.5 0 10 0zm0 13.4a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z" fill="currentColor"/></svg>';
 function pagina(d) {
-  const voci = (d.voci || []).map(v => `<div><div class="g">${esc(v.giorno)}</div><div class="n">${br(v.titolo)}</div></div>`).join('');
-  const fermata = d.fermata ? `<div class="fer"><div class="f">${esc(d.fermata)}</div><div class="c">${esc(d.cammino)}</div><div class="linee">${(d.linee || []).map(l => `<i>${esc(l)}</i>`).join('')}</div></div>` : '';
-  return `<div class="st"><div class="grain"></div><div class="pin"><span>${esc(d.rubrica)}</span><span>${esc(d.conto)}</span></div>
-  <div class="testo">${d.sopra ? `<div class="serif">${br(d.sopra)}</div>` : ''}<div class="caps" style="font-size:${+d.titolo_px || 150}px">${br(d.titolo)}</div>${d.info ? `<div class="info">${br(d.info)}</div>` : ''}</div>
-  ${voci ? `<div class="voci">${voci}</div>` : ''}${fermata}
-  <div class="piede"><div><img src="icon.png" alt="">arrivaTO</div>${esc(d.piede ?? 'App non ufficiale')}</div></div>`;
+  const px = d.titolo_px ? ` style="font-size:${+d.titolo_px}px"` : '';
+  const titolo = d.tipo === 'copertina' ? `<div class="serif"${px}>${br(d.titolo)}</div>`
+    : `${d.sopra ? `<div class="serif">${br(d.sopra)}</div>` : ''}<div class="caps ${d.tipo === 'fine' ? 'acc' : ''}"${px}>${br(d.titolo)}</div>`;
+  const voci = (d.voci || []).map(v => `<div><div class="g">${esc(v.giorno)}</div><div class="n">${esc(v.titolo)}<span>${esc(v.sotto)}</span></div></div>`).join('');
+  const fermata = d.fermata ? `<div class="fermata"><div class="n">${esc(d.fermata)}<span>${esc(d.cammino)}</span></div><div class="linee">${(d.linee || []).map(l => `<i>${esc(l)}</i>`).join('')}</div></div>` : '';
+  return `<div class="st ${esc(d.tipo)}"><div class="grain"></div><div class="pin">${PIN}${esc(d.luogo || d.rubrica)}</div>
+  <div class="testo">${titolo}${d.info ? `<div class="info">${br(d.info)}</div>` : ''}${d.nota ? `<div class="nota">${br(d.nota)}</div>` : ''}${voci ? `<div class="voci">${voci}</div>` : ''}${d.scorri ? `<div class="scorri">${esc(d.scorri)} →</div>` : ''}</div>
+  ${fermata}<div class="nonuff">${d.conto ? `${esc(d.conto)} · ` : ''}App non ufficiale</div>
+  <div class="sig"><img src="icon.png" alt=""><div class="div"></div><div class="t"><b>arrivaTO</b>Bus e tram a Torino</div></div></div>`;
 }
 if (DATI) document.getElementById('root').innerHTML = pagina(DATI);
 }

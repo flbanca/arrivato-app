@@ -193,6 +193,15 @@ class Tappe(unittest.TestCase):
         self.assertEqual([s["tipo"] for s in slide], ["copertina", "tappa", "tappa", "tappa", "fine"])
         self.assertEqual([e for s in slide for e in controlla(s)], [])
 
+    def test_grafica_dei_weekend(self):
+        """Rimessa da Francesca il 2 gennaio 2027: il nome dell'evento resta contenuto, l'esempio è valido."""
+        html = (RADICE / "studio/modelli/tappe.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r"\.caps\{[^}]*font-size:96px")
+        dati = json.loads((RADICE / "studio/esempi/weekend-carosello.json").read_text(encoding="utf-8"))
+        slide = slide_del_carosello(dati)
+        self.assertEqual([e for s in slide for e in controlla(s)], [])
+        self.assertFalse([s for s in slide if s.get("titolo_px")])
+
 
 class Domanda(unittest.TestCase):
     DATI = {"modello": "domanda", "formato": "storia", "titolo": "Qual è la linea",

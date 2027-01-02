@@ -59,8 +59,9 @@ def controlla(post: dict, coda: dict, cartella_social: Path) -> None:
             and p["publish_at"][:10] == post["publish_at"][:10] for p in posts):
         errori.append("quel giorno c'è già un post")
     errori += [f"immagine assente: social/{i}" for i in immagini if not (cartella_social / i).is_file()]
-    if "App non ufficiale" not in post["caption"]:
-        errori.append("la didascalia deve dire «App non ufficiale»")
+    if "gratis e senza pubblicità" in post["caption"]:
+        # Deciso da Francesca il 2 gennaio 2027: era in quasi tutti i post. «App non ufficiale» sta nella firma dell'immagine.
+        errori.append("la didascalia non ripete «gratis e senza pubblicità»")
     if len(HASHTAG.findall(post["caption"])) > 5:
         errori.append("più di 5 hashtag")
     if EMOJI.search(post["caption"]) or any(EMOJI.search(a) for a in alternativi):

@@ -9,9 +9,11 @@ Valgono per ogni post, storia e reel di arrivaTO. `render.py` controlla da solo 
 - Niente emoji, né nell'immagine né nella didascalia. (c)
 - Italiano parlato, frasi intere con soggetto e verbo. Niente frasi tronche da tabella.
 - Mai nomi di enti o aziende come se fossero nostri. Mai «QUINDO SRL». (c)
-- Deciso da Francesca il 2026-12-19: ogni post o reel che parla dell'app dice che è su App Store e Google Play, mai solo uno dei due. Nei post sull'app la chiusa è «App non ufficiale, gratis e senza pubblicità, su App Store e Google Play. Link in bio.». Le novità dicono «su iPhone e Android» quando la funzione c'è su tutte e due; se c'è solo su una, lo dicono chiaramente.
+- Deciso da Francesca il 2026-12-19: ogni post o reel che parla dell'app dice che è su App Store e Google Play, mai solo uno dei due. Nei post sull'app la chiusa è «Gratis, su App Store e Google Play. Link in bio.». Le novità dicono «su iPhone e Android» quando la funzione c'è su tutte e due; se c'è solo su una, lo dicono chiaramente.
 
-- Deciso da Francesca il 2026-12-27: «Link in bio» solo nei post sull'app. Eventi, weekend e mostre chiudono con «App non ufficiale, gratis e senza pubblicità.» e una sola richiesta legata al post (salvare, rispondere, guardare la fermata).
+- Deciso da Francesca il 2026-12-27: «Link in bio» solo nei post sull'app. Eventi, weekend e mostre chiudono con una sola richiesta legata al post (salvare, rispondere, guardare la fermata).
+- Deciso da Francesca il 2027-01-02: la frase «App non ufficiale, gratis e senza pubblicità» non si scrive più nelle didascalie. «App non ufficiale» resta piccolo nella firma delle immagini. (c: la coda rifiuta «gratis e senza pubblicità»)
+- Deciso da Francesca il 2027-01-02: meno formule ripetute. «E la fermata per arrivarci» è bella, ma non in ogni post: prima di usarla si guardano gli ultimi post in `social/posts.json` e, se c'è già, si scrive un'altra frase, legata a quell'evento o a quel posto.
 
 ## Cadenza
 Deciso da Francesca il 2026-12-27, come obiettivo e non come obbligo: tre post a settimana nel feed. Venerdì il weekend, domenica una gita o una domanda, martedì un posto da salvare. Il reel sull'app quando c'è. Le storie non contano. Niente promesse di cadenza nelle didascalie.
@@ -39,7 +41,7 @@ Deciso con Francesca il 2026-12-26. Il tema lo decide la rubrica: chiaro se il p
 
 ## Grafica
 - Città: modello `cinema` (Instrument Serif + Archivo). Consigli dell'app: modello `consigli`.
-- Caroselli «Cosa fare»: modello `tappe`, con `python3 -m studio carosello <dati.json> <prefisso>`. Copertina, una tappa per slide, una sola richiesta in chiusura. Solo tipografia, niente foto: deciso da Francesca il 2026-12-27. I testi utili non scendono sotto i 40 px. Le linee si controllano sul GTFS per quel giorno: di festa ne girano meno.
+- Caroselli «Cosa fare»: modello `tappe`, con `python3 -m studio carosello <dati.json> <prefisso>`. Copertina, una tappa per slide, una sola richiesta in chiusura. Solo tipografia, niente foto: deciso da Francesca il 2026-12-27. La grafica è quella dei weekend di novembre e dicembre, «Tre cose da fare, e la fermata per arrivarci», rimessa da Francesca il 2027-01-02 perché i testi giganti del 1° gennaio non le piacevano: in grande solo le date in copertina, il nome dell'evento a 96 px, i dettagli tra 32 e 34 px. Esempio: `studio/esempi/weekend-carosello.json`. Per la storia che rilancia il carosello si parte da `studio/archivio/storia-weekend.html`. Le linee si controllano sul GTFS per quel giorno: di festa ne girano meno.
 - Domande nelle storie: modello `domanda`, con due `scelte` oppure senza. La fascia sopra la firma resta vuota per l'adesivo, che si mette a mano da Instagram.
 - Avvisi: modello `avviso` (post e storia, scuro blu). Campi: `sopra`, `numero`, `mese`, `titolo`, `titolo_blu`, `pallino` da 0 a 4, poi `righe` (due nel post, tre nella storia) oppure `testo`. `decoro: "fuochi"` solo per Capodanno e San Giovanni. Esempio in `studio/esempi/avviso-vigilia.json`.
 - Novità dell'app: modello `novita` (post e storia, fondo chiaro). Mostra sempre una schermata vera (iPhone o Android), scattata nel simulatore degli agenti con dati veri, salvata in `studio/schermate/`. Se la schermata contiene un esempio (per esempio una proposta d'abitudine finta), la didascalia lo dice. `schermata_fino` taglia quello che il giorno del post sarebbe già passato. `telefono: "basso"` fa spuntare il telefono dal fondo e mostra solo la cima della schermata.
