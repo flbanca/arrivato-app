@@ -1,0 +1,13 @@
+{
+  "modello": "cinema",
+  "formato": "post",
+  "tema": "scuro",
+  "luogo": "OGR Torino, Binario 3",
+  "sopra": "Martedì 12 alle 18",
+  "titolo": "L'urgenza\ndi salvare\nl'umano",
+  "sotto": "Il cardinale Repole parla\ndi intelligenza artificiale.",
+  "nota": "È gratis, con prenotazione sul sito delle OGR.\nIl 12 ferma proprio davanti, il 56 a Monginevro Est.",
+  "fermata": "Politecnico - Ogr · 2′",
+  "linee": ["12"],
+  "piede": "App non ufficiale"
+}

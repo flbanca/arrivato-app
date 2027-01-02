@@ -1,0 +1,13 @@
+{
+  "id": "2027-01-09-lectio-repole-ogr",
+  "type": "feed",
+  "publish_at": "2027-01-09T12:30:00+01:00",
+  "image": "img/2027-01-09-lectio-repole-ogr.jpg",
+  "caption": "Come si fa a tenere l'intelligenza artificiale al servizio delle persone? Martedì 12 gennaio alle 18 ne parla il cardinale Roberto Repole, arcivescovo di Torino, alle OGR @ogr_torino, in corso Castelfidardo 22.\n\nLa lectio si intitola «Dalla Magnifica Humanitas: l'urgenza di salvare l'umano» ed è al Binario 3. L'ingresso è gratuito e il posto si prenota dal sito delle OGR (fonte: ogrtorino.it).\n\nIl 12 ferma proprio davanti, a Politecnico - Ogr. Il 56 ferma a Monginevro Est, e a Ferrucci passano il 15, il 16 CD, il 33 e il 42.\n\nSalva il post, così martedì hai già ora e fermata.\n\nApp non ufficiale, gratis e senza pubblicità.\n\n#torino #ogrtorino #intelligenzaartificiale #torinoeventi",
+  "alt_text": "Post su fondo blu notte. Scritte: OGR Torino, Binario 3. Martedì 12 alle 18, L'urgenza di salvare l'umano. Il cardinale Repole parla di intelligenza artificiale. È gratis, con prenotazione sul sito delle OGR. Il 12 ferma proprio davanti, il 56 a Monginevro Est. Fermata Politecnico - Ogr, 2 minuti a piedi, linea 12. App non ufficiale.",
+  "location": null,
+  "check_before": [
+    "ok al post",
+    "8/1: ricontrollare data, ora, sala e posti ancora prenotabili su https://ogrtorino.it/events/dalla-magnifica-humanitas-lurgenza-di-salvare-lumano"
+  ]
+}
