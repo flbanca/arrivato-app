@@ -1,0 +1,21 @@
+{
+  "modello": "tappe",
+  "formato": "post",
+  "rubrica": "Weekend a Torino · 2–3 gennaio",
+  "slide": [
+    {"tipo": "copertina", "titolo": "Tre cose da fare,\ne la fermata\nper arrivarci.", "scorri": "Scorri: linee e minuti a piedi",
+     "voci": [{"giorno": "2.1", "titolo": "Il Balon a Borgo Dora", "sotto": "Sabato · fermata Borgo Dora"},
+              {"giorno": "3.1", "titolo": "Il Libro Ritrovato", "sotto": "Domenica · fermata Porta Nuova"},
+              {"giorno": "3.1", "titolo": "Musei Reali gratis", "sotto": "Domenica · fermata Duomo"}]},
+    {"tipo": "tappa", "conto": "1 / 3", "luogo": "Borgo Dora, Torino", "sopra": "Sabato a Borgo Dora", "titolo": "Il Balon",
+     "info": "Il mercato delle pulci\ndi Torino.", "nota": "Tutto il sabato, dalle 7 alle 18.",
+     "fermata": "Fermata Borgo Dora", "cammino": "3 minuti a piedi", "linee": ["4", "11", "51"]},
+    {"tipo": "tappa", "conto": "2 / 3", "luogo": "Piazza Carlo Felice, Torino", "sopra": "Domenica a Porta Nuova", "titolo": "Il Libro\nRitrovato",
+     "info": "Libri antichi,\nfuori catalogo e usati.", "nota": "Dalle 8 alle 18. Ci arrivi anche con la metro.",
+     "fermata": "Fermata Porta Nuova", "cammino": "1 minuto a piedi", "linee": ["M1", "6", "9", "67", "68"]},
+    {"tipo": "tappa", "conto": "3 / 3", "luogo": "Piazzetta Reale 1, Torino", "sopra": "Domenica, ingresso gratis", "titolo": "Musei Reali",
+     "info": "Gratis, prima domenica\ndel mese.", "nota": "Dalle 9 alle 19. Il biglietto si ritira lì, entro le 18.",
+     "fermata": "Fermata Duomo - Musei Reali", "cammino": "3 minuti a piedi", "linee": ["4", "8", "11", "19", "27"]},
+    {"tipo": "fine", "luogo": "Prima di uscire", "sopra": "Cerca la fermata.", "titolo": "Guarda\nquando passa.", "nota": "Salva il post: domani ti serve."}
+  ]
+}
